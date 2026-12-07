@@ -2,6 +2,8 @@ import { withAlpha } from '../../theme/brandStyles';
 
 import { useBusiness } from '../../context/BusinessContext';
 
+import 'expo-sqlite/localStorage/install';
+
 import React, {
   useEffect,
   useState,
@@ -30,6 +32,7 @@ import {
 import {
   getOrderPaymentState,
   refundOrderOverpayment,
+  registerCombinedOrderPayment,
   registerOrderPayment,
 } from '../../services/paymentService';
 
@@ -70,6 +73,17 @@ import {
 import { getModifierGroupLabel } from '../../Utils/modifierGroup';
 import { useCurrency } from '../../hooks/useCurrency';
 import { PaymentModal } from '../../components/payment-modal/PaymentModal';
+
+const KITCHEN_ZOOM_STORAGE_KEY =
+  'dorian:kitchen:zoom';
+
+const KITCHEN_ZOOM_LEVELS = [
+  1,
+  1.15,
+  1.3,
+  1.45,
+  1.6,
+] as const;
 
 interface KitchenProps {
   pendingOrders:
@@ -166,7 +180,9 @@ export function KitchenScreen({
   const [
     verificationAction,
     setVerificationAction,
-  ] = useState<'finalize' | 'ready_for_delivery'>(
+  ] = useState<
+    'finalize' | 'ready_for_delivery' | 'combined'
+  >(
     'finalize',
   );
 
@@ -184,6 +200,145 @@ export function KitchenScreen({
     paymentAmountDue,
     setPaymentAmountDue,
   ] = useState(0);
+
+
+  const [
+    combinePaymentMode,
+    setCombinePaymentMode,
+  ] = useState(false);
+
+  const [
+    selectedCombinedOrderIds,
+    setSelectedCombinedOrderIds,
+  ] = useState<Set<string>>(
+    () => new Set(),
+  );
+
+  const [
+    combinedPaymentOrders,
+    setCombinedPaymentOrders,
+  ] = useState<KitchenOrder[]>([]);
+
+  const [
+    combinedVerificationOrderIds,
+    setCombinedVerificationOrderIds,
+  ] = useState<string[]>([]);
+
+  const [
+    combinedVerificationIndex,
+    setCombinedVerificationIndex,
+  ] = useState<number | null>(null);
+
+  const [
+    kitchenZoom,
+    setKitchenZoom,
+  ] = useState(1);
+
+  const [
+    kitchenZoomLoaded,
+    setKitchenZoomLoaded,
+  ] = useState(false);
+
+  const zoomFont = (
+    size: number,
+  ): number =>
+    Math.round(size * kitchenZoom);
+
+  const kitchenZoomIndex =
+    KITCHEN_ZOOM_LEVELS.findIndex(
+      level =>
+        Math.abs(level - kitchenZoom) <
+        0.001,
+    );
+
+  const changeKitchenZoom = (
+    direction: -1 | 1,
+  ): void => {
+    const currentIndex =
+      kitchenZoomIndex >= 0
+        ? kitchenZoomIndex
+        : 0;
+
+    const nextIndex =
+      Math.max(
+        0,
+        Math.min(
+          KITCHEN_ZOOM_LEVELS.length - 1,
+          currentIndex + direction,
+        ),
+      );
+
+    setKitchenZoom(
+      KITCHEN_ZOOM_LEVELS[nextIndex],
+    );
+  };
+
+  useEffect(() => {
+    let active = true;
+
+    const restoreKitchenZoom =
+      async (): Promise<void> => {
+        try {
+          const storedZoom =
+            globalThis.localStorage
+              ?.getItem(
+                KITCHEN_ZOOM_STORAGE_KEY,
+              );
+
+          const parsedZoom =
+            Number(storedZoom);
+
+          if (
+            active &&
+            KITCHEN_ZOOM_LEVELS.some(
+              level =>
+                Math.abs(
+                  level - parsedZoom,
+                ) < 0.001,
+            )
+          ) {
+            setKitchenZoom(parsedZoom);
+          }
+        } catch (error) {
+          console.warn(
+            'No se pudo restaurar el zoom de Cocina:',
+            error,
+          );
+        } finally {
+          if (active) {
+            setKitchenZoomLoaded(true);
+          }
+        }
+      };
+
+    void restoreKitchenZoom();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!kitchenZoomLoaded) {
+      return;
+    }
+
+    try {
+      globalThis.localStorage
+        ?.setItem(
+          KITCHEN_ZOOM_STORAGE_KEY,
+          String(kitchenZoom),
+        );
+    } catch (error) {
+      console.warn(
+        'No se pudo guardar el zoom de Cocina:',
+        error,
+      );
+    }
+  }, [
+    kitchenZoom,
+    kitchenZoomLoaded,
+  ]);
 
   useEffect(() => {
     let active = true;
@@ -282,6 +437,103 @@ export function KitchenScreen({
         ...current,
         [state.orderId]: state,
       }),
+    );
+  };
+
+  const isOrderEligibleForCombinedPayment = (
+    order: KitchenOrder,
+  ): boolean => {
+    const financialState =
+      financialByOrderId[order.id];
+
+    return Boolean(
+      financialState &&
+      financialState.balanceDue > 0 &&
+      financialState.creditDue <= 0 &&
+      (
+        order.status === 'ready' ||
+        order.status === 'on_the_way'
+      ),
+    );
+  };
+
+  const selectedCombinedOrders =
+    pendingOrders.filter(order =>
+      selectedCombinedOrderIds.has(order.id),
+    );
+
+  const selectedCombinedTotal =
+    selectedCombinedOrders.reduce(
+      (total, order) =>
+        total +
+        (financialByOrderId[order.id]?.balanceDue ?? 0),
+      0,
+    );
+
+  const resetCombinedPayment = (): void => {
+    setCombinePaymentMode(false);
+    setSelectedCombinedOrderIds(new Set());
+    setCombinedPaymentOrders([]);
+    setCombinedVerificationOrderIds([]);
+    setCombinedVerificationIndex(null);
+
+    if (verificationAction === 'combined') {
+      setVerificationOrder(null);
+      setVerificationCheckedIds(new Set());
+    }
+  };
+
+  const handleToggleCombinedOrder = (
+    order: KitchenOrder,
+  ): void => {
+    if (!isOrderEligibleForCombinedPayment(order)) {
+      Alert.alert(
+        'Pedido no disponible',
+        'Para combinar el cobro, el pedido debe estar listo, tener saldo pendiente y no tener saldo a favor.',
+      );
+      return;
+    }
+
+    setSelectedCombinedOrderIds(current => {
+      const next = new Set(current);
+      if (next.has(order.id)) {
+        next.delete(order.id);
+      } else {
+        next.add(order.id);
+      }
+      return next;
+    });
+  };
+
+  const handleOpenCombinedPayment = (): void => {
+    const orders = pendingOrders.filter(order =>
+      selectedCombinedOrderIds.has(order.id) &&
+      isOrderEligibleForCombinedPayment(order),
+    );
+
+    if (orders.length < 2) {
+      Alert.alert(
+        'Selecciona al menos dos pedidos',
+        'Marca dos o más pedidos listos que quieras cobrar juntos.',
+      );
+      return;
+    }
+
+    // El cobro combinado siempre pasa primero por la verificación
+    // manual de cada ticket, respetando el mismo orden visual de Cocina.
+    setCombinedPaymentOrders([]);
+    setCombinedVerificationOrderIds(
+      orders.map(order => order.id),
+    );
+    setCombinedVerificationIndex(0);
+    setVerificationAction('combined');
+    setVerificationOrder(orders[0]);
+    setVerificationCheckedIds(
+      new Set(
+        orders[0].order_items
+          .filter(line => line.is_prepared)
+          .map(line => line.id),
+      ),
     );
   };
 
@@ -456,6 +708,85 @@ export function KitchenScreen({
             ),
         );
 
+        if (verificationAction === 'combined') {
+          const currentIndex =
+            combinedVerificationIndex ?? 0;
+
+          const nextIndex =
+            currentIndex + 1;
+
+          if (
+            nextIndex <
+            combinedVerificationOrderIds.length
+          ) {
+            const nextOrderId =
+              combinedVerificationOrderIds[nextIndex];
+
+            const nextOrder =
+              pendingOrders.find(
+                order => order.id === nextOrderId,
+              ) ?? null;
+
+            if (!nextOrder) {
+              throw new Error(
+                'No se encontró el siguiente pedido seleccionado para verificar.',
+              );
+            }
+
+            setCombinedVerificationIndex(nextIndex);
+            setVerificationOrder(nextOrder);
+            setVerificationCheckedIds(
+              new Set(
+                nextOrder.order_items
+                  .filter(line => line.is_prepared)
+                  .map(line => line.id),
+              ),
+            );
+
+            return;
+          }
+
+          const verifiedOrders =
+            combinedVerificationOrderIds
+              .map(orderId =>
+                orderId === updatedOrder.id
+                  ? updatedOrder
+                  : pendingOrders.find(
+                      order => order.id === orderId,
+                    ) ?? null,
+              )
+              .filter(
+                (order): order is KitchenOrder =>
+                  order !== null,
+              );
+
+          if (
+            verifiedOrders.length !==
+            combinedVerificationOrderIds.length
+          ) {
+            throw new Error(
+              'No se pudieron recuperar todos los pedidos verificados.',
+            );
+          }
+
+          const total = verifiedOrders.reduce(
+            (sum, order) =>
+              sum +
+              (financialByOrderId[order.id]?.balanceDue ?? 0),
+            0,
+          );
+
+          setVerificationOrder(null);
+          setVerificationCheckedIds(new Set());
+          setCombinedVerificationOrderIds([]);
+          setCombinedVerificationIndex(null);
+          setCombinedPaymentOrders(verifiedOrders);
+          setPaymentAmountDue(total);
+          setPaymentIntent('final');
+
+          return;
+        }
+
         setVerificationOrder(null);
         setVerificationCheckedIds(new Set());
 
@@ -558,6 +889,7 @@ export function KitchenScreen({
       setPaymentOrder(
         null,
       );
+      setCombinedPaymentOrders([]);
 
       setPaymentIntent(
         'final',
@@ -577,9 +909,96 @@ export function KitchenScreen({
         string | null,
     ): Promise<void> => {
       if (
-        !paymentOrder ||
+        (!paymentOrder && combinedPaymentOrders.length < 2) ||
         isProcessingPayment
       ) {
+        return;
+      }
+
+      if (combinedPaymentOrders.length >= 2) {
+        try {
+          setIsProcessingPayment(true);
+
+          const states =
+            await registerCombinedOrderPayment({
+              orderIds: combinedPaymentOrders.map(order => order.id),
+              paymentMethod,
+              totalAmount: paymentAmountDue,
+              amountReceived,
+              paymentReference,
+              currencyCode,
+            });
+
+          states.forEach(updateFinancialState);
+
+          let printFailures = 0;
+
+          for (let index = 0; index < combinedPaymentOrders.length; index += 1) {
+            const order = combinedPaymentOrders[index];
+            const orderState = states.find(state => state.orderId === order.id);
+            const paidAmount = orderState?.orderTotal ?? Number(order.total);
+
+            try {
+              await printOrderTicket({
+                order,
+                paymentMethod,
+                amountReceived:
+                  paymentMethod === 'cash'
+                    ? paidAmount
+                    : null,
+                paymentAmount: paidAmount,
+                promoCoupon: null,
+                currencyCode,
+              });
+            } catch (error) {
+              printFailures += 1;
+              console.error(
+                'Cobro combinado registrado, pero falló la impresión de un ticket:',
+                order.id,
+                error,
+              );
+            }
+          }
+
+          const ordersToDeliver = [...combinedPaymentOrders];
+
+          setPaymentOrder(null);
+          setCombinedPaymentOrders([]);
+          setPaymentAmountDue(0);
+          setPaymentIntent('final');
+          setCombinePaymentMode(false);
+          setSelectedCombinedOrderIds(new Set());
+
+          for (const order of ordersToDeliver) {
+            await handleDeliverPaidOrder(order);
+          }
+
+          Alert.alert(
+            'Cobro combinado registrado',
+            printFailures > 0
+              ? `Se cobraron ${ordersToDeliver.length} pedidos correctamente. ${printFailures} ticket(s) no pudieron imprimirse.`
+              : `Se cobraron y cerraron ${ordersToDeliver.length} pedidos correctamente.`,
+          );
+        } catch (error) {
+          console.error(
+            'Error al registrar el cobro combinado:',
+            error,
+          );
+
+          Alert.alert(
+            'Error al cobrar pedidos',
+            error instanceof Error
+              ? error.message
+              : 'No se pudo registrar el cobro combinado.',
+          );
+        } finally {
+          setIsProcessingPayment(false);
+        }
+
+        return;
+      }
+
+      if (!paymentOrder) {
         return;
       }
 
@@ -1394,8 +1813,7 @@ export function KitchenScreen({
               color:
                 '#FFFFFF',
 
-              fontSize:
-                13,
+              fontSize: zoomFont(13),
 
               fontWeight:
                 '600',
@@ -1423,7 +1841,7 @@ export function KitchenScreen({
                 component.cooking_method === 'air_fryer'
                   ? businessTheme.primary
                   : '#BBBBBB',
-              fontSize: 12,
+              fontSize: zoomFont(12),
               fontWeight: '700',
               paddingLeft: 12,
               marginTop: 3,
@@ -1445,8 +1863,7 @@ export function KitchenScreen({
                 color:
                   businessTheme.primary,
 
-                fontSize:
-                  12,
+                fontSize: zoomFont(12),
 
                 fontWeight:
                   '600',
@@ -1476,6 +1893,7 @@ export function KitchenScreen({
           <Text
             style={{
               ...styles.notesText,
+              fontSize: zoomFont(13),
 
               paddingLeft:
                 12,
@@ -1551,6 +1969,7 @@ export function KitchenScreen({
               style={[
                 styles.itemText,
                 {
+                  fontSize: zoomFont(15),
                   textDecorationLine:
                     'underline',
 
@@ -1578,7 +1997,7 @@ export function KitchenScreen({
                 line.cooking_method === 'air_fryer'
                   ? businessTheme.primary
                   : '#BBBBBB',
-              fontSize: 12,
+              fontSize: zoomFont(12),
               fontWeight: '800',
               marginTop: 4,
               paddingLeft: 44,
@@ -1613,8 +2032,7 @@ export function KitchenScreen({
                       color:
                         businessTheme.primary,
 
-                      fontSize:
-                        13,
+                      fontSize: zoomFont(13),
 
                       fontWeight:
                         '600',
@@ -1646,7 +2064,7 @@ export function KitchenScreen({
             <Text
               style={{
                 color: '#AFAFAF',
-                fontSize: 11,
+                fontSize: zoomFont(11),
                 fontWeight: '800',
                 marginBottom: 3,
               }}
@@ -1661,7 +2079,7 @@ export function KitchenScreen({
                   color: check.isSelected
                     ? '#A5D6A7'
                     : '#FF9B9B',
-                  fontSize: 13,
+                  fontSize: zoomFont(13),
                   fontWeight: '700',
                 }}
               >
@@ -1687,8 +2105,7 @@ export function KitchenScreen({
                   color:
                     '#AFAFAF',
 
-                  fontSize:
-                    12,
+                  fontSize: zoomFont(12),
 
                   fontWeight:
                     '700',
@@ -1711,9 +2128,10 @@ export function KitchenScreen({
 
         {line.notes ? (
           <Text
-            style={
-              styles.notesText
-            }
+            style={[
+              styles.notesText,
+              { fontSize: zoomFont(13) },
+            ]}
           >
             ⚠️{' '}
             {line.notes}
@@ -1762,8 +2180,7 @@ export function KitchenScreen({
               businessTheme.primary,
             fontWeight:
               'bold',
-            fontSize:
-              13,
+            fontSize: zoomFont(13),
             marginBottom:
               6,
           }}
@@ -1776,6 +2193,7 @@ export function KitchenScreen({
             style={{
               color:
                 '#FFF',
+              fontSize: zoomFont(14),
               marginBottom:
                 2,
             }}
@@ -1792,6 +2210,7 @@ export function KitchenScreen({
             style={{
               color:
                 '#FFF',
+              fontSize: zoomFont(14),
             }}
           >
             📞{' '}
@@ -1846,8 +2265,7 @@ export function KitchenScreen({
               fontWeight:
                 'bold',
 
-              fontSize:
-                16,
+              fontSize: zoomFont(16),
 
               marginBottom:
                 8,
@@ -1876,6 +2294,7 @@ export function KitchenScreen({
             style={{
               color:
                 '#FFF',
+              fontSize: zoomFont(14),
 
               marginBottom:
                 8,
@@ -1889,6 +2308,7 @@ export function KitchenScreen({
             style={{
               color:
                 '#FFF',
+              fontSize: zoomFont(14),
             }}
           >
             📍{' '}
@@ -1907,6 +2327,7 @@ export function KitchenScreen({
             style={{
               color:
                 '#FFF',
+              fontSize: zoomFont(14),
 
               marginBottom:
                 8,
@@ -1926,6 +2347,7 @@ export function KitchenScreen({
               style={{
                 color:
                   '#FFD54F',
+                fontSize: zoomFont(14),
               }}
             >
               🚩{' '}
@@ -1989,8 +2411,7 @@ export function KitchenScreen({
               color:
                 '#81C784',
 
-              fontSize:
-                11,
+              fontSize: zoomFont(11),
 
               fontWeight:
                 '800',
@@ -2004,8 +2425,7 @@ export function KitchenScreen({
               color:
                 '#FFFFFF',
 
-              fontSize:
-                13,
+              fontSize: zoomFont(13),
 
               fontWeight:
                 '700',
@@ -2025,31 +2445,80 @@ export function KitchenScreen({
   }: {
     item: KitchenOrder;
   }) => (
-    <View style={styles.orderCard}>
+    <View
+      style={[
+        styles.orderCard,
+        {
+          minWidth: 0,
+        },
+        combinePaymentMode && selectedCombinedOrderIds.has(item.id)
+          ? {
+              borderWidth: 2,
+              borderColor: businessTheme.primary,
+            }
+          : null,
+      ]}
+    >
+      {combinePaymentMode ? (
+        <TouchableOpacity
+          onPress={() => handleToggleCombinedOrder(item)}
+          disabled={!isOrderEligibleForCombinedPayment(item)}
+          style={{
+            minHeight: 42,
+            borderRadius: 9,
+            marginBottom: 10,
+            borderWidth: 1,
+            borderColor: selectedCombinedOrderIds.has(item.id)
+              ? businessTheme.primary
+              : '#555555',
+            backgroundColor: selectedCombinedOrderIds.has(item.id)
+              ? withAlpha(businessTheme.primary, 0.16)
+              : '#202020',
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 8,
+            opacity: isOrderEligibleForCombinedPayment(item) ? 1 : 0.4,
+          }}
+        >
+          <Text
+            style={{
+              color: selectedCombinedOrderIds.has(item.id)
+                ? businessTheme.primary
+                : '#D0D0D0',
+              fontSize: zoomFont(13),
+              fontWeight: '900',
+            }}
+          >
+            {selectedCombinedOrderIds.has(item.id) ? '✓ SELECCIONADO' : '○ SELECCIONAR PARA COBRO'}
+          </Text>
+        </TouchableOpacity>
+      ) : null}
+
       <View style={styles.cardHeader}>
-        <Text style={styles.orderId}>
+        <Text style={[styles.orderId, { fontSize: zoomFont(18) }]}>
           Pedido #
           {getOrderTrackingCode(
             item.id,
           )}
         </Text>
 
-        <Text style={styles.orderTotal}>
+        <Text style={[styles.orderTotal, { fontSize: zoomFont(16) }]}>
           {formatCurrency(
             Number(
               item.total,
             ),
           )}
           {financialByOrderId[item.id]?.status === 'paid' ? (
-            <Text style={styles.orderPaidText}>
+            <Text style={[styles.orderPaidText, { fontSize: zoomFont(13) }]}>
               {' '}(Pagado)
             </Text>
           ) : financialByOrderId[item.id]?.status === 'partial' ? (
-            <Text style={{ color: '#FFB74D', fontSize: 12, fontWeight: '800' }}>
+            <Text style={{ color: '#FFB74D', fontSize: zoomFont(12), fontWeight: '800' }}>
               {' '}(Saldo {formatCurrency(financialByOrderId[item.id].balanceDue)})
             </Text>
           ) : financialByOrderId[item.id]?.status === 'credit' ? (
-            <Text style={{ color: '#EF9A9A', fontSize: 12, fontWeight: '800' }}>
+            <Text style={{ color: '#EF9A9A', fontSize: zoomFont(12), fontWeight: '800' }}>
               {' '}(A favor {formatCurrency(financialByOrderId[item.id].creditDue)})
             </Text>
           ) : null}
@@ -2091,7 +2560,7 @@ export function KitchenScreen({
                 ? businessTheme.primary
                 : '#D0D0D0',
 
-            fontSize: 12,
+            fontSize: zoomFont(12),
             fontWeight: '800',
           }}
         >
@@ -2121,7 +2590,7 @@ export function KitchenScreen({
             marginBottom: 2,
           }}
         >
-          <Text style={{ color: item.requestedPaymentMethod === 'transfer' ? '#81C784' : '#D0D0D0', fontSize: 11, fontWeight: '900' }}>
+          <Text style={{ color: item.requestedPaymentMethod === 'transfer' ? '#81C784' : '#D0D0D0', fontSize: zoomFont(11), fontWeight: '900' }}>
             PAGO SOLICITADO · {item.requestedPaymentMethod === 'transfer' ? 'TRANSFERENCIA' : 'AL RECIBIR'}
           </Text>
         </View>
@@ -2143,7 +2612,7 @@ export function KitchenScreen({
         <Text
           style={{
             color: '#FFFFFF',
-            fontSize: 12,
+            fontSize: zoomFont(12),
             fontWeight: '800',
           }}
         >
@@ -2158,7 +2627,7 @@ export function KitchenScreen({
         item,
       )}
 
-      <Text style={styles.timeText}>
+      <Text style={[styles.timeText, { fontSize: zoomFont(13) }]}>
         Ingresó:{' '}
         {new Date(
           item.created_at,
@@ -2174,12 +2643,16 @@ export function KitchenScreen({
       <ScrollView
         style={{
           flex: 1,
+          minHeight: 0,
+          flexShrink: 1,
         }}
         contentContainerStyle={{
           paddingBottom: 12,
+          flexGrow: 0,
         }}
         showsVerticalScrollIndicator
         nestedScrollEnabled
+        keyboardShouldPersistTaps="handled"
       >
         {renderCustomerDetails(
           item,
@@ -2211,11 +2684,11 @@ export function KitchenScreen({
             backgroundColor: '#1E1E1E',
           }}
         >
-          <Text style={{ color: '#D0D0D0', fontSize: 12, fontWeight: '700' }}>
+          <Text style={{ color: '#D0D0D0', fontSize: zoomFont(12), fontWeight: '700' }}>
             Total {formatCurrency(financialByOrderId[item.id].orderTotal)} · Pagado {formatCurrency(financialByOrderId[item.id].paidTotal)}
           </Text>
           {financialByOrderId[item.id].balanceDue > 0 ? (
-            <Text style={{ color: '#FFB74D', fontSize: 13, fontWeight: '900', marginTop: 3 }}>
+            <Text style={{ color: '#FFB74D', fontSize: zoomFont(13), fontWeight: '900', marginTop: 3 }}>
               Saldo pendiente {formatCurrency(financialByOrderId[item.id].balanceDue)}
             </Text>
           ) : null}
@@ -2228,7 +2701,7 @@ export function KitchenScreen({
                 )
               }
             >
-              <Text style={{ color: '#EF9A9A', fontSize: 13, fontWeight: '900', marginTop: 3, textDecorationLine: 'underline' }}>
+              <Text style={{ color: '#EF9A9A', fontSize: zoomFont(13), fontWeight: '900', marginTop: 3, textDecorationLine: 'underline' }}>
                 Saldo a favor {formatCurrency(financialByOrderId[item.id].creditDue)} · Resolver
               </Text>
             </TouchableOpacity>
@@ -2256,9 +2729,7 @@ export function KitchenScreen({
             }}
           >
             <Text
-              style={
-                styles.advancePaymentLinkText
-              }
+              style={[styles.advancePaymentLinkText, { fontSize: zoomFont(13) }]}
             >
               ¿Pago anticipado?
             </Text>
@@ -2292,9 +2763,7 @@ export function KitchenScreen({
           }}
         >
           <Text
-            style={
-              styles.deliverButtonText
-            }
+            style={[styles.deliverButtonText, { fontSize: zoomFont(14) }]}
           >
             {getPrimaryActionLabel(
               item,
@@ -2318,9 +2787,7 @@ export function KitchenScreen({
             }
           >
             <Text
-              style={
-                styles.editOrderButtonText
-              }
+              style={[styles.editOrderButtonText, { fontSize: zoomFont(13) }]}
             >
               Editar
             </Text>
@@ -2346,9 +2813,7 @@ export function KitchenScreen({
               }}
             >
               <Text
-                style={
-                  styles.editOrderButtonText
-                }
+                style={[styles.editOrderButtonText, { fontSize: zoomFont(13) }]}
               >
                 Reimprimir reparto
               </Text>
@@ -2366,9 +2831,7 @@ export function KitchenScreen({
             }
           >
             <Text
-              style={
-                styles.cancelOrderButtonText
-              }
+              style={[styles.cancelOrderButtonText, { fontSize: zoomFont(13) }]}
             >
               Cancelar pedido
             </Text>
@@ -2407,6 +2870,275 @@ export function KitchenScreen({
         styles.kitchenContainer
       }
     >
+      <View
+        style={{
+          paddingHorizontal: 16,
+          paddingTop: 12,
+          paddingBottom: combinePaymentMode ? 4 : 0,
+          gap: 10,
+        }}
+      >
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: 10,
+          }}
+        >
+          <View>
+            <Text
+              style={{
+                color: '#FFFFFF',
+                fontSize: 13,
+                fontWeight: '900',
+              }}
+            >
+              Vista de Cocina
+            </Text>
+            <Text
+              style={{
+                color: '#9E9E9E',
+                fontSize: 11,
+                marginTop: 2,
+              }}
+            >
+              Tamaño de órdenes y textos
+            </Text>
+          </View>
+
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              borderWidth: 1,
+              borderColor: '#555555',
+              borderRadius: 10,
+              overflow: 'hidden',
+              backgroundColor: '#202020',
+            }}
+          >
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel="Reducir tamaño de Cocina"
+              disabled={kitchenZoomIndex <= 0}
+              onPress={() =>
+                changeKitchenZoom(-1)
+              }
+              style={{
+                minWidth: 46,
+                minHeight: 42,
+                alignItems: 'center',
+                justifyContent: 'center',
+                opacity:
+                  kitchenZoomIndex <= 0
+                    ? 0.35
+                    : 1,
+              }}
+            >
+              <Text
+                style={{
+                  color: '#FFFFFF',
+                  fontSize: 17,
+                  fontWeight: '900',
+                }}
+              >
+                A−
+              </Text>
+            </TouchableOpacity>
+
+            <View
+              style={{
+                minWidth: 68,
+                minHeight: 42,
+                paddingHorizontal: 8,
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderLeftWidth: 1,
+                borderRightWidth: 1,
+                borderColor: '#555555',
+                backgroundColor:
+                  withAlpha(
+                    businessTheme.primary,
+                    0.12,
+                  ),
+              }}
+            >
+              <Text
+                style={{
+                  color: businessTheme.primary,
+                  fontSize: 13,
+                  fontWeight: '900',
+                }}
+              >
+                {Math.round(kitchenZoom * 100)}%
+              </Text>
+            </View>
+
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel="Aumentar tamaño de Cocina"
+              disabled={
+                kitchenZoomIndex >=
+                KITCHEN_ZOOM_LEVELS.length - 1
+              }
+              onPress={() =>
+                changeKitchenZoom(1)
+              }
+              style={{
+                minWidth: 46,
+                minHeight: 42,
+                alignItems: 'center',
+                justifyContent: 'center',
+                opacity:
+                  kitchenZoomIndex >=
+                  KITCHEN_ZOOM_LEVELS.length - 1
+                    ? 0.35
+                    : 1,
+              }}
+            >
+              <Text
+                style={{
+                  color: '#FFFFFF',
+                  fontSize: 17,
+                  fontWeight: '900',
+                }}
+              >
+                A+
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        {!combinePaymentMode ? (
+          <TouchableOpacity
+            onPress={() => {
+              setCombinePaymentMode(true);
+              setSelectedCombinedOrderIds(new Set());
+            }}
+            style={{
+              alignSelf: 'flex-start',
+              minHeight: 42,
+              paddingHorizontal: 16,
+              borderRadius: 10,
+              borderWidth: 1,
+              borderColor: businessTheme.primary,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Text
+              style={{
+                color: businessTheme.primary,
+                fontSize: zoomFont(13),
+                fontWeight: '900',
+              }}
+            >
+              🔗 Combinar cobro
+            </Text>
+          </TouchableOpacity>
+        ) : (
+          <View
+            style={{
+              borderWidth: 1,
+              borderColor: businessTheme.primary,
+              borderRadius: 12,
+              backgroundColor: withAlpha(businessTheme.primary, 0.08),
+              padding: 12,
+              gap: 8,
+            }}
+          >
+            <Text
+              style={{
+                color: '#FFFFFF',
+                fontSize: zoomFont(14),
+                fontWeight: '900',
+              }}
+            >
+              Combinar cobro · {selectedCombinedOrders.length} pedido(s)
+            </Text>
+
+            <Text
+              style={{
+                color: '#D0D0D0',
+                fontSize: zoomFont(12),
+                lineHeight: zoomFont(17),
+              }}
+            >
+              Selecciona pedidos listos. Cada uno conservará su folio e historial, pero el cliente hará un solo pago.
+            </Text>
+
+            {selectedCombinedOrders.length > 0 ? (
+              <Text
+                style={{
+                  color: businessTheme.primary,
+                  fontSize: zoomFont(16),
+                  fontWeight: '900',
+                }}
+              >
+                Total conjunto: {formatCurrency(selectedCombinedTotal)}
+              </Text>
+            ) : null}
+
+            <View
+              style={{
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+                gap: 8,
+              }}
+            >
+              <TouchableOpacity
+                disabled={selectedCombinedOrders.length < 2}
+                onPress={handleOpenCombinedPayment}
+                style={{
+                  minHeight: 42,
+                  paddingHorizontal: 16,
+                  borderRadius: 9,
+                  backgroundColor: businessTheme.primary,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  opacity: selectedCombinedOrders.length < 2 ? 0.4 : 1,
+                }}
+              >
+                <Text
+                  style={{
+                    color: businessTheme.onPrimary,
+                    fontSize: zoomFont(13),
+                    fontWeight: '900',
+                  }}
+                >
+                  Cobrar seleccionados
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                onPress={resetCombinedPayment}
+                style={{
+                  minHeight: 42,
+                  paddingHorizontal: 14,
+                  borderRadius: 9,
+                  borderWidth: 1,
+                  borderColor: '#666666',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <Text
+                  style={{
+                    color: '#D0D0D0',
+                    fontSize: zoomFont(13),
+                    fontWeight: '800',
+                  }}
+                >
+                  Cancelar
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        )}
+      </View>
+
       <FlatList
         data={
           pendingOrders
@@ -2507,8 +3239,7 @@ export function KitchenScreen({
                 style={{
                   color:
                     '#FFFFFF',
-                  fontSize:
-                    22,
+                  fontSize: zoomFont(22),
                   fontWeight:
                     '900',
                   paddingRight:
@@ -2547,8 +3278,7 @@ export function KitchenScreen({
                   style={{
                     color:
                       '#FFFFFF',
-                    fontSize:
-                      22,
+                    fontSize: zoomFont(22),
                     fontWeight:
                       '700',
                   }}
@@ -2575,8 +3305,7 @@ export function KitchenScreen({
                 style={{
                   color:
                     businessTheme.primary,
-                  fontSize:
-                    12,
+                  fontSize: zoomFont(12),
                   fontWeight:
                     '900',
                   letterSpacing:
@@ -2596,10 +3325,8 @@ export function KitchenScreen({
                       ?.description
                       ? '#F2F2F2'
                       : '#A5A5A5',
-                  fontSize:
-                    16,
-                  lineHeight:
-                    24,
+                  fontSize: zoomFont(16),
+                  lineHeight: zoomFont(24),
                 }}
               >
                 {productInfo
@@ -2641,8 +3368,7 @@ export function KitchenScreen({
                   style={{
                     color:
                       businessTheme.onPrimary,
-                    fontSize:
-                      15,
+                    fontSize: zoomFont(15),
                     fontWeight:
                       '900',
                   }}
@@ -2662,6 +3388,12 @@ export function KitchenScreen({
         onRequestClose={() => {
           if (!isSavingVerification) {
             setVerificationOrder(null);
+            setVerificationCheckedIds(new Set());
+
+            if (verificationAction === 'combined') {
+              setCombinedVerificationOrderIds([]);
+              setCombinedVerificationIndex(null);
+            }
           }
         }}
       >
@@ -2687,15 +3419,19 @@ export function KitchenScreen({
             }}
           >
             <View style={{ padding: 18, borderBottomWidth: 1, borderBottomColor: '#353535' }}>
-              <Text style={{ color: '#FFF', fontSize: 21, fontWeight: '900' }}>
+              <Text style={{ color: '#FFF', fontSize: zoomFont(21), fontWeight: '900' }}>
                 {verificationAction === 'ready_for_delivery'
                   ? 'Verificar antes de enviar a reparto'
-                  : 'Verificar pedido'}
+                  : verificationAction === 'combined'
+                    ? `Verificar ticket ${(combinedVerificationIndex ?? 0) + 1} de ${combinedVerificationOrderIds.length}`
+                    : 'Verificar pedido'}
               </Text>
-              <Text style={{ color: '#FFB74D', fontSize: 13, fontWeight: '700', marginTop: 6, lineHeight: 19 }}>
+              <Text style={{ color: '#FFB74D', fontSize: zoomFont(13), fontWeight: '700', marginTop: 6, lineHeight: zoomFont(19) }}>
                 {verificationAction === 'ready_for_delivery'
                   ? 'Asegúrate de que todos los productos estén listos antes de marcar el pedido listo para reparto.'
-                  : 'Asegúrate de que todos los productos estén listos antes de cobrar o entregar.'}
+                  : verificationAction === 'combined'
+                    ? `Pedido #${verificationOrder ? getOrderTrackingCode(verificationOrder.id) : ''}. Confirma todos sus productos para continuar con el siguiente ticket.`
+                    : 'Asegúrate de que todos los productos estén listos antes de cobrar o entregar.'}
               </Text>
             </View>
 
@@ -2730,10 +3466,10 @@ export function KitchenScreen({
                       }}
                     >
                       {checked ? (
-                        <Text style={{ color: businessTheme.onPrimary, fontSize: 17, fontWeight: '900' }}>✓</Text>
+                        <Text style={{ color: businessTheme.onPrimary, fontSize: zoomFont(17), fontWeight: '900' }}>✓</Text>
                       ) : null}
                     </View>
-                    <Text style={{ flex: 1, color: '#FFF', fontSize: 15, fontWeight: '800' }}>
+                    <Text style={{ flex: 1, color: '#FFF', fontSize: zoomFont(15), fontWeight: '800' }}>
                       {line.quantity}x {line.products?.name ?? 'Producto'}
                     </Text>
                   </TouchableOpacity>
@@ -2765,17 +3501,32 @@ export function KitchenScreen({
                       : 1,
                 }}
               >
-                <Text style={{ color: businessTheme.onPrimary, fontSize: 15, fontWeight: '900' }}>
-                  {isSavingVerification ? 'Guardando…' : 'Todos listos · Continuar'}
+                <Text style={{ color: businessTheme.onPrimary, fontSize: zoomFont(15), fontWeight: '900' }}>
+                  {isSavingVerification
+                    ? 'Guardando…'
+                    : verificationAction === 'combined' &&
+                        combinedVerificationIndex !== null &&
+                        combinedVerificationIndex ===
+                          combinedVerificationOrderIds.length - 1
+                      ? 'Todos verificados · Ir al cobro'
+                      : 'Todos listos · Continuar'}
                 </Text>
               </TouchableOpacity>
 
               <TouchableOpacity
                 disabled={isSavingVerification}
-                onPress={() => setVerificationOrder(null)}
+                onPress={() => {
+                  setVerificationOrder(null);
+                  setVerificationCheckedIds(new Set());
+
+                  if (verificationAction === 'combined') {
+                    setCombinedVerificationOrderIds([]);
+                    setCombinedVerificationIndex(null);
+                  }
+                }}
                 style={{ minHeight: 44, alignItems: 'center', justifyContent: 'center' }}
               >
-                <Text style={{ color: '#BDBDBD', fontSize: 14, fontWeight: '800' }}>Cancelar</Text>
+                <Text style={{ color: '#BDBDBD', fontSize: zoomFont(14), fontWeight: '800' }}>Cancelar</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -2784,16 +3535,33 @@ export function KitchenScreen({
 
       <PaymentModal
         visible={
-          paymentOrder !==
-          null
+          paymentOrder !== null ||
+          combinedPaymentOrders.length >= 2
+        }
+        title={
+          combinedPaymentOrders.length >= 2
+            ? `Cobrar ${combinedPaymentOrders.length} pedidos`
+            : 'Cobrar pedido'
+        }
+        description={
+          combinedPaymentOrders.length >= 2
+            ? combinedPaymentOrders
+                .map(order => {
+                  const customer = order.customerName?.trim();
+                  return `#${getOrderTrackingCode(order.id)}${customer ? ` · ${customer}` : ''}`;
+                })
+                .join('  •  ')
+            : null
         }
         initialPaymentMethod={
-          paymentOrder?.requestedPaymentMethod === 'transfer'
-            ? 'transfer'
-            : 'cash'
+          combinedPaymentOrders.length >= 2
+            ? 'cash'
+            : paymentOrder?.requestedPaymentMethod === 'transfer'
+              ? 'transfer'
+              : 'cash'
         }
         totalAmount={
-          paymentOrder
+          paymentOrder || combinedPaymentOrders.length >= 2
             ? paymentAmountDue
             : 0
         }

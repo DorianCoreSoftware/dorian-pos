@@ -170,7 +170,7 @@ export default function WebProductCard({
                 styles.addButtonText
               }
             >
-              Agregar
+              Ver detalle
             </Text>
           </View>
         </View>

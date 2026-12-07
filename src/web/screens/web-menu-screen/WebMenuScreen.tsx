@@ -21,6 +21,9 @@ import {
   ProductConfigurationResult,
 } from '../../../components/product-configurator/ProductConfiguratorModal';
 import {
+  ProductDetailModal,
+} from '../../../components/product-detail-modal/ProductDetailModal';
+import {
   getActiveCategories,
 } from '../../../services/categoryService';
 import {
@@ -497,6 +500,10 @@ export default function WebMenuScreen({
   const [
     isConfiguratorVisible,
     setIsConfiguratorVisible,
+  ] = useState(false);
+  const [
+    isProductDetailVisible,
+    setIsProductDetailVisible,
   ] = useState(false);
   const [
     cart,
@@ -1275,10 +1282,32 @@ export default function WebMenuScreen({
       product,
     );
     setProductNotes('');
-    setIsConfiguratorVisible(
+    setIsProductDetailVisible(
       true,
     );
   };
+  const handleCloseProductDetail =
+    () => {
+      setIsProductDetailVisible(
+        false,
+      );
+      setSelectedProduct(
+        null,
+      );
+      setProductNotes('');
+    };
+  const handleConfigureSelectedProduct =
+    () => {
+      if (!selectedProduct) {
+        return;
+      }
+      setIsProductDetailVisible(
+        false,
+      );
+      setIsConfiguratorVisible(
+        true,
+      );
+    };
   const handleCloseConfigurator =
     () => {
       setIsConfiguratorVisible(
@@ -2242,6 +2271,20 @@ export default function WebMenuScreen({
           setIsCartVisible(
             true,
           )
+        }
+      />
+      <ProductDetailModal
+        visible={
+          isProductDetailVisible
+        }
+        product={
+          selectedProduct
+        }
+        onClose={
+          handleCloseProductDetail
+        }
+        onContinue={
+          handleConfigureSelectedProduct
         }
       />
       <ProductConfiguratorModal

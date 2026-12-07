@@ -158,7 +158,8 @@ export function AdminAttendance() {
   const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState('');
   const [onlyOpen, setOnlyOpen] = useState(false);
-  const [openSections, setOpenSections] = useState<Record<AttendanceSectionKey, boolean>>({ rules: false, people: false, planning: false, monitoring: false, closing: false, operations: true });
+  const [visibleRecordCount, setVisibleRecordCount] = useState(25);
+  const [openSections, setOpenSections] = useState<Record<AttendanceSectionKey, boolean>>({ rules: false, people: false, planning: false, monitoring: false, closing: false, operations: false });
   const toggleSection = (key: AttendanceSectionKey): void => setOpenSections(current => ({ ...current, [key]: !current[key] }));
 
   const [editing, setEditing] = useState<AdminAttendanceRecord | null>(null);
@@ -261,6 +262,15 @@ export function AdminAttendance() {
       );
     });
   }, [onlyOpen, records, search]);
+
+  useEffect(() => {
+    setVisibleRecordCount(25);
+  }, [onlyOpen, search]);
+
+  const visibleRecords = useMemo(
+    () => filtered.slice(0, visibleRecordCount),
+    [filtered, visibleRecordCount],
+  );
 
   const openEditor = (record: AdminAttendanceRecord): void => {
     setEditing(record);
@@ -613,7 +623,7 @@ export function AdminAttendance() {
             <Text style={[localStyles.cellAction, { color: theme.textMuted }]}>ACCIÓN</Text>
           </View>
 
-          {filtered.map(item => (
+          {visibleRecords.map(item => (
             <View key={item.id} style={[localStyles.tableRow, { borderColor: theme.border }]}> 
               <View style={localStyles.cellEmployee}>
                 <Text style={{ color: theme.text, fontWeight: '800' }}>{item.employee_name}</Text>
@@ -635,6 +645,30 @@ export function AdminAttendance() {
           ))}
         </View>
       </ScrollView>
+
+      <View style={localStyles.historyFooter}>
+        <Text style={[localStyles.historyCount, { color: theme.textMuted }]}>
+          Mostrando {Math.min(visibleRecords.length, filtered.length)} de {filtered.length} registros
+        </Text>
+
+        {visibleRecords.length < filtered.length ? (
+          <View style={localStyles.historyActions}>
+            <TouchableOpacity
+              onPress={() => setVisibleRecordCount(current => current + 25)}
+              style={[localStyles.historyActionButton, { borderColor: theme.border, backgroundColor: theme.surface }]}
+            >
+              <Text style={{ color: theme.text, fontWeight: '800' }}>MOSTRAR 25 MÁS</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={() => setVisibleRecordCount(filtered.length)}
+              style={[localStyles.historyActionButton, { borderColor: theme.primary, backgroundColor: theme.surfaceAlt }]}
+            >
+              <Text style={{ color: theme.primary, fontWeight: '900' }}>MOSTRAR TODO</Text>
+            </TouchableOpacity>
+          </View>
+        ) : null}
+      </View>
       </AccordionSection>
 
       <Modal

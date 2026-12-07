@@ -19,6 +19,7 @@ import {
 export interface UpdateProductInput {
   name: string;
   description: string;
+  menuNote?: string;
   price: number;
   allowZeroPrice?: boolean;
 }
@@ -26,6 +27,7 @@ export interface UpdateProductInput {
 export interface AdminUpdateProductInput {
   name: string;
   description: string;
+  menuNote?: string;
   price: number;
   categoryId: string;
   isAvailable: boolean;
@@ -40,6 +42,7 @@ export interface AdminUpdateProductInput {
 export interface CreateProductInput {
   name: string;
   description: string;
+  menuNote?: string;
   price: number;
   categoryId: string;
   allowsOilFryer: boolean;
@@ -173,6 +176,9 @@ export async function createProduct(
   const cleanDescription =
     input.description.trim();
 
+  const cleanMenuNote =
+    input.menuNote?.trim() ?? '';
+
   validateProductData(
     cleanName,
     input.price,
@@ -191,6 +197,10 @@ export async function createProduct(
 
         description:
           cleanDescription ||
+          null,
+
+        menuNote:
+          cleanMenuNote ||
           null,
 
         price:
@@ -238,6 +248,9 @@ export async function updateProduct(
   const cleanDescription =
     input.description.trim();
 
+  const cleanMenuNote =
+    input.menuNote?.trim() ?? '';
+
   validateProductData(
     cleanName,
     input.price,
@@ -254,6 +267,10 @@ export async function updateProduct(
 
           description:
             cleanDescription ||
+            null,
+
+          menuNote:
+            cleanMenuNote ||
             null,
 
           price:
@@ -287,6 +304,9 @@ export async function adminUpdateProduct(
   const cleanDescription =
     input.description.trim();
 
+  const cleanMenuNote =
+    input.menuNote?.trim() ?? '';
+
   validateProductData(
     cleanName,
     input.price,
@@ -307,6 +327,10 @@ export async function adminUpdateProduct(
 
           description:
             cleanDescription ||
+            null,
+
+          menuNote:
+            cleanMenuNote ||
             null,
 
           price:

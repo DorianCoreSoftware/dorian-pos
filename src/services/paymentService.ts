@@ -1,6 +1,7 @@
 import {
   fetchOrderPaymentMovementsSince,
   fetchOrderPaymentState,
+  registerCombinedOrderPaymentMovement,
   registerOrderOverpaymentRefund,
   registerOrderPaymentMovement,
 } from '../repositories/PaymentRepository';
@@ -92,6 +93,67 @@ export async function registerOrderPayment({
         ? paymentReference?.trim() ?? null
         : null,
     paymentTiming,
+  });
+}
+
+export async function registerCombinedOrderPayment(input: {
+  orderIds: string[];
+  paymentMethod: PaymentMethod;
+  totalAmount: number;
+  amountReceived?: number | null;
+  paymentReference?: string | null;
+  currencyCode?: string;
+}): Promise<OrderPaymentState[]> {
+  const orderIds = Array.from(
+    new Set(
+      input.orderIds
+        .map(orderId => orderId.trim())
+        .filter(Boolean),
+    ),
+  );
+
+  if (orderIds.length < 2) {
+    throw new Error(
+      'Selecciona al menos dos pedidos para combinar el cobro.',
+    );
+  }
+
+  validateTotalAmount(input.totalAmount);
+
+  if (input.totalAmount <= 0) {
+    throw new Error(
+      'Los pedidos seleccionados no tienen saldo pendiente.',
+    );
+  }
+
+  if (input.paymentMethod === 'cash') {
+    validateCashPayment(
+      input.totalAmount,
+      input.amountReceived ?? null,
+      input.currencyCode ?? DEFAULT_CURRENCY_CODE,
+    );
+  }
+
+  if (
+    input.paymentMethod === 'transfer' &&
+    (input.paymentReference?.trim().length ?? 0) < 3
+  ) {
+    throw new Error(
+      'Captura la referencia o folio de la transferencia.',
+    );
+  }
+
+  return registerCombinedOrderPaymentMovement({
+    orderIds,
+    paymentMethod: input.paymentMethod,
+    amountReceived:
+      input.paymentMethod === 'cash'
+        ? input.amountReceived ?? null
+        : null,
+    paymentReference:
+      input.paymentMethod === 'transfer'
+        ? input.paymentReference?.trim() ?? null
+        : null,
   });
 }
 

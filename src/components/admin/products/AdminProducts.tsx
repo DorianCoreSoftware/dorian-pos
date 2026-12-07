@@ -20,7 +20,6 @@ import {
     Text,
     TextInput,
     TouchableOpacity,
-    useWindowDimensions,
     View,
 } from 'react-native';
 
@@ -46,15 +45,6 @@ import {
 } from './AdminProducts.styles';
 import { uploadProductImage } from '../../../services/productImageService';
 import { useCurrency } from '../../../hooks/useCurrency';
-
-import { ProductInventoryRecipeModal } from '../inventory/ProductInventoryRecipeModal';
-
-import { ProductPersonalizationModal } from './ProductPersonalizationModal';
-
-import {
-    getProductPersonalizationEnabled,
-    setProductPersonalizationEnabled,
-} from '../../../services/productCheckService';
 
 import {
     getAllModifiers,
@@ -90,10 +80,6 @@ interface ProductFormState {
     price: string;
     categoryId: string;
     isAvailable: boolean;
-    allowsOilFryer: boolean;
-    allowsAirFryer: boolean;
-    airFryerExtraMinutes: string;
-    maxExtraItems: string;
 }
 
 interface ProductModifierGroupForm {
@@ -116,10 +102,6 @@ const INITIAL_FORM: ProductFormState = {
     price: '',
     categoryId: '',
     isAvailable: true,
-    allowsOilFryer: false,
-    allowsAirFryer: false,
-    airFryerExtraMinutes: '5',
-    maxExtraItems: '5',
 };
 
 export function AdminProducts({
@@ -133,13 +115,6 @@ export function AdminProducts({
     setBrandPrimaryColor(
         businessTheme.primary,
     );
-
-    const {
-        width,
-    } = useWindowDimensions();
-
-    const isPhone =
-        width < 700;
 
     const productImagePlaceholder =
         (
@@ -224,13 +199,6 @@ export function AdminProducts({
     );
 
     const [
-        inventoryRecipeProduct,
-        setInventoryRecipeProduct,
-    ] = useState<Product | null>(
-        null,
-    );
-
-    const [
         form,
         setForm,
     ] = useState<ProductFormState>(
@@ -250,16 +218,6 @@ export function AdminProducts({
     const [
         isModalVisible,
         setIsModalVisible,
-    ] = useState(false);
-
-    const [
-        personalizationEnabled,
-        setPersonalizationEnabled,
-    ] = useState(false);
-
-    const [
-        isPersonalizationModalVisible,
-        setIsPersonalizationModalVisible,
     ] = useState(false);
 
     const [
@@ -415,11 +373,65 @@ export function AdminProducts({
             ],
         );
 
+    const orderedModifierGroupsForEditor =
+        useMemo(() => {
+            const selectedIds =
+                new Set(
+                    productModifierGroups.map(
+                        item =>
+                            item.modifierGroupId,
+                    ),
+                );
+
+            const selected =
+                visibleModifierGroups
+                    .filter(group =>
+                        selectedIds.has(
+                            group.id,
+                        ),
+                    )
+                    .sort((left, right) => {
+                        const leftConfig =
+                            productModifierGroups.find(
+                                item =>
+                                    item.modifierGroupId ===
+                                    left.id,
+                            );
+                        const rightConfig =
+                            productModifierGroups.find(
+                                item =>
+                                    item.modifierGroupId ===
+                                    right.id,
+                            );
+
+                        return (
+                            leftConfig?.position ??
+                            left.position
+                        ) - (
+                            rightConfig?.position ??
+                            right.position
+                        );
+                    });
+
+            const available =
+                visibleModifierGroups.filter(
+                    group =>
+                        !selectedIds.has(
+                            group.id,
+                        ),
+                );
+
+            return [
+                ...selected,
+                ...available,
+            ];
+        }, [
+            visibleModifierGroups,
+            productModifierGroups,
+        ]);
+
     const openCreateModal =
         (): void => {
-            setPersonalizationEnabled(false);
-            setIsPersonalizationModalVisible(false);
-
             setSelectedProduct(null);
 
             setPendingImage(null);
@@ -458,9 +470,6 @@ export function AdminProducts({
                 product,
             );
 
-            setPersonalizationEnabled(false);
-            setIsPersonalizationModalVisible(false);
-
             setPendingImage(
                 null,
             );
@@ -484,26 +493,6 @@ export function AdminProducts({
                 isAvailable:
                     product.is_available !==
                     false,
-
-                allowsOilFryer:
-                    product.allows_oil_fryer ===
-                    true,
-
-                allowsAirFryer:
-                    product.allows_air_fryer ===
-                    true,
-
-                airFryerExtraMinutes:
-                    String(
-                        product.air_fryer_extra_minutes ??
-                        5,
-                    ),
-
-                maxExtraItems:
-                    String(
-                        product.max_extra_items ??
-                        5,
-                    ),
             });
 
             setProductModifierGroups(
@@ -538,7 +527,6 @@ export function AdminProducts({
                     associations,
                     productOptions,
                     comboRecipe,
-                    productPersonalizationEnabled,
                 ] = await Promise.all([
                     getProductModifierGroups(
                         product.id,
@@ -549,14 +537,7 @@ export function AdminProducts({
                     getComboRecipeForAdmin(
                         product.id,
                     ),
-                    getProductPersonalizationEnabled(
-                        product.id,
-                    ),
                 ]);
-
-                setPersonalizationEnabled(
-                    productPersonalizationEnabled,
-                );
 
                 setProductModifierGroups(
                     associations.map(
@@ -854,6 +835,18 @@ export function AdminProducts({
                     }),
                 );
 
+                const nextPosition =
+                    current.reduce(
+                        (highest, item) =>
+                            Math.max(
+                                highest,
+                                Number(
+                                    item.position ?? 0,
+                                ),
+                            ),
+                        0,
+                    ) + 1;
+
                 return [
                     ...current,
                     {
@@ -867,15 +860,13 @@ export function AdminProducts({
                             '0',
 
                         maxSelections:
-                            group.kind === 'extra'
-                                ? '10'
-                                : '1',
+                            '1',
 
                         allowDuplicates:
-                            group.kind === 'extra',
+                            false,
 
                         position:
-                            group.position,
+                            nextPosition,
                     },
                 ];
             },
@@ -901,6 +892,62 @@ export function AdminProducts({
                             }
                             : config,
                 ),
+        );
+    };
+
+    const moveModifierGroup = (
+        modifierGroupId: string,
+        direction: -1 | 1,
+    ): void => {
+        setProductModifierGroups(
+            current => {
+                const ordered = [
+                    ...current,
+                ].sort(
+                    (left, right) =>
+                        left.position -
+                        right.position,
+                );
+
+                const index =
+                    ordered.findIndex(
+                        item =>
+                            item.modifierGroupId ===
+                            modifierGroupId,
+                    );
+
+                const targetIndex =
+                    index + direction;
+
+                if (
+                    index < 0 ||
+                    targetIndex < 0 ||
+                    targetIndex >=
+                        ordered.length
+                ) {
+                    return current;
+                }
+
+                const next = [
+                    ...ordered,
+                ];
+
+                [
+                    next[index],
+                    next[targetIndex],
+                ] = [
+                    next[targetIndex],
+                    next[index],
+                ];
+
+                return next.map(
+                    (item, position) => ({
+                        ...item,
+                        position:
+                            position + 1,
+                    }),
+                );
+            },
         );
     };
 
@@ -1029,15 +1076,6 @@ export function AdminProducts({
                         selectedIds === null ||
                         selectedIds === undefined
                     ) {
-                        ids.push(
-                            ...getModifiersForGroup(
-                                group.modifierGroupId,
-                            ).map(
-                                modifier =>
-                                    modifier.id,
-                            ),
-                        );
-
                         return;
                     }
 
@@ -1458,49 +1496,6 @@ export function AdminProducts({
                 return;
             }
 
-            const airFryerExtraMinutes =
-                Number(
-                    form.airFryerExtraMinutes,
-                );
-
-            if (
-                form.allowsAirFryer &&
-                (
-                    !Number.isInteger(
-                        airFryerExtraMinutes,
-                    ) ||
-                    airFryerExtraMinutes < 0 ||
-                    airFryerExtraMinutes > 120
-                )
-            ) {
-                Alert.alert(
-                    'Tiempo inválido',
-                    'Los minutos extra de freidora de aire deben ser un entero entre 0 y 120.',
-                );
-
-                return;
-            }
-
-            const maxExtraItems =
-                Number(
-                    form.maxExtraItems,
-                );
-
-            if (
-                !Number.isInteger(
-                    maxExtraItems,
-                ) ||
-                maxExtraItems < 0 ||
-                maxExtraItems > 50
-            ) {
-                Alert.alert(
-                    'Límite de extras inválido',
-                    'El máximo total de extras debe ser un entero entre 0 y 50.',
-                );
-
-                return;
-            }
-
             const validatedGroups =
                 getValidatedModifierGroups();
 
@@ -1555,27 +1550,9 @@ export function AdminProducts({
 
                             imageUrl,
 
-                            allowsOilFryer:
-                                form.allowsOilFryer,
-
-                            allowsAirFryer:
-                                form.allowsAirFryer,
-
-                            airFryerExtraMinutes:
-                                form.allowsAirFryer
-                                    ? airFryerExtraMinutes
-                                    : 0,
-
-                            maxExtraItems,
-
                             allowZeroPrice:
                                 isComboComplement,
                         },
-                    );
-
-                    await setProductPersonalizationEnabled(
-                        selectedProduct.id,
-                        personalizationEnabled,
                     );
 
                     await saveProductModifierGroups(
@@ -1629,27 +1606,9 @@ export function AdminProducts({
                             categoryId:
                                 form.categoryId,
 
-                            allowsOilFryer:
-                                form.allowsOilFryer,
-
-                            allowsAirFryer:
-                                form.allowsAirFryer,
-
-                            airFryerExtraMinutes:
-                                form.allowsAirFryer
-                                    ? airFryerExtraMinutes
-                                    : 0,
-
-                            maxExtraItems,
-
                             allowZeroPrice:
                                 isComboComplement,
                         });
-
-                    await setProductPersonalizationEnabled(
-                        createdProduct.id,
-                        personalizationEnabled,
-                    );
 
                     if (pendingImage) {
                         const imageUrl =
@@ -1733,9 +1692,6 @@ export function AdminProducts({
                 setForm(
                     INITIAL_FORM,
                 );
-
-                setPersonalizationEnabled(false);
-                setIsPersonalizationModalVisible(false);
 
                 await Promise.all([
                     loadData(),
@@ -1865,7 +1821,9 @@ export function AdminProducts({
                 ]}
             >
                 <View
-                    style={[styles.productThumbnailBox, !isActive && styles.inactiveCardContent]}
+                    style={
+                        styles.productThumbnailBox
+                    }
                 >
                     {item.image_url ? (
                         <Image
@@ -1890,7 +1848,9 @@ export function AdminProducts({
                 </View>
 
                 <View
-                    style={[styles.productInfo, !isActive && styles.inactiveCardContent]}
+                    style={
+                        styles.productInfo
+                    }
                 >
                     <View
                         style={
@@ -1905,38 +1865,10 @@ export function AdminProducts({
                             {item.name}
                         </Text>
 
-                        {!isPhone ? (
-                            <View
-                                style={[
-                                    styles.statusBadge,
-
-                                    isActive
-                                        ? styles.statusBadgeActive
-                                        : styles.statusBadgeInactive,
-                                ]}
-                            >
-                                <Text
-                                    style={[
-                                        styles.statusText,
-
-                                        isActive
-                                            ? styles.statusTextActive
-                                            : styles.statusTextInactive,
-                                    ]}
-                                >
-                                    {isActive
-                                        ? 'ACTIVO'
-                                        : 'INACTIVO'}
-                                </Text>
-                            </View>
-                        ) : null}
-                    </View>
-
-                    {isPhone ? (
                         <View
                             style={[
                                 styles.statusBadge,
-                                styles.statusBadgePhone,
+
                                 isActive
                                     ? styles.statusBadgeActive
                                     : styles.statusBadgeInactive,
@@ -1945,6 +1877,7 @@ export function AdminProducts({
                             <Text
                                 style={[
                                     styles.statusText,
+
                                     isActive
                                         ? styles.statusTextActive
                                         : styles.statusTextInactive,
@@ -1955,7 +1888,7 @@ export function AdminProducts({
                                     : 'INACTIVO'}
                             </Text>
                         </View>
-                    ) : null}
+                    </View>
 
                     <Text
                         style={
@@ -2017,27 +1950,9 @@ export function AdminProducts({
                     }
                 >
                     <TouchableOpacity
-                        style={[styles.editButton, !isActive && styles.inactiveSecondaryAction]}
-                        disabled={
-                            isProcessing
+                        style={
+                            styles.editButton
                         }
-                        onPress={() =>
-                            setInventoryRecipeProduct(
-                                item,
-                            )
-                        }
-                    >
-                        <Text
-                            style={
-                                styles.editButtonText
-                            }
-                        >
-                            Receta
-                        </Text>
-                    </TouchableOpacity>
-
-                    <TouchableOpacity
-                        style={[styles.editButton, !isActive && styles.inactiveSecondaryAction]}
                         onPress={() => {
                             void openEditModal(
                                 item,
@@ -2157,44 +2072,6 @@ export function AdminProducts({
                 styles.container
             }
         >
-            <ProductInventoryRecipeModal
-                visible={
-                    inventoryRecipeProduct !==
-                    null
-                }
-                productId={
-                    inventoryRecipeProduct
-                        ?.id ??
-                    null
-                }
-                productName={
-                    inventoryRecipeProduct
-                        ?.name ??
-                    ''
-                }
-                productPrice={
-                    Number(
-                        inventoryRecipeProduct
-                            ?.price ??
-                        0,
-                    )
-                }
-                onClose={
-                    () =>
-                        setInventoryRecipeProduct(
-                            null,
-                        )
-                }
-            />
-
-      <ProductPersonalizationModal
-        visible={isPersonalizationModalVisible}
-        product={selectedProduct}
-        onClose={() =>
-          setIsPersonalizationModalVisible(false)
-        }
-      />
-
             <Modal
                 visible={
                     optionSelectorGroupId !== null
@@ -2846,159 +2723,6 @@ export function AdminProducts({
                             </View>
                         </View>
 
-                        <View
-                            style={
-                                styles.cookingMethodsCard
-                            }
-                        >
-                            <Text
-                                style={
-                                    styles.cookingMethodsTitle
-                                }
-                            >
-                                Método de cocción
-                            </Text>
-
-                            <Text
-                                style={
-                                    styles.cookingMethodsSubtitle
-                                }
-                            >
-                                Activa las opciones que el cliente puede elegir en POS y web.
-                            </Text>
-
-                            <View
-                                style={
-                                    styles.cookingMethodRow
-                                }
-                            >
-                                <View
-                                    style={
-                                        styles.cookingMethodText
-                                    }
-                                >
-                                    <Text
-                                        style={
-                                            styles.availableTitle
-                                        }
-                                    >
-                                        Aceite
-                                    </Text>
-
-                                    <Text
-                                        style={
-                                            styles.availableSubtitle
-                                        }
-                                    >
-                                        Preparación tradicional en aceite.
-                                    </Text>
-                                </View>
-
-                                <Switch
-                                    value={
-                                        form.allowsOilFryer
-                                    }
-                                    onValueChange={(
-                                        value,
-                                    ) =>
-                                        setForm(
-                                            current => ({
-                                                ...current,
-                                                allowsOilFryer:
-                                                    value,
-                                            }),
-                                        )
-                                    }
-                                />
-                            </View>
-
-                            <View
-                                style={
-                                    styles.cookingMethodRow
-                                }
-                            >
-                                <View
-                                    style={
-                                        styles.cookingMethodText
-                                    }
-                                >
-                                    <Text
-                                        style={
-                                            styles.availableTitle
-                                        }
-                                    >
-                                        Freidora de aire
-                                    </Text>
-
-                                    <Text
-                                        style={
-                                            styles.availableSubtitle
-                                        }
-                                    >
-                                        Mostrará un aviso de mayor tiempo de preparación.
-                                    </Text>
-                                </View>
-
-                                <Switch
-                                    value={
-                                        form.allowsAirFryer
-                                    }
-                                    onValueChange={(
-                                        value,
-                                    ) =>
-                                        setForm(
-                                            current => ({
-                                                ...current,
-                                                allowsAirFryer:
-                                                    value,
-                                            }),
-                                        )
-                                    }
-                                />
-                            </View>
-
-                            {form.allowsAirFryer ? (
-                                <>
-                                    <Text
-                                        style={
-                                            styles.inputLabel
-                                        }
-                                    >
-                                        Minutos extra aproximados
-                                    </Text>
-
-                                    <TextInput
-                                        value={
-                                            form.airFryerExtraMinutes
-                                        }
-                                        onChangeText={(
-                                            value,
-                                        ) =>
-                                            setForm(
-                                                current => ({
-                                                    ...current,
-                                                    airFryerExtraMinutes:
-                                                        value.replace(
-                                                            /[^0-9]/g,
-                                                            '',
-                                                        ),
-                                                }),
-                                            )
-                                        }
-                                        style={
-                                            styles.input
-                                        }
-                                        keyboardType="number-pad"
-                                        placeholder="5"
-                                        placeholderTextColor="#777777"
-                                        editable={
-                                            !isProcessing
-                                        }
-                                    />
-                                </>
-                            ) : null}
-                        </View>
-
                         <Text
                             style={
                                 styles.inputLabel
@@ -3136,386 +2860,6 @@ export function AdminProducts({
 
                         <View
                             style={{
-                                marginTop: 16,
-                                padding: 12,
-                                borderRadius: 10,
-                                borderWidth: 1,
-                                borderColor: personalizationEnabled
-                                    ? businessTheme.primary
-                                    : '#444444',
-                                backgroundColor: personalizationEnabled
-                                    ? withAlpha(
-                                        businessTheme.primary,
-                                        0.08,
-                                      )
-                                    : '#1B1B1B',
-                            }}
-                        >
-                            <View
-                                style={{
-                                    flexDirection: 'row',
-                                    alignItems: 'center',
-                                    gap: 12,
-                                }}
-                            >
-                                <View style={{ flex: 1 }}>
-                                    <Text
-                                        style={{
-                                            color: '#FFFFFF',
-                                            fontSize: 14,
-                                            fontWeight: '900',
-                                        }}
-                                    >
-                                        Personalización
-                                    </Text>
-                                    <Text
-                                        style={{
-                                            color: '#9A9A9A',
-                                            fontSize: 10,
-                                            lineHeight: 15,
-                                            marginTop: 3,
-                                        }}
-                                    >
-                                        La categoría puede aportar una plantilla automática. Activa este switch sólo si quieres agregar personalización propia adicional a este producto.
-                                    </Text>
-                                </View>
-
-                                <Switch
-                                    value={personalizationEnabled}
-                                    disabled={isProcessing}
-                                    onValueChange={setPersonalizationEnabled}
-                                    trackColor={{
-                                        false: '#4A4A4A',
-                                        true: '#6FAFAD',
-                                    }}
-                                    thumbColor={
-                                        personalizationEnabled
-                                            ? '#8ED3D0'
-                                            : '#BDBDBD'
-                                    }
-                                />
-                            </View>
-
-                            {selectedProduct ? (
-                                    <TouchableOpacity
-                                        onPress={() =>
-                                            setIsPersonalizationModalVisible(true)
-                                        }
-                                        disabled={isProcessing}
-                                        style={{
-                                            marginTop: 12,
-                                            minHeight: 44,
-                                            borderRadius: 9,
-                                            borderWidth: 1,
-                                            borderColor: businessTheme.primary,
-                                            backgroundColor: withAlpha(
-                                                businessTheme.primary,
-                                                0.12,
-                                            ),
-                                            alignItems: 'center',
-                                            justifyContent: 'center',
-                                        }}
-                                    >
-                                        <Text
-                                            style={{
-                                                color: businessTheme.primary,
-                                                fontSize: 11,
-                                                fontWeight: '900',
-                                            }}
-                                        >
-                                            Configurar personalización
-                                        </Text>
-                                    </TouchableOpacity>
-                                ) : (
-                                    <Text
-                                        style={{
-                                            color: '#8F8F8F',
-                                            fontSize: 10,
-                                            lineHeight: 15,
-                                            marginTop: 10,
-                                        }}
-                                    >
-                                        Guarda primero el producto. Después podrás revisar la plantilla de categoría y agregar excepciones propias.
-                                    </Text>
-                                )}
-                        </View>
-
-                        {visibleModifierGroups.some(
-                            group =>
-                                group.kind ===
-                                'extra',
-                        ) ? (
-                            <View
-                                style={{
-                                    marginTop: 16,
-                                    padding: 12,
-                                    borderRadius: 10,
-                                    borderWidth: 1,
-                                    borderColor: '#6B5600',
-                                    backgroundColor: '#211C0E',
-                                }}
-                            >
-                                <Text
-                                    style={{
-                                        color: businessTheme.primary,
-                                        fontSize: 14,
-                                        fontWeight: '900',
-                                        marginBottom: 4,
-                                    }}
-                                >
-                                    + Extras cobrables
-                                </Text>
-
-                                <Text
-                                    style={{
-                                        color: '#B7B7B7',
-                                        fontSize: 10,
-                                        lineHeight: 15,
-                                        marginBottom: 10,
-                                    }}
-                                >
-                                    Activa aquí los ingredientes o adicionales que el cliente podrá agregar con costo extra.
-                                </Text>
-
-                                <View
-                                    style={{
-                                        marginBottom: 12,
-                                        padding: 10,
-                                        borderRadius: 8,
-                                        backgroundColor: '#171717',
-                                        borderWidth: 1,
-                                        borderColor: '#454545',
-                                    }}
-                                >
-                                    <Text
-                                        style={{
-                                            color: '#FFFFFF',
-                                            fontSize: 11,
-                                            fontWeight: '900',
-                                            marginBottom: 4,
-                                        }}
-                                    >
-                                        Máximo total de extras
-                                    </Text>
-
-                                    <Text
-                                        style={{
-                                            color: '#8F8F8F',
-                                            fontSize: 9,
-                                            lineHeight: 13,
-                                            marginBottom: 8,
-                                        }}
-                                    >
-                                        Límite combinado entre todos los grupos Extra de este producto. Ejemplo: 2 carnes + 2 salsas + 1 nieve = 5 extras.
-                                    </Text>
-
-                                    <TextInput
-                                        value={form.maxExtraItems}
-                                        onChangeText={value =>
-                                            setForm(current => ({
-                                                ...current,
-                                                maxExtraItems: value.replace(/[^0-9]/g, ''),
-                                            }))
-                                        }
-                                        keyboardType="number-pad"
-                                        maxLength={2}
-                                        placeholder="5"
-                                        placeholderTextColor="#666666"
-                                        style={{
-                                            minHeight: 42,
-                                            paddingHorizontal: 12,
-                                            borderRadius: 8,
-                                            borderWidth: 1,
-                                            borderColor: '#555555',
-                                            backgroundColor: '#202020',
-                                            color: '#FFFFFF',
-                                            fontSize: 13,
-                                            fontWeight: '800',
-                                        }}
-                                    />
-                                </View>
-
-                                {visibleModifierGroups
-                                    .filter(
-                                        group =>
-                                            group.kind ===
-                                            'extra',
-                                    )
-                                    .map(
-                                        group => {
-                                            const config =
-                                                productModifierGroups.find(
-                                                    item =>
-                                                        item.modifierGroupId ===
-                                                        group.id,
-                                                );
-
-                                            const selected =
-                                                Boolean(config);
-
-                                            return (
-                                                <View
-                                                    key={group.id}
-                                                    style={{
-                                                        marginTop: 8,
-                                                        padding: 10,
-                                                        borderRadius: 8,
-                                                        borderWidth: 1,
-                                                        borderColor: selected
-                                                            ? businessTheme.primary
-                                                            : '#4B4430',
-                                                        backgroundColor: selected
-                                                            ? withAlpha(
-                                                                businessTheme.primary,
-                                                                0.12,
-                                                              )
-                                                            : '#1B1B1B',
-                                                    }}
-                                                >
-                                                    <View
-                                                        style={{
-                                                            flexDirection: 'row',
-                                                            alignItems: 'center',
-                                                            justifyContent: 'space-between',
-                                                            gap: 10,
-                                                        }}
-                                                    >
-                                                        <View style={{ flex: 1 }}>
-                                                            <Text
-                                                                style={{
-                                                                    color: selected
-                                                                        ? businessTheme.primary
-                                                                        : '#FFFFFF',
-                                                                    fontSize: 12,
-                                                                    fontWeight: '900',
-                                                                }}
-                                                            >
-                                                                {group.name}
-                                                            </Text>
-                                                            <Text
-                                                                style={{
-                                                                    color: '#8F8F8F',
-                                                                    fontSize: 9,
-                                                                    marginTop: 2,
-                                                                }}
-                                                            >
-                                                                {selected
-                                                                    ? `${getModifierOptionSummary(group.id)} · máximo ${config?.maxSelections ?? 10}`
-                                                                    : 'No disponible en este producto'}
-                                                            </Text>
-                                                        </View>
-
-                                                        <TouchableOpacity
-                                                            disabled={
-                                                                isProcessing ||
-                                                                !group.is_active
-                                                            }
-                                                            onPress={() =>
-                                                                toggleModifierGroup(
-                                                                    group,
-                                                                )
-                                                            }
-                                                            style={{
-                                                                minHeight: 38,
-                                                                paddingHorizontal: 12,
-                                                                borderRadius: 8,
-                                                                borderWidth: 1,
-                                                                borderColor: selected
-                                                                    ? '#8D3A3A'
-                                                                    : businessTheme.primary,
-                                                                backgroundColor: selected
-                                                                    ? '#381C1C'
-                                                                    : withAlpha(
-                                                                        businessTheme.primary,
-                                                                        0.16,
-                                                                      ),
-                                                                alignItems: 'center',
-                                                                justifyContent: 'center',
-                                                            }}
-                                                        >
-                                                            <Text
-                                                                style={{
-                                                                    color: selected
-                                                                        ? '#FF9B9B'
-                                                                        : businessTheme.primary,
-                                                                    fontSize: 10,
-                                                                    fontWeight: '900',
-                                                                }}
-                                                            >
-                                                                {selected
-                                                                    ? 'Quitar'
-                                                                    : 'Activar'}
-                                                            </Text>
-                                                        </TouchableOpacity>
-                                                    </View>
-
-                                                    {config ? (
-                                                        <View
-                                                            style={{
-                                                                marginTop: 10,
-                                                                flexDirection: 'row',
-                                                                gap: 8,
-                                                            }}
-                                                        >
-                                                            <TouchableOpacity
-                                                                onPress={() =>
-                                                                    setOptionSelectorGroupId(
-                                                                        group.id,
-                                                                    )
-                                                                }
-                                                                style={{
-                                                                    flex: 1,
-                                                                    minHeight: 40,
-                                                                    borderRadius: 8,
-                                                                    borderWidth: 1,
-                                                                    borderColor: '#555555',
-                                                                    backgroundColor: '#191919',
-                                                                    alignItems: 'center',
-                                                                    justifyContent: 'center',
-                                                                }}
-                                                            >
-                                                                <Text
-                                                                    style={{
-                                                                        color: '#FFFFFF',
-                                                                        fontSize: 10,
-                                                                        fontWeight: '800',
-                                                                    }}
-                                                                >
-                                                                    Elegir extras
-                                                                </Text>
-                                                            </TouchableOpacity>
-
-                                                            <View
-                                                                style={{
-                                                                    minHeight: 40,
-                                                                    paddingHorizontal: 12,
-                                                                    borderRadius: 8,
-                                                                    backgroundColor: '#262626',
-                                                                    alignItems: 'center',
-                                                                    justifyContent: 'center',
-                                                                }}
-                                                            >
-                                                                <Text
-                                                                    style={{
-                                                                        color: '#BDBDBD',
-                                                                        fontSize: 9,
-                                                                        fontWeight: '700',
-                                                                    }}
-                                                                >
-                                                                    0–{config.maxSelections}
-                                                                </Text>
-                                                            </View>
-                                                        </View>
-                                                    ) : null}
-                                                </View>
-                                            );
-                                        },
-                                    )}
-                            </View>
-                        ) : null}
-
-                        <View
-                            style={{
                                 marginTop:
                                     16,
 
@@ -3550,7 +2894,7 @@ export function AdminProducts({
                                         4,
                                 }}
                             >
-                                Opciones del producto
+                                Grupos de modificadores
                             </Text>
 
                             <Text
@@ -3565,8 +2909,52 @@ export function AdminProducts({
                                         10,
                                 }}
                             >
-                                Configura aquí las opciones propias del producto: carne, sabor, tamaño, salsa incluida u otras elecciones.
+                                Selecciona los grupos que este producto utilizará y define sus límites.
                             </Text>
+
+                            <View
+                                style={{
+                                    flexDirection:
+                                        'row',
+                                    alignItems:
+                                        'center',
+                                    justifyContent:
+                                        'space-between',
+                                    gap: 8,
+                                    marginBottom:
+                                        6,
+                                }}
+                            >
+                                <Text
+                                    style={{
+                                        color:
+                                            '#BBBBBB',
+                                        fontSize:
+                                            10,
+                                        fontWeight:
+                                            '700',
+                                    }}
+                                >
+                                    {productModifierGroups.length === 0
+                                        ? 'Sin grupos configurados'
+                                        : `${productModifierGroups.length} ${productModifierGroups.length === 1 ? 'grupo configurado' : 'grupos configurados'}`}
+                                </Text>
+
+                                {productModifierGroups.length > 1 ? (
+                                    <Text
+                                        style={{
+                                            color:
+                                                businessTheme.primary,
+                                            fontSize:
+                                                10,
+                                            fontWeight:
+                                                '800',
+                                        }}
+                                    >
+                                        El orden se usa en el POS
+                                    </Text>
+                                ) : null}
+                            </View>
 
                             {isLoadingProductGroups ? (
                                 <View
@@ -3584,13 +2972,7 @@ export function AdminProducts({
                                     />
                                 </View>
                             ) : (
-                                visibleModifierGroups
-                                    .filter(
-                                        group =>
-                                            group.kind !==
-                                            'extra',
-                                    )
-                                    .map(
+                                orderedModifierGroupsForEditor.map(
                                     group => {
                                         const config =
                                             productModifierGroups.find(
@@ -3603,6 +2985,30 @@ export function AdminProducts({
                                             Boolean(
                                                 config,
                                             );
+
+                                        const selectedIndex =
+                                            selected
+                                                ? productModifierGroups
+                                                    .slice()
+                                                    .sort(
+                                                        (left, right) =>
+                                                            left.position -
+                                                            right.position,
+                                                    )
+                                                    .findIndex(
+                                                        item =>
+                                                            item.modifierGroupId ===
+                                                            group.id,
+                                                    )
+                                                : -1;
+
+                                        const selectionSummary =
+                                            config
+                                                ? config.minSelections ===
+                                                    config.maxSelections
+                                                    ? `Elegir ${config.maxSelections}`
+                                                    : `Elegir ${config.minSelections}-${config.maxSelections}`
+                                                : '';
 
                                         return (
                                             <View
@@ -3665,26 +3071,67 @@ export function AdminProducts({
                                                                     1,
                                                             }}
                                                         >
-                                                            <Text
+                                                            <View
                                                                 style={{
-                                                                    color:
-                                                                        selected
-                                                                            ? businessTheme.primary
-                                                                            : '#FFFFFF',
-
-                                                                    fontSize:
-                                                                        12,
-
-                                                                    fontWeight:
-                                                                        '900',
+                                                                    flexDirection:
+                                                                        'row',
+                                                                    alignItems:
+                                                                        'center',
+                                                                    flexWrap:
+                                                                        'wrap',
+                                                                    gap: 6,
                                                                 }}
                                                             >
-                                                                {selected
-                                                                    ? '✓ '
-                                                                    : ''}
-                                                                {group.name}
-                                                                
-                                                            </Text>
+                                                                {selected ? (
+                                                                    <View
+                                                                        style={{
+                                                                            minWidth: 24,
+                                                                            height: 24,
+                                                                            borderRadius: 12,
+                                                                            alignItems: 'center',
+                                                                            justifyContent: 'center',
+                                                                            backgroundColor: businessTheme.primary,
+                                                                        }}
+                                                                    >
+                                                                        <Text
+                                                                            style={{
+                                                                                color: '#171717',
+                                                                                fontSize: 10,
+                                                                                fontWeight: '900',
+                                                                            }}
+                                                                        >
+                                                                            {selectedIndex + 1}
+                                                                        </Text>
+                                                                    </View>
+                                                                ) : null}
+
+                                                                <Text
+                                                                    style={{
+                                                                        color:
+                                                                            selected
+                                                                                ? businessTheme.primary
+                                                                                : '#FFFFFF',
+                                                                        fontSize:
+                                                                            12,
+                                                                        fontWeight:
+                                                                            '900',
+                                                                    }}
+                                                                >
+                                                                    {group.name}
+                                                                </Text>
+
+                                                                {config ? (
+                                                                    <Text
+                                                                        style={{
+                                                                            color: '#AFAFAF',
+                                                                            fontSize: 9,
+                                                                            fontWeight: '800',
+                                                                        }}
+                                                                    >
+                                                                        · {config.isRequired ? 'Obligatorio' : 'Opcional'} · {selectionSummary}
+                                                                    </Text>
+                                                                ) : null}
+                                                            </View>
 
                                                             {!group.is_active ? (
                                                                 <Text
@@ -3716,6 +3163,63 @@ export function AdminProducts({
                                                                 8,
                                                         }}
                                                     >
+                                                        {productModifierGroups.length > 1 ? (
+                                                            <View
+                                                                style={{
+                                                                    flexDirection: 'row',
+                                                                    alignItems: 'center',
+                                                                    justifyContent: 'flex-end',
+                                                                    gap: 6,
+                                                                }}
+                                                            >
+                                                                <TouchableOpacity
+                                                                    disabled={
+                                                                        isProcessing ||
+                                                                        selectedIndex <= 0
+                                                                    }
+                                                                    onPress={() =>
+                                                                        moveModifierGroup(
+                                                                            group.id,
+                                                                            -1,
+                                                                        )
+                                                                    }
+                                                                    style={{
+                                                                        paddingVertical: 6,
+                                                                        paddingHorizontal: 10,
+                                                                        borderRadius: 8,
+                                                                        borderWidth: 1,
+                                                                        borderColor: '#4A4A4A',
+                                                                        opacity: selectedIndex <= 0 ? 0.35 : 1,
+                                                                    }}
+                                                                >
+                                                                    <Text style={{ color: '#FFFFFF', fontSize: 10, fontWeight: '800' }}>↑ Subir</Text>
+                                                                </TouchableOpacity>
+
+                                                                <TouchableOpacity
+                                                                    disabled={
+                                                                        isProcessing ||
+                                                                        selectedIndex >=
+                                                                            productModifierGroups.length - 1
+                                                                    }
+                                                                    onPress={() =>
+                                                                        moveModifierGroup(
+                                                                            group.id,
+                                                                            1,
+                                                                        )
+                                                                    }
+                                                                    style={{
+                                                                        paddingVertical: 6,
+                                                                        paddingHorizontal: 10,
+                                                                        borderRadius: 8,
+                                                                        borderWidth: 1,
+                                                                        borderColor: '#4A4A4A',
+                                                                        opacity: selectedIndex >= productModifierGroups.length - 1 ? 0.35 : 1,
+                                                                    }}
+                                                                >
+                                                                    <Text style={{ color: '#FFFFFF', fontSize: 10, fontWeight: '800' }}>↓ Bajar</Text>
+                                                                </TouchableOpacity>
+                                                            </View>
+                                                        ) : null}
                                                         <View
                                                             style={{
                                                                 flexDirection:
@@ -3927,7 +3431,7 @@ export function AdminProducts({
                                                                             '800',
                                                                     }}
                                                                 >
-                                                                    {group.kind === 'extra' ? 'Permitir cantidad múltiple' : 'Permitir repetidos'}
+                                                                    Permitir repetidos
                                                                 </Text>
 
                                                                 <Text
@@ -3942,7 +3446,7 @@ export function AdminProducts({
                                                                             2,
                                                                     }}
                                                                 >
-                                                                    {group.kind === 'extra' ? 'Permite agregar 2x, 3x o más del mismo extra.' : 'Permite seleccionar varias veces la misma opción.'}
+                                                                    Permite seleccionar varias veces la misma opción.
                                                                 </Text>
                                                             </View>
 
