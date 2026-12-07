@@ -10,12 +10,14 @@ import {
 export interface UpdateProductData {
   name: string;
   description: string | null;
+  menuNote: string | null;
   price: number;
 }
 
 export interface AdminUpdateProductData {
   name: string;
   description: string | null;
+  menuNote: string | null;
   price: number;
   categoryId: string;
   isAvailable: boolean;
@@ -29,6 +31,7 @@ export interface AdminUpdateProductData {
 export interface CreateProductData {
   name: string;
   description: string | null;
+  menuNote: string | null;
   price: number;
   categoryId: string;
   allowsOilFryer: boolean;
@@ -141,6 +144,9 @@ export async function insertProduct(
       description:
         productData.description,
 
+      menu_note:
+        productData.menuNote,
+
       price:
         productData.price,
 
@@ -194,6 +200,9 @@ export async function updateProductById(
       description:
         productData.description,
 
+      menu_note:
+        productData.menuNote,
+
       price:
         productData.price,
     })
@@ -221,6 +230,7 @@ export async function adminUpdateProductById(
   const updateData: {
     name: string;
     description: string | null;
+    menu_note: string | null;
     price: number;
     category_id: string;
     is_available: boolean;
@@ -235,6 +245,9 @@ export async function adminUpdateProductById(
 
     description:
       productData.description,
+
+    menu_note:
+      productData.menuNote,
 
     price:
       productData.price,

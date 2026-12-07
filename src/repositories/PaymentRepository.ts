@@ -189,6 +189,43 @@ export async function registerOrderPaymentMovement(input: {
   );
 }
 
+export async function registerCombinedOrderPaymentMovement(input: {
+  orderIds: string[];
+  paymentMethod: PaymentMethod;
+  amountReceived: number | null;
+  paymentReference: string | null;
+}): Promise<OrderPaymentState[]> {
+  const { data, error } = await supabase.rpc(
+    'register_combined_order_payment',
+    {
+      p_order_ids: input.orderIds,
+      p_payment_method: input.paymentMethod,
+      p_amount_received: input.amountReceived,
+      p_payment_reference: input.paymentReference,
+    },
+  );
+
+  if (error) {
+    throw new PaymentRepositoryError(
+      `No se pudo registrar el cobro combinado: ${error.message}`,
+      error.code ?? null,
+    );
+  }
+
+  if (!Array.isArray(data)) {
+    throw new Error(
+      'Supabase no devolvió los estados financieros del cobro combinado.',
+    );
+  }
+
+  return data.map((state, index) =>
+    mapOrderPaymentState(
+      (state ?? {}) as OrderPaymentStateRecord,
+      input.orderIds[index] ?? '',
+    ),
+  );
+}
+
 export async function registerOrderOverpaymentRefund(input: {
   orderId: string;
   paymentMethod: PaymentMethod;

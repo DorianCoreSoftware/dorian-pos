@@ -41,7 +41,7 @@ const createStyles = (
         '100%',
 
       aspectRatio:
-        1.35,
+        1.5,
 
       backgroundColor:
         '#222222',
@@ -82,7 +82,7 @@ const createStyles = (
         1,
 
       minHeight:
-        184,
+        166,
 
       padding:
         16,
@@ -112,7 +112,7 @@ const createStyles = (
 
     descriptionBox: {
       minHeight:
-        67,
+        48,
 
       paddingTop:
         7,
@@ -174,7 +174,7 @@ const createStyles = (
         8,
 
       minWidth:
-        72,
+        92,
 
       alignItems:
         'center',

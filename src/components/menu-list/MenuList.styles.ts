@@ -9,379 +9,333 @@ const createStyles = (
   primaryColor: string,
 ) =>
   StyleSheet.create({
-  container: {
-    flex: 1,
-  },
+    container: {
+      flex: 1,
+      minWidth: 0,
+    },
 
-  viewToolbar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingTop: 10,
-    paddingBottom: 4,
-    gap: 12,
-  },
+    viewToolbar: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingHorizontal: 16,
+      paddingTop: 8,
+      paddingBottom: 10,
+      gap: 14,
+      minWidth: 0,
+    },
 
-  viewToolbarLabel: {
-    color: '#888',
-    fontSize: 12,
-    fontWeight: 'bold',
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
-  },
+    viewToolbarNarrow: {
+      flexDirection: 'column',
+      alignItems: 'stretch',
+      gap: 8,
+    },
 
-  viewButtons: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    justifyContent: 'flex-end',
-    gap: 6,
-  },
+    viewToolbarHeading: {
+      flexShrink: 0,
+    },
 
-  viewButton: {
-    minHeight: 36,
-    paddingHorizontal: 9,
-    borderRadius: 9,
-    borderWidth: 1,
-    borderColor: '#333',
-    backgroundColor: '#1E1E1E',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 5,
-  },
+    viewToolbarLabel: {
+      color: '#B8B8B8',
+      fontSize: 11,
+      fontWeight: '900',
+      letterSpacing: 0.9,
+    },
 
-  viewButtonSelected: {
-    backgroundColor: withAlpha(primaryColor, 0.10),
-    borderColor: primaryColor,
-  },
+    viewToolbarHint: {
+      color: '#646464',
+      fontSize: 9,
+      fontWeight: '600',
+      marginTop: 2,
+    },
 
-  viewButtonIcon: {
-    color: '#A0A0A0',
-    fontSize: 16,
-    fontWeight: 'bold',
-  },
+    viewButtonsScroll: {
+      flexGrow: 0,
+      flexShrink: 1,
+      minWidth: 0,
+      minHeight: 42,
+    },
 
-  viewButtonIconSelected: {
-    color: primaryColor,
-  },
+    viewButtonsScrollNarrow: {
+      width: '100%',
+      minHeight: 44,
+      flexGrow: 0,
+      flexShrink: 0,
+    },
 
-  viewButtonText: {
-    color: '#A0A0A0',
-    fontSize: 11,
-    fontWeight: '600',
-  },
+    viewButtons: {
+      flexGrow: 1,
+      alignItems: 'center',
+      justifyContent: 'flex-end',
+      gap: 8,
+      paddingRight: 2,
+    },
 
-  viewButtonTextSelected: {
-    color: primaryColor,
-  },
+    viewButton: {
+      minHeight: 40,
+      paddingHorizontal: 12,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: '#343434',
+      backgroundColor: '#1B1B1B',
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 6,
+    },
 
-  menuList: {
-    padding: 16,
-    paddingBottom: 40,
-  },
+    viewButtonSelected: {
+      backgroundColor: withAlpha(primaryColor, 0.11),
+      borderColor: primaryColor,
+    },
 
-  gridRow: {
-    justifyContent: 'flex-start',
-    marginBottom: 16,
-  },
+    viewButtonIcon: {
+      color: '#808080',
+      fontSize: 15,
+      fontWeight: '900',
+    },
 
-  productCard: {
-    backgroundColor: '#1E1E1E',
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: '#2A2A2A',
-    justifyContent: 'space-between',
-    overflow: 'hidden',
-  },
+    viewButtonIconSelected: {
+      color: primaryColor,
+    },
 
-  productCardLarge: {
-    width: '48%',
-    padding: 14,
-    minHeight: 150,
-    marginRight: '4%',
-  },
+    viewButtonText: {
+      color: '#9A9A9A',
+      fontSize: 11,
+      fontWeight: '800',
+    },
 
-  productCardMedium: {
-    width: '31.5%',
-    padding: 11,
-    minHeight: 135,
-    marginRight: '2.75%',
-  },
+    viewButtonTextSelected: {
+      color: primaryColor,
+    },
 
-  productCardCompact: {
-    width: '23.5%',
-    padding: 9,
-    minHeight: 120,
-    marginRight: '2%',
-  },
+    menuList: {
+      paddingHorizontal: 16,
+      paddingTop: 6,
+      paddingBottom: 40,
+    },
 
-  productCardList: {
-    width: '100%',
-    minHeight: 105,
-    padding: 12,
-    marginBottom: 10,
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
+    gridRow: {
+      justifyContent: 'flex-start',
+      gap: 12,
+      marginBottom: 12,
+    },
 
-  productImage: {
-    width: '100%',
-    aspectRatio: 16 / 9,
-    borderRadius: 12,
-    marginBottom: 14,
-    backgroundColor: '#2A2A2A',
-  },
+    productCard: {
+      backgroundColor: '#1B1B1B',
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: '#303030',
+      justifyContent: 'space-between',
+      overflow: 'hidden',
+      minWidth: 0,
+    },
 
-  productImageMedium: {
-    borderRadius: 10,
-    marginBottom: 10,
-  },
+    productCardLarge: {
+      padding: 13,
+      minHeight: 158,
+    },
 
-  productImageCompact: {
-    borderRadius: 9,
-    marginBottom: 8,
-  },
+    productCardMedium: {
+      padding: 11,
+      minHeight: 142,
+    },
 
-  productImageList: {
-    width: 118,
-    height: 82,
-    aspectRatio: undefined,
-    borderRadius: 10,
-    marginBottom: 0,
-    marginRight: 14,
-    flexShrink: 0,
-  },
+    productCardCompact: {
+      padding: 9,
+      minHeight: 126,
+    },
 
-  productImagePlaceholder: {
-    width: '100%',
-    aspectRatio: 16 / 9,
-    borderRadius: 12,
-    marginBottom: 14,
-    backgroundColor: '#151515',
-    borderWidth: 1,
-    borderColor: '#2A2A2A',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+    productCardList: {
+      width: '100%',
+      minHeight: 105,
+      padding: 11,
+      marginBottom: 10,
+      flexDirection: 'row',
+      alignItems: 'center',
+    },
 
-  productImagePlaceholderText: {
-    fontSize: 42,
-  },
+    productImage: {
+      width: '100%',
+      aspectRatio: 16 / 9,
+      borderRadius: 11,
+      marginBottom: 12,
+      backgroundColor: '#262626',
+    },
 
-  productImagePlaceholderTextCompact: {
-    fontSize: 28,
-  },
+    productImageMedium: {
+      borderRadius: 10,
+      marginBottom: 9,
+    },
 
-  productImagePlaceholderTextList: {
-    fontSize: 34,
-  },
+    productImageCompact: {
+      borderRadius: 9,
+      marginBottom: 8,
+    },
 
-  cardInfo: {
-    marginBottom: 12,
-  },
+    productImageList: {
+      width: 112,
+      height: 78,
+      aspectRatio: undefined,
+      borderRadius: 10,
+      marginBottom: 0,
+      marginRight: 13,
+      flexShrink: 0,
+    },
 
-  cardInfoList: {
-    flex: 1,
-    alignSelf: 'stretch',
-    marginBottom: 0,
-    justifyContent: 'center',
-    minWidth: 0,
-  },
+    productImagePlaceholder: {
+      width: '100%',
+      aspectRatio: 16 / 9,
+      borderRadius: 11,
+      marginBottom: 12,
+      backgroundColor: '#151515',
+      borderWidth: 1,
+      borderColor: '#292929',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
 
-  productName: {
-    color: '#FFF',
-    fontSize: 18,
-    fontWeight: 'bold',
-    marginBottom: 6,
-  },
+    productImagePlaceholderText: {
+      fontSize: 42,
+    },
 
-  productNameMedium: {
-    fontSize: 15,
-  },
+    productImagePlaceholderTextCompact: {
+      fontSize: 28,
+    },
 
-  productNameCompact: {
-    fontSize: 13,
-    lineHeight: 16,
-    marginBottom: 5,
-  },
+    productImagePlaceholderTextList: {
+      fontSize: 34,
+    },
 
-  productDescription: {
-    color: '#888',
-    fontSize: 13,
-    lineHeight: 18,
-  },
+    cardInfo: {
+      marginBottom: 10,
+      minWidth: 0,
+    },
 
-  cardPriceRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: 'auto',
-  },
+    cardInfoList: {
+      flex: 1,
+      alignSelf: 'stretch',
+      marginBottom: 0,
+      justifyContent: 'center',
+      minWidth: 0,
+    },
 
-  listPriceRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: 8,
-  },
+    productName: {
+      color: '#F5F5F5',
+      fontSize: 17,
+      lineHeight: 21,
+      fontWeight: '900',
+      marginBottom: 5,
+    },
 
-  priceContainer: {
-    flexDirection: 'column',
-    alignItems: 'flex-start',
-  },
+    productNameMedium: {
+      fontSize: 15,
+      lineHeight: 18,
+    },
 
-  productPrice: {
-    color: primaryColor,
-    fontSize: 20,
-    fontWeight: 'bold',
-  },
+    productNameCompact: {
+      fontSize: 13,
+      lineHeight: 16,
+      marginBottom: 4,
+    },
 
-  productPriceCompact: {
-    fontSize: 15,
-  },
+    productDescription: {
+      color: '#858585',
+      fontSize: 12,
+      lineHeight: 17,
+    },
 
-  editPriceBadge: {
-    backgroundColor: withAlpha(primaryColor, 0.13),
-    paddingVertical: 2,
-    paddingHorizontal: 6,
-    borderRadius: 4,
-    borderWidth: 0.5,
-    borderColor: withAlpha(primaryColor, 0.53),
-    marginTop: 4,
-  },
+    productDescriptionMedium: {
+      fontSize: 11,
+      lineHeight: 15,
+    },
 
-  editPriceText: {
-    color: primaryColor,
-    fontSize: 10,
-    fontWeight: 'bold',
-  },
+    productDescriptionCompact: {
+      fontSize: 10,
+      lineHeight: 13,
+    },
 
-  addButton: {
-    backgroundColor: '#2A2A2A',
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: '#444',
-  },
+    cardPriceRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginTop: 'auto',
+      minWidth: 0,
+    },
 
-  addButtonCompact: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-  },
+    listPriceRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginTop: 8,
+    },
 
-  addButtonText: {
-    color: '#FFF',
-    fontSize: 20,
-    fontWeight: 'bold',
-    marginTop: -2,
-  },
+    priceContainer: {
+      flexDirection: 'column',
+      alignItems: 'flex-start',
+      flexShrink: 1,
+    },
 
-  addButtonTextCompact: {
-    fontSize: 17,
-  },
+    productPrice: {
+      color: primaryColor,
+      fontSize: 20,
+      fontWeight: '900',
+    },
 
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.75)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
+    productPriceCompact: {
+      fontSize: 15,
+    },
 
-  modalContent: {
-    width: 340,
-    backgroundColor: '#1E1E1E',
-    borderRadius: 20,
-    padding: 24,
-    borderWidth: 1,
-    borderColor: '#2A2A2A',
-    alignItems: 'center',
-  },
+    addButton: {
+      backgroundColor: '#262626',
+      width: 38,
+      height: 38,
+      borderRadius: 12,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: 1,
+      borderColor: '#414141',
+      flexShrink: 0,
+    },
 
-  modalTitle: {
-    color: '#FFF',
-    fontSize: 20,
-    fontWeight: 'bold',
-    marginBottom: 4,
-    textAlign: 'center',
-  },
+    addButtonCompact: {
+      width: 30,
+      height: 30,
+      borderRadius: 10,
+    },
 
-  inputLabel: {
-    alignSelf: 'flex-start',
-    fontSize: 11,
-    fontWeight: 'bold',
-    color: '#888',
-    marginBottom: 6,
-    marginTop: 14,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-  },
+    addButtonText: {
+      color: '#FFF',
+      fontSize: 20,
+      fontWeight: '900',
+      marginTop: -2,
+    },
 
-  modalInput: {
-    backgroundColor: '#121212',
-    width: '100%',
-    height: 48,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#333',
-    color: '#FFF',
-    fontSize: 15,
-    paddingHorizontal: 12,
-  },
+    addButtonTextCompact: {
+      fontSize: 17,
+    },
 
-  modalButtons: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    width: '100%',
-    marginTop: 24,
-  },
+    emptyState: {
+      minHeight: 220,
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingHorizontal: 24,
+    },
 
-  modalButton: {
-    flex: 1,
-    height: 48,
-    borderRadius: 10,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginHorizontal: 4,
-  },
+    emptyStateTitle: {
+      color: '#D7D7D7',
+      fontSize: 15,
+      fontWeight: '900',
+      textAlign: 'center',
+    },
 
-  cancelButton: {
-    backgroundColor: '#2A2A2A',
-    borderWidth: 1,
-    borderColor: '#444',
-  },
-
-  deleteButton: {
-    backgroundColor: '#D9534F22',
-    borderWidth: 1,
-    borderColor: '#D9534F88',
-  },
-
-  saveButton: {
-    backgroundColor: primaryColor,
-  },
-
-  buttonText: {
-    color: '#FFF',
-    fontWeight: 'bold',
-    fontSize: 14,
-  },
-
-  productDescriptionMedium: {
-    fontSize: 11,
-    lineHeight: 15,
-  },
-
-  productDescriptionCompact: {
-    fontSize: 10,
-    lineHeight: 13,
-  },
-});
+    emptyStateText: {
+      color: '#777777',
+      fontSize: 12,
+      lineHeight: 17,
+      textAlign: 'center',
+      marginTop: 5,
+    },
+  });
 
 export let styles =
   createStyles(
