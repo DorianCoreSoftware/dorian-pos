@@ -1,4 +1,4 @@
-import { DEFAULT_BRAND_PRIMARY } from '../../theme/brandStyles';
+import { DEFAULT_BRAND_PRIMARY, withAlpha } from '../../theme/brandStyles';
 
 import {
   StyleSheet,
@@ -9,59 +9,63 @@ const createStyles = (
 ) =>
   StyleSheet.create({
     container: {
-      height: 70,
+      minHeight: 66,
+      justifyContent: 'center',
     },
 
     containerPhone: {
-      height: 54,
+      minHeight: 58,
     },
 
     categoriesBar: {
       paddingHorizontal: 16,
+      paddingVertical: 8,
       alignItems: 'center',
-      gap: 12,
+      gap: 9,
     },
 
     categoriesBarPhone: {
-      paddingHorizontal: 10,
-      gap: 8,
+      paddingHorizontal: 12,
+      paddingVertical: 7,
+      gap: 7,
     },
 
     categoryButton: {
-      paddingHorizontal: 20,
-      paddingVertical: 12,
-      borderRadius: 25,
-      backgroundColor: '#1E1E1E',
+      minHeight: 44,
+      paddingHorizontal: 18,
+      paddingVertical: 10,
+      borderRadius: 14,
+      backgroundColor: '#1B1B1B',
       borderWidth: 1,
-      borderColor: '#333',
-    },
-
-    categoryButtonPhone: {
-      paddingHorizontal: 14,
-      paddingVertical: 9,
-      borderRadius: 20,
-      minHeight: 38,
+      borderColor: '#343434',
       justifyContent: 'center',
     },
 
+    categoryButtonPhone: {
+      minHeight: 40,
+      paddingHorizontal: 14,
+      paddingVertical: 8,
+      borderRadius: 13,
+    },
+
     categoryButtonActive: {
-      backgroundColor: primaryColor,
+      backgroundColor: withAlpha(primaryColor, 0.13),
       borderColor: primaryColor,
     },
 
     categoryButtonText: {
-      color: '#AAA',
-      fontWeight: '600',
-      fontSize: 16,
+      color: '#A0A0A0',
+      fontWeight: '800',
+      fontSize: 14,
     },
 
     categoryButtonTextPhone: {
-      fontSize: 13,
+      fontSize: 12,
     },
 
     categoryButtonTextActive: {
-      color: '#000',
-      fontWeight: 'bold',
+      color: primaryColor,
+      fontWeight: '900',
     },
   });
 

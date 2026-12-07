@@ -26,6 +26,9 @@ import {
   ProductConfigurationResult,
 } from '../../components/product-configurator/ProductConfiguratorModal';
 import {
+  ProductDetailModal,
+} from '../../components/product-detail-modal/ProductDetailModal';
+import {
   createKitchenOrder,
   updateKitchenOrder,
 } from '../../services/orders';
@@ -135,6 +138,10 @@ export function POSScreen({
   const [
     isModifierModalVisible,
     setIsModifierModalVisible,
+  ] = useState(false);
+  const [
+    isProductDetailVisible,
+    setIsProductDetailVisible,
   ] = useState(false);
   const [
     selectedProduct,
@@ -411,10 +418,35 @@ export function POSScreen({
       product,
     );
     setProductNotes('');
-    setIsModifierModalVisible(
+    setIsProductDetailVisible(
       true,
     );
   };
+
+  const handleCloseProductDetail =
+    (): void => {
+      setIsProductDetailVisible(
+        false,
+      );
+      setSelectedProduct(
+        null,
+      );
+      setProductNotes('');
+    };
+
+  const handleConfigureSelectedProduct =
+    (): void => {
+      if (!selectedProduct) {
+        return;
+      }
+
+      setIsProductDetailVisible(
+        false,
+      );
+      setIsModifierModalVisible(
+        true,
+      );
+    };
   const handleCloseModifierModal =
     (): void => {
       setIsModifierModalVisible(
@@ -1096,6 +1128,20 @@ export function POSScreen({
           </View>
         </View>
       </Modal>
+      <ProductDetailModal
+        visible={
+          isProductDetailVisible
+        }
+        product={
+          selectedProduct
+        }
+        onClose={
+          handleCloseProductDetail
+        }
+        onContinue={
+          handleConfigureSelectedProduct
+        }
+      />
       <ProductConfiguratorModal
         visible={
           isModifierModalVisible

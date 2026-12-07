@@ -61,14 +61,8 @@ function incidentLabel(item: AttendanceDailySummaryItem): string {
 export function AdminAttendanceSchedules() {
   const { width } = useWindowDimensions();
   const compactIncidents = width < 760;
+  const isPhone = width < 700;
   const { theme } = useBusiness();
-
-  const {
-    width: windowWidth,
-  } = useWindowDimensions();
-
-  const isPhone =
-    windowWidth < 700;
   const [employees, setEmployees] = useState<AttendanceEmployee[]>([]);
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const [schedule, setSchedule] = useState<EmployeeScheduleDay[]>([]);
@@ -77,6 +71,7 @@ export function AdminAttendanceSchedules() {
   const [saving, setSaving] = useState(false);
   const [incidents, setIncidents] = useState<AttendanceDailySummaryItem[]>([]);
   const [incidentsLoading, setIncidentsLoading] = useState(false);
+  const [visibleIncidentCount, setVisibleIncidentCount] = useState(12);
 
   const selectedEmployee = useMemo(
     () => employees.find(item => item.userId === selectedUserId) ?? null,
@@ -165,6 +160,33 @@ export function AdminAttendanceSchedules() {
     }
   };
 
+  const employeeButtons = employees.map(employee => {
+    const active = employee.userId === selectedUserId;
+
+    return (
+      <TouchableOpacity
+        key={employee.userId}
+        onPress={() => setSelectedUserId(employee.userId)}
+        style={[
+          styles.employeeButton,
+          isPhone ? styles.employeeButtonPhone : null,
+          {
+            borderColor: active ? theme.primary : theme.border,
+            backgroundColor: active ? theme.surfaceAlt : theme.background,
+            opacity: employee.isActive ? 1 : 0.55,
+          },
+        ]}
+      >
+        <Text numberOfLines={1} style={{ color: active ? theme.primary : theme.text, fontWeight: '900' }}>
+          {employee.employeeName || 'Sin nombre'}
+        </Text>
+        <Text numberOfLines={1} style={{ color: theme.textMuted, fontSize: 11 }}>
+          {employee.employeeRole}{employee.isActive ? '' : ' · inactivo'}
+        </Text>
+      </TouchableOpacity>
+    );
+  });
+
   if (loading) {
     return (
       <View style={styles.loading}>
@@ -182,32 +204,24 @@ export function AdminAttendanceSchedules() {
           Por defecto cada usuario hereda el horario del negocio. Activa horario personalizado solo cuando su jornada sea distinta.
         </Text>
 
-        <ScrollView horizontal showsHorizontalScrollIndicator contentContainerStyle={styles.employeeRow}>
-          {employees.map(employee => {
-            const active = employee.userId === selectedUserId;
-            return (
-              <TouchableOpacity
-                key={employee.userId}
-                onPress={() => setSelectedUserId(employee.userId)}
-                style={[
-                  styles.employeeButton,
-                  {
-                    borderColor: active ? theme.primary : theme.border,
-                    backgroundColor: active ? theme.surfaceAlt : theme.background,
-                    opacity: employee.isActive ? 1 : 0.55,
-                  },
-                ]}
-              >
-                <Text style={{ color: active ? theme.primary : theme.text, fontWeight: '900' }}>{employee.employeeName || 'Sin nombre'}</Text>
-                <Text style={{ color: theme.textMuted, fontSize: 11 }}>{employee.employeeRole}{employee.isActive ? '' : ' · inactivo'}</Text>
-              </TouchableOpacity>
-            );
-          })}
-        </ScrollView>
+        {isPhone ? (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.employeeRow}
+            nestedScrollEnabled
+          >
+            {employeeButtons}
+          </ScrollView>
+        ) : (
+          <View style={styles.employeeGrid}>
+            {employeeButtons}
+          </View>
+        )}
 
         {selectedEmployee ? (
           <>
-            <View style={styles.modeRow}>
+            <View style={[styles.modeRow, isPhone ? styles.modeRowPhone : null]}>
               <View style={{ flex: 1 }}>
                 <Text style={{ color: theme.text, fontWeight: '900' }}>Usar horario del negocio</Text>
                 <Text style={{ color: theme.textMuted, fontSize: 12, marginTop: 3 }}>
@@ -550,7 +564,7 @@ export function AdminAttendanceSchedules() {
         ) : incidents.length === 0 ? (
           <Text style={{ color: theme.textMuted }}>No hay incidencias en el periodo.</Text>
         ) : (
-          incidents.slice(0, 80).map((item, index) => (
+          incidents.slice(0, visibleIncidentCount).map((item, index) => (
             <View
               key={`${item.workDate}-${item.userId}-${index}`}
               style={[
@@ -581,6 +595,22 @@ export function AdminAttendanceSchedules() {
             </View>
           ))
         )}
+
+        {!incidentsLoading && incidents.length > 0 ? (
+          <View style={styles.incidentFooter}>
+            <Text style={{ color: theme.textMuted, fontSize: 12, fontWeight: '700' }}>
+              Mostrando {Math.min(visibleIncidentCount, incidents.length)} de {incidents.length}
+            </Text>
+            {visibleIncidentCount < incidents.length ? (
+              <TouchableOpacity
+                onPress={() => setVisibleIncidentCount(current => Math.min(current + 12, incidents.length))}
+                style={[styles.showMoreButton, { borderColor: theme.border, backgroundColor: theme.background }]}
+              >
+                <Text style={{ color: theme.text, fontWeight: '800' }}>MOSTRAR MÁS</Text>
+              </TouchableOpacity>
+            ) : null}
+          </View>
+        ) : null}
       </View>
     </View>
   );

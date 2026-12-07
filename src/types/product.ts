@@ -7,6 +7,7 @@ export interface Product {
   category_id: string;
   name: string;
   description: string | null;
+  menu_note?: string | null;
   price: number;
   image_url: string | null;
   is_available: boolean;

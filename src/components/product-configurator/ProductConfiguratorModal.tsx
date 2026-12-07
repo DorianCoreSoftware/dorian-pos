@@ -1226,7 +1226,7 @@ export const ProductConfiguratorModal:
                 !areProductGroupsLoading &&
                 !productGroupsError &&
                 configurableProductModifierGroups.map(
-                  association => {
+                  (association, groupIndex) => {
                     const groupName =
                       association.group
                         ?.name ??
@@ -1270,6 +1270,20 @@ export const ProductConfiguratorModal:
                       ] ?? [];
                     const selectedCount =
                       selectedIds.length;
+
+                    const minimumRequired =
+                      association.isRequired
+                        ? Math.max(
+                            1,
+                            association.minSelections,
+                          )
+                        : association.minSelections;
+
+                    const groupComplete =
+                      selectedCount >=
+                        minimumRequired &&
+                      selectedCount <=
+                        association.maxSelections;
                     const effectiveExtraLimit =
                       isExtraGroup
                         ? Math.min(
@@ -1306,6 +1320,82 @@ export const ProductConfiguratorModal:
                             : null,
                         ]}
                       >
+                        <View
+                          style={{
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: 8,
+                            marginBottom: 7,
+                          }}
+                        >
+                          <View
+                            style={{
+                              flexDirection: 'row',
+                              alignItems: 'center',
+                              gap: 7,
+                              flex: 1,
+                            }}
+                          >
+                            <View
+                              style={{
+                                minWidth: 28,
+                                height: 24,
+                                paddingHorizontal: 7,
+                                borderRadius: 12,
+                                backgroundColor: groupComplete
+                                  ? withAlpha(
+                                      businessTheme.primary,
+                                      0.18,
+                                    )
+                                  : '#2B2B2B',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                              }}
+                            >
+                              <Text
+                                style={{
+                                  color: groupComplete
+                                    ? businessTheme.primary
+                                    : '#A0A0A0',
+                                  fontSize: 9,
+                                  fontWeight: '900',
+                                }}
+                              >
+                                {groupIndex + 1}/{configurableProductModifierGroups.length}
+                              </Text>
+                            </View>
+
+                            <Text
+                              style={{
+                                color: association.isRequired
+                                  ? businessTheme.primary
+                                  : '#9A9A9A',
+                                fontSize: 9,
+                                fontWeight: '900',
+                              }}
+                            >
+                              {association.isRequired
+                                ? 'OBLIGATORIO'
+                                : 'OPCIONAL'}
+                            </Text>
+                          </View>
+
+                          <Text
+                            style={{
+                              color: groupComplete
+                                ? businessTheme.primary
+                                : '#8A8A8A',
+                              fontSize: 10,
+                              fontWeight: '900',
+                            }}
+                          >
+                            {groupComplete
+                              ? '✓ Completo'
+                              : 'Pendiente'}
+                          </Text>
+                        </View>
+
                         <TouchableOpacity
                           disabled={!isGroupCollapsible}
                           onPress={() => {

@@ -37,6 +37,9 @@ import { useCurrency } from '../../hooks/useCurrency';
 interface PaymentModalProps {
   visible: boolean;
 
+  title?: string;
+  description?: string | null;
+
   totalAmount: number;
 
   isProcessing?: boolean;
@@ -54,6 +57,8 @@ interface PaymentModalProps {
 
 export function PaymentModal({
   visible,
+  title = 'Cobrar pedido',
+  description = null,
   totalAmount,
   isProcessing = false,
   initialPaymentMethod = 'cash',
@@ -218,7 +223,7 @@ export function PaymentModal({
         >
           <View style={styles.header}>
             <Text style={styles.title}>
-              Cobrar pedido
+              {title}
             </Text>
 
             <TouchableOpacity
@@ -235,6 +240,19 @@ export function PaymentModal({
               </Text>
             </TouchableOpacity>
           </View>
+
+          {description ? (
+            <Text
+              style={{
+                color: '#BDBDBD',
+                fontSize: 12,
+                lineHeight: 18,
+                marginBottom: 10,
+              }}
+            >
+              {description}
+            </Text>
+          ) : null}
 
           <View
             style={styles.totalSection}
