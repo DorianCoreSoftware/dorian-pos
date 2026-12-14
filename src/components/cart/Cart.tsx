@@ -34,6 +34,9 @@ import {
 import { getModifierGroupLabel } from '../../Utils/modifierGroup';
 import { useCurrency } from '../../hooks/useCurrency';
 import { CartProps } from '../../types/cart/cart-props';
+import {
+  getCartItemLineTotal,
+} from '../../Utils/cartPricing';
 
 import {
   calculateQuantityPromotionDiscount,
@@ -123,10 +126,9 @@ export const Cart: React.FC<
       cart.reduce(
         (sum, item) =>
           sum +
-          Number(
-            item.product.price,
-          ) *
-          item.quantity,
+          getCartItemLineTotal(
+            item,
+          ),
         0,
       );
 
@@ -819,11 +821,9 @@ export const Cart: React.FC<
                       }
                     >
                       {formatCurrency(
-                        Number(
-                          item.product
-                            .price,
-                        ) *
-                        item.quantity,
+                        getCartItemLineTotal(
+                          item,
+                        ),
                       )}
                     </Text>
 

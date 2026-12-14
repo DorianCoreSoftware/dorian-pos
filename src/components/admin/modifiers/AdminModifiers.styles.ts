@@ -520,7 +520,7 @@ const createStyles = (
 
         statusTextActive: {
 
-            color: '#4CAF50',
+            color: '#FFFFFF',
 
         },
 
