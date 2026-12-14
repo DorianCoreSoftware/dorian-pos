@@ -85,6 +85,37 @@ const createStyles = (
       gap: 12,
     },
 
+    emptyState: {
+      flex: 1,
+      minHeight: 360,
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingHorizontal: 28,
+      paddingVertical: 48,
+    },
+
+    emptyStateIcon: {
+      fontSize: 44,
+      marginBottom: 14,
+      opacity: 0.75,
+    },
+
+    emptyStateTitle: {
+      color: '#FFFFFF',
+      fontSize: 18,
+      fontWeight: '900',
+      textAlign: 'center',
+    },
+
+    emptyStateText: {
+      color: '#888888',
+      fontSize: 13,
+      lineHeight: 19,
+      textAlign: 'center',
+      marginTop: 7,
+      maxWidth: 280,
+    },
+
     item: {
       backgroundColor:
         '#1D1D1D',

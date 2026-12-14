@@ -70,7 +70,7 @@ import {
 import {
   styles,
 } from '../../../App.styles';
-import { getModifierGroupLabel } from '../../Utils/modifierGroup';
+import { getModifierDisplayText } from '../../Utils/modifierGroup';
 import { useCurrency } from '../../hooks/useCurrency';
 import { PaymentModal } from '../../components/payment-modal/PaymentModal';
 
@@ -1876,15 +1876,7 @@ export function KitchenScreen({
               }}
             >
               •{' '}
-              {modifier.name}
-
-              {getModifierGroupLabel(
-                modifier,
-              )
-                ? ` (${getModifierGroupLabel(
-                  modifier,
-                )})`
-                : ''}
+              {getModifierDisplayText(modifier)}
             </Text>
           ),
         )}
@@ -2039,15 +2031,7 @@ export function KitchenScreen({
                     }}
                   >
                     •{' '}
-                    {modifier.name}
-
-                    {getModifierGroupLabel(
-                      modifier,
-                    )
-                      ? ` (${getModifierGroupLabel(
-                        modifier,
-                      )})`
-                      : ''}
+                    {getModifierDisplayText(modifier)}
                   </Text>
                 ),
               )}

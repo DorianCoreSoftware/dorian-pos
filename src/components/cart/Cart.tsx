@@ -31,7 +31,7 @@ import {
   getActiveModifierPromotion,
   ModifierPromotion,
 } from '../../services/modifierPromotionService';
-import { getModifierGroupLabel } from '../../Utils/modifierGroup';
+import { getModifierDisplayText } from '../../Utils/modifierGroup';
 import { useCurrency } from '../../hooks/useCurrency';
 import { CartProps } from '../../types/cart/cart-props';
 import {
@@ -283,7 +283,32 @@ export const Cart: React.FC<
     }, [cart.length]);
 
     if (cart.length === 0) {
-      return null;
+      return (
+        <View
+          style={[
+            styles.cartSection,
+            isMobile && styles.cartSectionMobile,
+          ]}
+        >
+          <View style={styles.cartHeader}>
+            <View style={styles.cartHeaderInfo}>
+              <Text style={styles.cartHeaderTitle}>
+                Orden Actual (0)
+              </Text>
+            </View>
+          </View>
+
+          <View style={styles.emptyCartContainer}>
+            <Text style={styles.emptyCartIcon}>🛒</Text>
+            <Text style={styles.emptyCartText}>
+              Tu carrito está vacío
+            </Text>
+            <Text style={styles.emptyCartSubtext}>
+              Agrega productos para comenzar una nueva orden.
+            </Text>
+          </View>
+        </View>
+      );
     }
 
     if (
@@ -683,16 +708,7 @@ export const Cart: React.FC<
                                   styles.modifierText
                                 }
                               >
-                                {getModifierGroupLabel(
-                                  modifier,
-                                )
-                                  ? `${getModifierGroupLabel(
-                                    modifier,
-                                  )}: `
-                                  : ''}
-                                {
-                                  modifier.name
-                                }
+                                {getModifierDisplayText(modifier)}
                               </Text>
                             </View>
                           ),

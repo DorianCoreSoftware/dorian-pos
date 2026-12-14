@@ -30,6 +30,8 @@ import {
     updateModifierGroup,
 } from '../../../services/modifierService';
 
+
+
 import {
     ModifierGroupEntity,
     ModifierWithGroup,
@@ -51,6 +53,7 @@ import {
 import {
     ModifierInventoryRecipeModal,
 } from './ModifierInventoryRecipeModal';
+import { isProductPresentationGroupCode } from '../../../services/productPresentationService';
 
 const BILLABLE_EXTRAS_GROUP_CODE = 'billable_extras';
 
@@ -221,11 +224,21 @@ export function AdminModifiers({
                         ]);
 
                     setModifiers(
-                        modifierData,
+                        modifierData.filter(
+                            modifier =>
+                                !isProductPresentationGroupCode(
+                                    modifier.group?.code,
+                                ),
+                        ),
                     );
 
                     setGroups(
-                        groupData,
+                        groupData.filter(
+                            group =>
+                                !isProductPresentationGroupCode(
+                                    group.code,
+                                ),
+                        ),
                     );
                 } catch (error) {
                     console.error(
@@ -495,32 +508,29 @@ export function AdminModifiers({
             const cleanName =
                 groupForm.name.trim();
 
-            const requestedPosition =
-                selectedGroup
-                    ?.position ??
+            const parsedPosition =
                 Number(
                     groupForm.position,
                 );
-
-            const parsedPosition =
-                Number.isInteger(
-                    requestedPosition,
-                ) &&
-                requestedPosition >= 0
-                    ? requestedPosition
-                    : groups.length > 0
-                        ? Math.max(
-                            ...groups.map(
-                                group =>
-                                    group.position,
-                            ),
-                          ) + 1
-                        : 1;
 
             if (!cleanName) {
                 Alert.alert(
                     'Campo requerido',
                     'Ingresa el nombre del grupo.',
+                );
+
+                return;
+            }
+
+            if (
+                !Number.isInteger(
+                    parsedPosition,
+                ) ||
+                parsedPosition < 0
+            ) {
+                Alert.alert(
+                    'Posición inválida',
+                    'La posición debe ser un número entero igual o mayor a 0.',
                 );
 
                 return;
@@ -1599,7 +1609,7 @@ export function AdminModifiers({
                                         styles.groupsManagerSubtitle
                                     }
                                 >
-                                    Crea, renombra y activa o desactiva grupos.
+                                    Crea, renombra, ordena y activa o desactiva grupos.
                                 </Text>
                             </View>
 
@@ -1667,6 +1677,77 @@ export function AdminModifiers({
                                         styles.input
                                     }
                                     placeholder="Ej. Toppings"
+                                    placeholderTextColor="#777777"
+                                    editable={
+                                        !isProcessing
+                                    }
+                                />
+
+                                {selectedGroup ? (
+                                    <>
+                                        <Text
+                                            style={
+                                                styles.inputLabel
+                                            }
+                                        >
+                                            Código interno
+                                        </Text>
+
+                                        <TextInput
+                                            value={
+                                                groupForm.code
+                                            }
+                                            style={[
+                                                styles.input,
+                                                styles.readOnlyInput,
+                                            ]}
+                                            editable={
+                                                false
+                                            }
+                                        />
+
+                                        <Text
+                                            style={
+                                                styles.helperText
+                                            }
+                                        >
+                                            El código no se modifica para evitar romper la lógica del sistema.
+                                        </Text>
+                                    </>
+                                ) : null}
+
+                                
+
+                                <Text
+                                    style={
+                                        styles.inputLabel
+                                    }
+                                >
+                                    Posición
+                                </Text>
+
+                                <TextInput
+                                    value={
+                                        groupForm.position
+                                    }
+                                    onChangeText={(
+                                        value,
+                                    ) =>
+                                        setGroupForm(
+                                            current => ({
+                                                ...current,
+                                                position:
+                                                    sanitizeInteger(
+                                                        value,
+                                                    ),
+                                            }),
+                                        )
+                                    }
+                                    style={
+                                        styles.input
+                                    }
+                                    keyboardType="number-pad"
+                                    placeholder="1"
                                     placeholderTextColor="#777777"
                                     editable={
                                         !isProcessing
@@ -1863,6 +1944,13 @@ export function AdminModifiers({
                                                         </View>
                                                     </View>
 
+                                                    <Text
+                                                        style={
+                                                            styles.groupManagerMeta
+                                                        }
+                                                    >
+                                                        Código: {group.code} · Posición: {group.position}
+                                                    </Text>
                                                 </View>
 
                                                 <View

@@ -11,6 +11,7 @@ import * as Sharing from 'expo-sharing';
 
 import {
   BusinessSettings,
+  getBusinessSettings,
 } from './businessHoursService';
 
 import {
@@ -1943,6 +1944,8 @@ function createCategoryPages(
 async function getProductOptionGroups(
   productId:
     string,
+  currencyCode:
+    string,
 ): Promise<
   ProductOptionGroupSnapshot[]
 > {
@@ -2007,14 +2010,40 @@ async function getProductOptionGroups(
                   )
                 : modifiers;
 
+            const isPresentationGroup =
+              group.code.startsWith(
+                'product_presentation_',
+              );
+
             const options =
               Array.from(
                 new Set(
                   filteredModifiers
                     .map(
-                      modifier =>
-                        modifier.name
-                          .trim(),
+                      modifier => {
+                        const name =
+                          modifier.name.trim();
+
+                        if (!name) {
+                          return '';
+                        }
+
+                        if (!isPresentationGroup) {
+                          return name;
+                        }
+
+                        const extraPrice =
+                          Number(
+                            modifier.extra_price ?? 0,
+                          );
+
+                        return extraPrice > 0
+                          ? `${name} +${formatCompactCurrency(
+                            extraPrice,
+                            currencyCode,
+                          )}`
+                          : name;
+                      },
                     )
                     .filter(
                       Boolean,
@@ -2031,7 +2060,9 @@ async function getProductOptionGroups(
 
             return {
               name:
-                group.name,
+                isPresentationGroup
+                  ? 'Presentaciones'
+                  : group.name,
               options,
               isExtra:
                 group.kind ===
@@ -2086,6 +2117,8 @@ function optionSignature(
 async function loadMenuPdfData(
   settings:
     MenuPdfSettings,
+  currencyCode:
+    string,
 ): Promise<MenuPdfData> {
   const [
     orderedCategories,
@@ -2147,6 +2180,7 @@ async function loadMenuPdfData(
           groups:
             await getProductOptionGroups(
               product.id,
+              currencyCode,
             ),
         }),
       ),
@@ -2288,20 +2322,71 @@ async function loadMenuPdfData(
                 category.id,
               );
 
-            defaultPersonalization =
-              personalizationGroups
-                .flatMap(
-                  group =>
-                    group.options
-                      .filter(
-                        option =>
-                          option.defaultSelected,
+            const personalizationByGroup =
+              new Map<string, string[]>();
+
+            personalizationGroups.forEach(
+              group => {
+                const selectedOptions =
+                  group.options
+                    .filter(
+                      option =>
+                        option.defaultSelected,
+                    )
+                    .map(
+                      option =>
+                        option.name.trim(),
+                    )
+                    .filter(
+                      Boolean,
+                    );
+
+                if (
+                  selectedOptions.length ===
+                  0
+                ) {
+                  return;
+                }
+
+                const groupName =
+                  group.group.name.trim();
+
+                const existingOptions =
+                  personalizationByGroup.get(
+                    groupName,
+                  ) ?? [];
+
+                selectedOptions.forEach(
+                  optionName => {
+                    if (
+                      !existingOptions.includes(
+                        optionName,
                       )
-                      .map(
-                        option =>
-                          `${group.group.name}: ${option.name}`,
-                      ),
+                    ) {
+                      existingOptions.push(
+                        optionName,
+                      );
+                    }
+                  },
                 );
+
+                personalizationByGroup.set(
+                  groupName,
+                  existingOptions,
+                );
+              },
+            );
+
+            defaultPersonalization =
+              Array.from(
+                personalizationByGroup.entries(),
+              ).map(
+                ([
+                  groupName,
+                  optionNames,
+                ]) =>
+                  `${groupName}: ${optionNames.join(', ')}`,
+              );
           } catch (
           error
           ) {
@@ -2445,8 +2530,18 @@ async function loadMenuPdfData(
 
 export async function getMenuPdfPreviewData():
   Promise<MenuPdfPreviewData> {
-  const settings = await getMenuPdfSettings();
-  return loadMenuPdfData(settings);
+  const [
+    settings,
+    business,
+  ] = await Promise.all([
+    getMenuPdfSettings(),
+    getBusinessSettings(),
+  ]);
+
+  return loadMenuPdfData(
+    settings,
+    business.identity.currencyCode,
+  );
 }
 
 function createPdfFileName(
@@ -2497,6 +2592,7 @@ export async function generateMenuPdfBytes(
     await Promise.all([
       loadMenuPdfData(
         settings,
+        business.identity.currencyCode,
       ),
 
       settings.showLogo
