@@ -55,11 +55,12 @@ const createStyles = (
     },
 
     header: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      gap: 14,
-      marginBottom: 18,
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: 12,
+    marginBottom: 18,
     },
 
     headerText: {
@@ -67,9 +68,9 @@ const createStyles = (
     },
 
     title: {
-      color: '#FFFFFF',
-      fontSize: 22,
-      fontWeight: '900',
+    fontSize: 26,
+    lineHeight: 31,
+    fontWeight: '900',
     },
 
     subtitle: {
@@ -80,12 +81,11 @@ const createStyles = (
     },
 
     createButton: {
-      minHeight: 42,
-      paddingHorizontal: 16,
-      borderRadius: 9,
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: primaryColor,
+    minHeight: 44,
+    paddingHorizontal: 14,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
     },
 
     createButtonText: {
@@ -99,14 +99,12 @@ const createStyles = (
     },
 
     emptyCard: {
-      minHeight: 180,
-      alignItems: 'center',
-      justifyContent: 'center',
-      padding: 24,
-      borderWidth: 1,
-      borderColor: '#343434',
-      borderRadius: 12,
-      backgroundColor: '#1A1A1A',
+    minHeight: 180,
+    borderWidth: 1,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 24,
     },
 
     emptyIcon: {
@@ -128,15 +126,10 @@ const createStyles = (
     },
 
     bannerCard: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 14,
-      padding: 14,
-      marginBottom: 10,
-      borderRadius: 12,
-      borderWidth: 1,
-      borderColor: '#343434',
-      backgroundColor: '#1D1D1D',
+    borderWidth: 1,
+    borderRadius: 18,
+    marginBottom: 10,
+    overflow: 'hidden',
     },
 
     bannerCardCompact: {
@@ -200,13 +193,10 @@ const createStyles = (
     },
 
     thumbnailBox: {
-      width: 150,
-      aspectRatio: 16 / 7,
-      borderRadius: 9,
-      overflow: 'hidden',
-      borderWidth: 1,
-      borderColor: '#3A3A3A',
-      backgroundColor: '#141414',
+    width: 160,
+    minHeight: 104,
+    borderRadius: 14,
+    overflow: 'hidden',
     },
 
     thumbnailBoxCompact: {
@@ -239,10 +229,10 @@ const createStyles = (
     },
 
     statusBadge: {
-      paddingHorizontal: 7,
-      paddingVertical: 3,
-      borderRadius: 10,
-      borderWidth: 1,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 999,
+    borderWidth: 1,
     },
 
     statusBadgeActive: {
@@ -300,9 +290,12 @@ const createStyles = (
     },
 
     actionButtonCompact: {
-      flex: 1,
-      minWidth: 0,
-      paddingHorizontal: 6,
+    minHeight: 36,
+    paddingHorizontal: 10,
+    borderRadius: 10,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
     },
 
     editButton: {
@@ -359,22 +352,20 @@ const createStyles = (
     },
 
     modalOverlay: {
-      flex: 1,
-      alignItems: 'center',
-      justifyContent: 'center',
-      padding: 20,
-      backgroundColor: 'rgba(0,0,0,0.78)',
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 18,
+    backgroundColor: 'rgba(0,0,0,0.82)',
     },
 
     modalContent: {
-      width: '100%',
-      maxWidth: 650,
-      maxHeight: '92%',
-      borderRadius: 14,
-      borderWidth: 1,
-      borderColor: '#404040',
-      backgroundColor: '#1D1D1D',
-      overflow: 'hidden',
+    width: '100%',
+    maxWidth: 700,
+    maxHeight: '94%',
+    borderWidth: 1,
+    borderRadius: 22,
+    overflow: 'hidden',
     },
 
     modalScrollContent: {
@@ -397,20 +388,18 @@ const createStyles = (
     },
 
     input: {
-      minHeight: 44,
-      paddingHorizontal: 12,
-      borderRadius: 8,
-      borderWidth: 1,
-      borderColor: '#444444',
-      color: '#FFFFFF',
-      backgroundColor: '#252525',
-      fontSize: 14,
+    minHeight: 48,
+    borderWidth: 1,
+    borderRadius: 13,
+    paddingHorizontal: 13,
     },
 
     descriptionInput: {
-      minHeight: 82,
-      paddingTop: 10,
-      textAlignVertical: 'top',
+    minHeight: 92,
+    borderWidth: 1,
+    borderRadius: 13,
+    padding: 12,
+    textAlignVertical: 'top',
     },
 
     fieldHint: {

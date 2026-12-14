@@ -9,6 +9,7 @@ export const styles =
       paddingHorizontal: 20,
       paddingTop: 18,
       paddingBottom: 14,
+      backgroundColor: '#101010',
     },
 
     containerPhone: {
@@ -26,7 +27,8 @@ export const styles =
     },
 
     title: {
-      fontSize: 26,
+      fontSize: 28,
+      lineHeight: 33,
       fontWeight: '900',
     },
 
@@ -35,8 +37,9 @@ export const styles =
     },
 
     subtitle: {
-      fontSize: 13,
-      marginTop: 4,
+      fontSize: 12,
+      lineHeight: 18,
+      marginTop: 5,
     },
 
     subtitlePhone: {
@@ -47,14 +50,17 @@ export const styles =
     tabsContainer: {
       flexDirection: 'row',
       flexWrap: 'wrap',
-      gap: 10,
+      gap: 8,
       marginBottom: 18,
+      padding: 8,
+      borderWidth: 1,
+      borderRadius: 16,
     },
 
     sectionTab: {
-      minHeight: 42,
-      paddingHorizontal: 18,
-      borderRadius: 8,
+      minHeight: 40,
+      paddingHorizontal: 14,
+      borderRadius: 999,
       alignItems: 'center',
       justifyContent: 'center',
       borderWidth: 1,
@@ -90,13 +96,13 @@ export const styles =
     },
 
     mobileSectionSelector: {
-      minHeight: 58,
+      minHeight: 64,
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
       paddingHorizontal: 14,
-      marginBottom: 10,
-      borderRadius: 12,
+      marginBottom: 12,
+      borderRadius: 16,
       borderWidth: 1,
     },
 
@@ -149,9 +155,7 @@ export const styles =
       alignItems: 'center',
       justifyContent: 'center',
       paddingHorizontal: 14,
-      paddingVertical: 12,
-      backgroundColor:
-        'rgba(0, 0, 0, 0.72)',
+      backgroundColor: 'rgba(0, 0, 0, 0.82)',
     },
 
     modalDismissArea: {
@@ -161,6 +165,7 @@ export const styles =
     mobileMenuCard: {
       width: '100%',
       maxWidth: 520,
+      maxHeight: '84%',
       alignSelf: 'center',
       borderRadius: 22,
       borderWidth: 1,
@@ -215,13 +220,11 @@ export const styles =
     },
 
     mobileMenuOption: {
-      minHeight: 52,
+      minHeight: 56,
       flexDirection: 'row',
       alignItems: 'center',
       paddingHorizontal: 14,
-      marginBottom: 8,
-      borderRadius: 10,
-      borderWidth: 1,
+      borderBottomWidth: 1,
     },
 
     mobileMenuOptionIcon: {

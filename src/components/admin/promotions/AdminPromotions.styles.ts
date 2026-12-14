@@ -9,12 +9,13 @@ export const styles =
     },
 
     header: {
-      marginBottom: 18,
+    marginBottom: 18,
     },
 
     title: {
-      fontSize: 22,
-      fontWeight: '900',
+    fontSize: 26,
+    lineHeight: 31,
+    fontWeight: '900',
     },
 
     subtitle: {
@@ -53,10 +54,10 @@ export const styles =
     },
 
     card: {
-      padding: 16,
-      marginBottom: 14,
-      borderRadius: 12,
-      borderWidth: 1,
+    borderWidth: 1,
+    borderRadius: 18,
+    padding: 16,
+    marginBottom: 14,
     },
 
     cardHeader: {
@@ -94,13 +95,10 @@ export const styles =
     },
 
     input: {
-      width: 110,
-      minHeight: 44,
-      paddingHorizontal: 12,
-      borderRadius: 8,
-      borderWidth: 1,
-      fontSize: 15,
-      fontWeight: '800',
+    minHeight: 48,
+    borderWidth: 1,
+    borderRadius: 13,
+    paddingHorizontal: 13,
     },
 
     inputDisabled: {
@@ -139,14 +137,13 @@ export const styles =
     },
 
     selector: {
-      minHeight: 46,
-      width: '100%',
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      paddingHorizontal: 12,
-      borderRadius: 8,
-      borderWidth: 1,
+    minHeight: 48,
+    borderWidth: 1,
+    borderRadius: 13,
+    paddingHorizontal: 13,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     },
 
     selectorText: {
@@ -184,15 +181,17 @@ export const styles =
     },
 
     dateInput: {
-      width: '100%',
-      minWidth: 140,
+    minHeight: 48,
+    borderWidth: 1,
+    borderRadius: 13,
+    paddingHorizontal: 13,
     },
 
     modifierPromotionPreview: {
-      marginTop: 18,
-      padding: 14,
-      borderRadius: 10,
-      borderWidth: 1,
+    marginTop: 12,
+    padding: 13,
+    borderWidth: 1,
+    borderRadius: 15,
     },
 
     modifierPromotionPreviewTitle: {
@@ -207,11 +206,11 @@ export const styles =
     },
 
     saveButton: {
-      minHeight: 50,
-      alignItems: 'center',
-      justifyContent: 'center',
-      marginTop: 4,
-      borderRadius: 10,
+    minHeight: 48,
+    borderRadius: 13,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 14,
     },
 
     saveButtonDisabled: {
@@ -229,21 +228,20 @@ export const styles =
     },
 
     modalBackdrop: {
-      flex: 1,
-      justifyContent: 'center',
-      padding: 18,
-      backgroundColor:
-        'rgba(0, 0, 0, 0.76)',
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 18,
+    backgroundColor: 'rgba(0,0,0,0.82)',
     },
 
     modalCard: {
-      width: '100%',
-      maxWidth: 520,
-      maxHeight: '80%',
-      alignSelf: 'center',
-      overflow: 'hidden',
-      borderRadius: 14,
-      borderWidth: 1,
+    width: '100%',
+    maxWidth: 620,
+    maxHeight: '90%',
+    borderWidth: 1,
+    borderRadius: 22,
+    overflow: 'hidden',
     },
 
     modalHeader: {
@@ -292,14 +290,12 @@ export const styles =
     },
 
     modifierOption: {
-      minHeight: 46,
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      paddingHorizontal: 14,
-      marginBottom: 8,
-      borderRadius: 8,
-      borderWidth: 1,
+    minHeight: 50,
+    paddingHorizontal: 13,
+    borderBottomWidth: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     },
 
     modifierOptionSelected: {

@@ -30,6 +30,8 @@ import {
     updateModifierGroup,
 } from '../../../services/modifierService';
 
+
+
 import {
     ModifierGroupEntity,
     ModifierWithGroup,
@@ -51,6 +53,7 @@ import {
 import {
     ModifierInventoryRecipeModal,
 } from './ModifierInventoryRecipeModal';
+import { isProductPresentationGroupCode } from '../../../services/productPresentationService';
 
 const BILLABLE_EXTRAS_GROUP_CODE = 'billable_extras';
 
@@ -221,11 +224,21 @@ export function AdminModifiers({
                         ]);
 
                     setModifiers(
-                        modifierData,
+                        modifierData.filter(
+                            modifier =>
+                                !isProductPresentationGroupCode(
+                                    modifier.group?.code,
+                                ),
+                        ),
                     );
 
                     setGroups(
-                        groupData,
+                        groupData.filter(
+                            group =>
+                                !isProductPresentationGroupCode(
+                                    group.code,
+                                ),
+                        ),
                     );
                 } catch (error) {
                     console.error(

@@ -13,8 +13,8 @@ const createStyles = (
   StyleSheet.create({
     container: {
       flex: 1,
-      padding: 20,
-      backgroundColor: '#121212',
+      padding: 18,
+      backgroundColor: '#101010',
     },
 
     centerContainer: {
@@ -27,21 +27,24 @@ const createStyles = (
 
     header: {
       flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent:
-        'space-between',
+      flexWrap: 'wrap',
+      alignItems: 'flex-start',
+      justifyContent: 'space-between',
+      gap: 12,
       marginBottom: 18,
     },
 
     title: {
       color: '#FFFFFF',
       fontSize: 26,
+      lineHeight: 31,
       fontWeight: '900',
     },
 
     subtitle: {
-      color: '#999999',
-      fontSize: 13,
+      color: '#8B8B8B',
+      fontSize: 11,
+      lineHeight: 17,
       marginTop: 4,
     },
 
@@ -77,14 +80,14 @@ const createStyles = (
 
     openCashCard: {
       width: '100%',
-      maxWidth: 520,
+      maxWidth: 540,
       alignSelf: 'center',
-      marginTop: 40,
-      padding: 22,
-      borderRadius: 14,
+      marginTop: 24,
+      padding: 20,
+      borderRadius: 20,
       borderWidth: 1,
-      borderColor: '#3A3A3A',
-      backgroundColor: '#1D1D1D',
+      borderColor: '#343434',
+      backgroundColor: '#1B1B1B',
     },
 
     inputLabel: {
@@ -96,21 +99,21 @@ const createStyles = (
     },
 
     input: {
-      minHeight: 50,
+      minHeight: 52,
       paddingHorizontal: 14,
-      borderRadius: 8,
+      borderRadius: 13,
       borderWidth: 1,
-      borderColor: '#555555',
+      borderColor: '#3E3E3E',
       color: '#FFFFFF',
-      backgroundColor: '#252525',
+      backgroundColor: '#242424',
       fontSize: 20,
       fontWeight: '800',
     },
 
     primaryButton: {
-      marginTop: 18,
-      minHeight: 48,
-      borderRadius: 8,
+      marginTop: 16,
+      minHeight: 50,
+      borderRadius: 14,
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: primaryColor,
@@ -127,10 +130,10 @@ const createStyles = (
     },
 
     openBadge: {
-      paddingHorizontal: 12,
-      paddingVertical: 6,
-      borderRadius: 20,
-      backgroundColor: '#17331A',
+      paddingHorizontal: 10,
+      paddingVertical: 5,
+      borderRadius: 999,
+      backgroundColor: 'rgba(76,175,80,0.10)',
       borderWidth: 1,
       borderColor: '#4CAF50',
     },
@@ -143,20 +146,22 @@ const createStyles = (
 
     summaryContainer: {
       flexDirection: 'row',
-      gap: 12,
-      marginBottom: 20,
+      flexWrap: 'wrap',
+      gap: 10,
+      marginBottom: 18,
     },
 
     summaryCard: {
-      flex: 1,
-      minHeight: 90,
+      flexGrow: 1,
+      flexBasis: 145,
+      minWidth: 130,
+      minHeight: 92,
       padding: 14,
-      borderRadius: 12,
+      borderRadius: 16,
       borderWidth: 1,
-      borderColor: '#353535',
-      backgroundColor: '#1D1D1D',
-      justifyContent:
-        'space-between',
+      borderColor: '#303030',
+      backgroundColor: '#1B1B1B',
+      justifyContent: 'space-between',
     },
 
     summaryLabel: {
@@ -174,10 +179,10 @@ const createStyles = (
     closingCard: {
       flex: 1,
       padding: 18,
-      borderRadius: 14,
+      borderRadius: 18,
       borderWidth: 1,
-      borderColor: '#3A3A3A',
-      backgroundColor: '#1D1D1D',
+      borderColor: '#343434',
+      backgroundColor: '#1B1B1B',
     },
 
     closingHeader: {
@@ -202,8 +207,10 @@ const createStyles = (
 
     cashCalculation: {
       padding: 14,
-      borderRadius: 10,
-      backgroundColor: '#242424',
+      borderRadius: 15,
+      borderWidth: 1,
+      borderColor: '#303030',
+      backgroundColor: '#202020',
     },
 
     calculationRow: {
@@ -244,14 +251,12 @@ const createStyles = (
     },
 
     differenceContainer: {
-      marginTop: 14,
+      marginTop: 12,
       padding: 14,
-      borderRadius: 10,
-      backgroundColor: '#242424',
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent:
-        'space-between',
+      borderRadius: 14,
+      borderWidth: 1,
+      borderColor: '#353535',
+      backgroundColor: '#202020',
     },
 
     differenceLabel: {
@@ -278,12 +283,11 @@ const createStyles = (
     },
 
     closeButton: {
-      marginTop: 18,
       minHeight: 50,
-      borderRadius: 8,
+      borderRadius: 14,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: '#D84343',
+      marginTop: 16,
     },
 
     closeButtonText: {
@@ -294,19 +298,25 @@ const createStyles = (
 
     cashTabs: {
       flexDirection: 'row',
-      alignSelf: 'flex-start',
-      padding: 4,
-      marginBottom: 18,
-      borderRadius: 9,
-      backgroundColor: '#242424',
+      flexWrap: 'wrap',
+      gap: 8,
+      marginBottom: 16,
+      padding: 8,
+      borderRadius: 15,
+      borderWidth: 1,
+      borderColor: '#2D2D2D',
+      backgroundColor: '#181818',
     },
 
     cashTab: {
-      minWidth: 130,
-      paddingVertical: 9,
-      paddingHorizontal: 16,
-      borderRadius: 7,
+      minHeight: 38,
+      paddingHorizontal: 13,
+      borderRadius: 999,
+      borderWidth: 1,
+      borderColor: '#3B3B3B',
+      backgroundColor: '#222222',
       alignItems: 'center',
+      justifyContent: 'center',
     },
 
     cashTabActive: {
@@ -362,12 +372,12 @@ const createStyles = (
     },
 
     historyCard: {
-      padding: 16,
-      marginBottom: 12,
-      borderRadius: 12,
+      padding: 14,
+      marginBottom: 10,
+      borderRadius: 16,
       borderWidth: 1,
-      borderColor: '#343434',
-      backgroundColor: '#1D1D1D',
+      borderColor: '#303030',
+      backgroundColor: '#1B1B1B',
     },
 
     historyCardHeader: {
@@ -472,18 +482,23 @@ const createStyles = (
       flexDirection: 'row',
       flexWrap: 'wrap',
       gap: 8,
-      marginBottom: 12,
+      marginBottom: 14,
+      padding: 9,
+      borderWidth: 1,
+      borderColor: '#2D2D2D',
+      borderRadius: 15,
+      backgroundColor: '#181818',
     },
 
     historyFilterButton: {
       minHeight: 38,
-      paddingHorizontal: 14,
-      borderRadius: 8,
+      paddingHorizontal: 12,
+      borderRadius: 999,
+      borderWidth: 1,
+      borderColor: '#3B3B3B',
+      backgroundColor: '#222222',
       alignItems: 'center',
       justifyContent: 'center',
-      borderWidth: 1,
-      borderColor: '#444444',
-      backgroundColor: '#1D1D1D',
     },
 
     historyFilterButtonActive: {
@@ -572,9 +587,8 @@ const createStyles = (
       flex: 1,
       alignItems: 'center',
       justifyContent: 'center',
-      padding: 22,
-      backgroundColor:
-        'rgba(0, 0, 0, 0.82)',
+      padding: 18,
+      backgroundColor: 'rgba(0,0,0,0.82)',
     },
 
     historyModalOverlayPhone: {
@@ -584,13 +598,13 @@ const createStyles = (
 
     historyModalContent: {
       width: '100%',
-      maxWidth: 650,
-      maxHeight: '90%',
-      padding: 20,
-      borderRadius: 14,
+      maxWidth: 680,
+      maxHeight: '92%',
       borderWidth: 1,
-      borderColor: '#424242',
-      backgroundColor: '#1D1D1D',
+      borderColor: '#3A3A3A',
+      borderRadius: 22,
+      overflow: 'hidden',
+      backgroundColor: '#1B1B1B',
     },
 
     historyModalContentPhone: {

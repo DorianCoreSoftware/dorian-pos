@@ -54,19 +54,18 @@ const createStyles = (
     },
 
     header: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      gap: 12,
-      paddingHorizontal: 16,
-      paddingTop: 16,
-      paddingBottom: 10,
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: 12,
+    marginBottom: 16,
     },
 
     title: {
-      color: '#FFFFFF',
-      fontSize: 22,
-      fontWeight: '900',
+    fontSize: 26,
+    lineHeight: 31,
+    fontWeight: '900',
     },
 
     subtitle: {
@@ -76,12 +75,11 @@ const createStyles = (
     },
 
     counterBadge: {
-      borderRadius: 999,
-      paddingHorizontal: 10,
-      paddingVertical: 6,
-      backgroundColor: withAlpha(primaryColor, 0.14),
-      borderWidth: 1,
-      borderColor: withAlpha(primaryColor, 0.53),
+    minHeight: 32,
+    paddingHorizontal: 11,
+    borderRadius: 999,
+    alignItems: 'center',
+    justifyContent: 'center',
     },
 
     counterBadgeText: {
@@ -104,12 +102,10 @@ const createStyles = (
     },
 
     card: {
-      padding: 14,
-      marginBottom: 10,
-      borderRadius: 11,
-      borderWidth: 1,
-      borderColor: '#333333',
-      backgroundColor: '#1D1D1D',
+    borderWidth: 1,
+    borderRadius: 18,
+    padding: 15,
+    marginBottom: 10,
     },
 
     cardNew: {
@@ -141,8 +137,10 @@ const createStyles = (
     },
 
     status: {
-      fontSize: 10,
-      fontWeight: '900',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 999,
+    borderWidth: 1,
     },
 
     statusNew: {
@@ -165,10 +163,10 @@ const createStyles = (
     },
 
     customerBox: {
-      marginTop: 10,
-      paddingTop: 9,
-      borderTopWidth: 1,
-      borderTopColor: '#303030',
+    marginTop: 10,
+    padding: 11,
+    borderWidth: 1,
+    borderRadius: 13,
     },
 
     customerText: {
@@ -178,21 +176,22 @@ const createStyles = (
     },
 
     actions: {
-      flexDirection: 'row',
-      justifyContent: 'flex-end',
-      flexWrap: 'wrap',
-      gap: 8,
-      marginTop: 12,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'flex-end',
+    gap: 8,
+    marginTop: 12,
+    paddingTop: 12,
+    borderTopWidth: 1,
     },
 
     secondaryButton: {
-      minHeight: 38,
-      paddingHorizontal: 12,
-      borderRadius: 8,
-      borderWidth: 1,
-      borderColor: '#444444',
-      alignItems: 'center',
-      justifyContent: 'center',
+    minHeight: 38,
+    paddingHorizontal: 12,
+    borderWidth: 1,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
     },
 
     secondaryButtonText: {
@@ -202,12 +201,11 @@ const createStyles = (
     },
 
     primaryButton: {
-      minHeight: 38,
-      paddingHorizontal: 12,
-      borderRadius: 8,
-      backgroundColor: primaryColor,
-      alignItems: 'center',
-      justifyContent: 'center',
+    minHeight: 38,
+    paddingHorizontal: 12,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
     },
 
     primaryButtonText: {

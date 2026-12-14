@@ -20,6 +20,8 @@ import {
   groupModifiersForDisplay,
 } from '../Utils/cartPricing';
 
+import { getModifierDisplayText } from '../Utils/modifierGroup';
+
 import { PromoCoupon } from './promoService';
 import { getPromotionPrograms } from './promotionService';
 import { getBusinessSettings } from './businessHoursService';
@@ -516,7 +518,7 @@ export async function printOrderTicket({
     ) {
       await printer.write(
         `  + ${count > 1 ? `${count}x ` : ''}${sanitizeTicketText(
-          modifier.name,
+          getModifierDisplayText(modifier),
         )}\n`,
       );
     }
@@ -572,7 +574,7 @@ export async function printOrderTicket({
       ) {
         await printer.write(
           `     + ${count > 1 ? `${count}x ` : ''}${sanitizeTicketText(
-            modifier.name,
+            getModifierDisplayText(modifier),
           )}\n`,
         );
       }
@@ -1214,7 +1216,7 @@ export async function printDeliveryDispatchTicket({
     ) {
       await printer.write(
         `  + ${count > 1 ? `${count}x ` : ''}${sanitizeTicketText(
-          modifier.name,
+          getModifierDisplayText(modifier),
         )}\n`,
       );
     }
@@ -1257,7 +1259,7 @@ export async function printDeliveryDispatchTicket({
       ) {
         await printer.write(
           `     + ${count > 1 ? `${count}x ` : ''}${sanitizeTicketText(
-            modifier.name,
+            getModifierDisplayText(modifier),
           )}\n`,
         );
       }

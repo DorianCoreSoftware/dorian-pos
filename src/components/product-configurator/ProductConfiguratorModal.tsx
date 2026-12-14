@@ -53,6 +53,7 @@ import {
 import { getAvailableProductModifierOptions } from '../../services/productModifierOptionService';
 import { useCurrency } from '../../hooks/useCurrency';
 import { getEnabledProductPersonalizationGroups } from '../../services/productCheckService';
+import { isProductPresentationGroupCode } from '../../services/productPresentationService';
 export interface ProductConfigurationResult {
   selectedModifiers: SelectedModifier[];
   selectedProductChecks: SelectedProductCheck[];
@@ -665,11 +666,53 @@ export const ProductConfiguratorModal:
             ) {
               return;
             }
-            setModifiersByGroup(
+            const modifiersRecord =
               Object.fromEntries(
                 groupEntries,
-              ),
+              );
+
+            setModifiersByGroup(
+              modifiersRecord,
             );
+
+            const defaultPresentationSelections:
+              Record<string, string[]> = {};
+
+            associations.forEach(
+              association => {
+                if (
+                  !isProductPresentationGroupCode(
+                    association.group?.code,
+                  )
+                ) {
+                  return;
+                }
+
+                const firstAvailable =
+                  modifiersRecord[
+                    association.modifierGroupId
+                  ]?.[0];
+
+                if (firstAvailable) {
+                  defaultPresentationSelections[
+                    association.modifierGroupId
+                  ] = [firstAvailable.id];
+                }
+              },
+            );
+
+            if (
+              Object.keys(
+                defaultPresentationSelections,
+              ).length > 0
+            ) {
+              setSelectedModifierIdsByGroup(
+                current => ({
+                  ...current,
+                  ...defaultPresentationSelections,
+                }),
+              );
+            }
           } catch (
           groupLoadError
           ) {
@@ -781,6 +824,14 @@ export const ProductConfiguratorModal:
               modifierId,
             )
           ) {
+            if (
+              isProductPresentationGroupCode(
+                association.group?.code,
+              )
+            ) {
+              return current;
+            }
+
             return {
               ...current,
               [association.modifierGroupId]:
@@ -1227,10 +1278,16 @@ export const ProductConfiguratorModal:
                 !productGroupsError &&
                 configurableProductModifierGroups.map(
                   (association, groupIndex) => {
+                    const isPresentationGroup =
+                      isProductPresentationGroupCode(
+                        association.group?.code,
+                      );
                     const groupName =
-                      association.group
-                        ?.name ??
-                      'Opciones';
+                      isPresentationGroup
+                        ? 'Presentación / tamaño'
+                        : association.group
+                          ?.name ??
+                          'Opciones';
                     const groupModifiers =
                       modifiersByGroup[
                       association.modifierGroupId

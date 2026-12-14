@@ -12,10 +12,15 @@ const createStyles = (
 ) =>
   StyleSheet.create({
     cartSection: {
-      flex: 0.3,
+      flex: 0.32,
+      minWidth: 300,
+      maxWidth: 420,
       minHeight: 0,
-      backgroundColor: '#181818',
+      backgroundColor: '#171717',
       overflow: 'hidden',
+      borderWidth: 1,
+      borderColor: '#292929',
+      borderRadius: 20,
     },
 
     cartHeader: {
@@ -23,9 +28,11 @@ const createStyles = (
       flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'center',
-      padding: 20,
+      paddingHorizontal: 18,
+      paddingVertical: 16,
       borderBottomWidth: 1,
-      borderBottomColor: '#222',
+      borderBottomColor: '#292929',
+      backgroundColor: '#1B1B1B',
     },
 
     cartHeaderInfo: {
@@ -35,13 +42,13 @@ const createStyles = (
     cartHeaderTitle: {
       color: '#FFF',
       fontSize: 18,
-      fontWeight: 'bold',
+      fontWeight: '900',
     },
 
     cartHeaderDelivery: {
       color: primaryColor,
-      fontSize: 11,
-      fontWeight: '700',
+      fontSize: 10,
+      fontWeight: '800',
       marginTop: 3,
     },
 
@@ -52,18 +59,18 @@ const createStyles = (
     },
 
     clearCartText: {
-      color: '#FF5252',
-      fontSize: 14,
-      fontWeight: '600',
+      color: '#FF6B6B',
+      fontSize: 12,
+      fontWeight: '800',
     },
 
     collapseButton: {
       paddingHorizontal: 10,
-      paddingVertical: 7,
-      borderRadius: 7,
+      paddingVertical: 8,
+      borderRadius: 11,
       borderWidth: 1,
-      borderColor: '#444444',
-      backgroundColor: '#242424',
+      borderColor: '#3D3D3D',
+      backgroundColor: '#252525',
     },
 
     collapseButtonText: {
@@ -76,16 +83,16 @@ const createStyles = (
      * CARRITO COLAPSADO
      */
     collapsedCart: {
-      width: 190,
-      minHeight: 74,
+      width: 198,
+      minHeight: 80,
       alignSelf: 'stretch',
-      paddingHorizontal: 12,
-      paddingVertical: 10,
-      backgroundColor: '#181818',
-      borderLeftWidth: 1,
-      borderLeftColor: '#333333',
-      justifyContent:
-        'space-between',
+      paddingHorizontal: 13,
+      paddingVertical: 11,
+      backgroundColor: '#1A1A1A',
+      borderWidth: 1,
+      borderColor: '#2E2E2E',
+      borderRadius: 18,
+      justifyContent: 'space-between',
     },
 
     collapsedCartLeft: {
@@ -136,18 +143,18 @@ const createStyles = (
     deliveryContainer: {
       flexShrink: 0,
       marginHorizontal: 12,
-      marginTop: 10,
+      marginTop: 12,
       marginBottom: 8,
-      padding: 12,
-      borderRadius: 10,
+      padding: 13,
+      borderRadius: 15,
       borderWidth: 1,
-      borderColor: '#444444',
+      borderColor: '#363636',
       backgroundColor: '#202020',
     },
 
     deliveryContainerActive: {
       borderColor: primaryColor,
-      backgroundColor: withAlpha(primaryColor, 0.14),
+      backgroundColor: withAlpha(primaryColor, 0.10),
     },
 
     deliveryToggle: {
@@ -262,20 +269,21 @@ const createStyles = (
       flex: 1,
       minHeight: 0,
       paddingHorizontal: 12,
+      backgroundColor: '#171717',
     },
 
     cartScrollContent: {
       paddingTop: 12,
-      paddingBottom: 12,
+      paddingBottom: 14,
     },
 
     cartItemCard: {
-      backgroundColor: '#222',
-      borderRadius: 10,
-      padding: 12,
+      backgroundColor: '#202020',
+      borderRadius: 15,
+      padding: 13,
       marginBottom: 10,
       borderWidth: 1,
-      borderColor: '#2D2D2D',
+      borderColor: '#303030',
     },
 
     cartItemMain: {
@@ -293,7 +301,7 @@ const createStyles = (
     cartItemName: {
       color: '#FFF',
       fontSize: 14,
-      fontWeight: 'bold',
+      fontWeight: '900',
     },
 
     cartItemNotes: {
@@ -306,8 +314,8 @@ const createStyles = (
     cartItemPrice: {
       color: primaryColor,
       fontSize: 14,
-      fontWeight: '600',
-      marginTop: 5,
+      fontWeight: '900',
+      marginTop: 6,
     },
 
     cartItemControls: {
@@ -326,10 +334,11 @@ const createStyles = (
 
     modifierBadge: {
       paddingHorizontal: 8,
-      paddingVertical: 3,
-      borderRadius: 4,
+      paddingVertical: 4,
+      borderRadius: 999,
       borderWidth: 1,
-      backgroundColor: '#1E1E1E',
+      borderColor: '#414141',
+      backgroundColor: '#292929',
     },
 
     modifierText: {
@@ -376,10 +385,10 @@ const createStyles = (
     qtyContainer: {
       flexDirection: 'row',
       alignItems: 'center',
-      backgroundColor: '#1E1E1E',
-      borderRadius: 8,
+      backgroundColor: '#181818',
+      borderRadius: 11,
       borderWidth: 1,
-      borderColor: '#333',
+      borderColor: '#363636',
       padding: 2,
     },
 
@@ -404,14 +413,14 @@ const createStyles = (
     },
 
     deleteItemBtn: {
-      backgroundColor: '#2C1414',
-      width: 34,
-      height: 34,
-      borderRadius: 8,
+      backgroundColor: '#2B1818',
+      width: 36,
+      height: 36,
+      borderRadius: 11,
       alignItems: 'center',
       justifyContent: 'center',
       borderWidth: 1,
-      borderColor: '#522222',
+      borderColor: '#5A2B2B',
     },
 
     deleteItemIcon: {
@@ -453,10 +462,10 @@ const createStyles = (
      */
     cartFooter: {
       flexShrink: 0,
-      padding: 20,
-      backgroundColor: '#1C1C1C',
+      padding: 18,
+      backgroundColor: '#1B1B1B',
       borderTopWidth: 1,
-      borderTopColor: '#282828',
+      borderTopColor: '#2C2C2C',
     },
 
     totalRow: {
@@ -468,21 +477,24 @@ const createStyles = (
     },
 
     totalLabel: {
-      color: '#888',
-      fontSize: 16,
+      color: '#8F8F8F',
+      fontSize: 13,
+      fontWeight: '800',
     },
 
     totalVal: {
       color: primaryColor,
-      fontSize: 24,
-      fontWeight: 'bold',
+      fontSize: 26,
+      fontWeight: '900',
     },
 
     checkoutBtn: {
       backgroundColor: primaryColor,
-      paddingVertical: 16,
-      borderRadius: 12,
+      minHeight: 52,
+      paddingVertical: 14,
+      borderRadius: 14,
       alignItems: 'center',
+      justifyContent: 'center',
     },
 
     checkoutBtnDisabled: {
@@ -490,16 +502,16 @@ const createStyles = (
     },
 
     checkoutBtnText: {
-      color: '#000',
-      fontWeight: 'bold',
-      fontSize: 16,
+      color: '#111111',
+      fontWeight: '900',
+      fontSize: 14,
     },
 
     cartSectionMobile: {
       flex: 1,
       minHeight: 0,
       width: '100%',
-      backgroundColor: '#181818',
+      backgroundColor: '#171717',
       overflow: 'hidden',
     },
 

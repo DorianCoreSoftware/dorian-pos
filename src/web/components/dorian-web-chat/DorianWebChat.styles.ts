@@ -293,6 +293,12 @@ export const styles =
       elevation: 10,
     },
 
+    launcherCompact: {
+      width: 50,
+      paddingHorizontal: 0,
+      gap: 0,
+    },
+
     launcherIcon: {
       fontSize: 20,
     },
@@ -309,6 +315,12 @@ export const styles =
         'center',
       backgroundColor:
         'rgba(255,255,255,0.22)',
+    },
+
+    launcherAvatarCompact: {
+      width: 38,
+      height: 38,
+      borderRadius: 19,
     },
 
     launcherAvatarImage: {

@@ -54,8 +54,9 @@ export const styles =
     },
 
     title: {
-      fontSize: 22,
-      fontWeight: '900',
+    fontSize: 26,
+    lineHeight: 31,
+    fontWeight: '900',
     },
 
     subtitle: {

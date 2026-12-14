@@ -56,7 +56,31 @@ interface AiOrderSettings {
 interface DraftModifier {
   id?: string;
   name?: string;
+  groupId?: string | null;
+  groupName?: string | null;
+  groupCode?: string | null;
   extraPrice?: number;
+}
+
+function formatDraftModifier(
+  modifier: DraftModifier,
+): string {
+  const isPresentation =
+    String(
+      modifier.groupCode ??
+        '',
+    ).startsWith(
+      'product_presentation_',
+    );
+
+  const groupLabel =
+    isPresentation
+      ? 'Presentación'
+      : modifier.groupName;
+
+  return groupLabel
+    ? `${groupLabel}: ${modifier.name ?? ''}`
+    : modifier.name ?? '';
 }
 
 interface DraftComboComponent {
@@ -2173,8 +2197,7 @@ export function AdminAiOrders() {
                           >
                             {item.modifiers
                               .map(
-                                modifier =>
-                                  modifier.name,
+                                formatDraftModifier,
                               )
                               .filter(
                                 Boolean,
@@ -2246,8 +2269,7 @@ export function AdminAiOrders() {
                                     >
                                       {component.modifiers
                                         .map(
-                                          modifier =>
-                                            modifier.name,
+                                          formatDraftModifier,
                                         )
                                         .filter(Boolean)
                                         .join(' · ')}
