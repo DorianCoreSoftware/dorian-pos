@@ -26,7 +26,8 @@ const createStyles = (
 
         pageTitle: {
             color: '#FFFFFF',
-            fontSize: 24,
+            fontSize: 26,
+            lineHeight: 31,
             fontWeight: '900',
         },
 
@@ -41,8 +42,13 @@ const createStyles = (
         controlsGrid: {
             flexDirection: 'row',
             flexWrap: 'wrap',
-            gap: 12,
+            gap: 10,
             marginBottom: 16,
+            padding: 10,
+            borderWidth: 1,
+            borderColor: '#2D2D2D',
+            borderRadius: 16,
+            backgroundColor: '#181818',
         },
 
         activeReportHeader: {
@@ -130,13 +136,14 @@ const createStyles = (
         },
 
         filterButton: {
-            paddingHorizontal: 15,
-            paddingVertical: 9,
-            borderRadius: 8,
+            minHeight: 38,
+            paddingHorizontal: 13,
+            borderRadius: 999,
             borderWidth: 1,
             borderColor: '#3A3A3A',
-            backgroundColor:
-                '#202020',
+            backgroundColor: '#222222',
+            alignItems: 'center',
+            justifyContent: 'center',
         },
 
         filterButtonActive: {
@@ -166,13 +173,11 @@ const createStyles = (
         summaryCard: {
             flexGrow: 1,
             flexBasis: 150,
-            minWidth: 140,
-            padding: 16,
-            borderRadius: 12,
+            minWidth: 130,
             borderWidth: 1,
-            borderColor: '#303030',
-            backgroundColor:
-                '#1E1E1E',
+            borderRadius: 16,
+            padding: 14,
+            backgroundColor: '#1B1B1B',
         },
 
         summaryValue: {
@@ -223,13 +228,10 @@ const createStyles = (
         },
 
         reportCard: {
-            padding: 14,
-            borderRadius: 12,
             borderWidth: 1,
-            borderColor: '#303030',
-            backgroundColor:
-                '#1D1D1D',
-            marginBottom: 14,
+            borderRadius: 18,
+            padding: 16,
+            backgroundColor: '#1B1B1B',
         },
 
         reportTitle: {
@@ -305,12 +307,10 @@ const createStyles = (
         },
 
         chartCard: {
-            padding: 16,
-            borderRadius: 12,
             borderWidth: 1,
-            borderColor: '#303030',
-            backgroundColor: '#1D1D1D',
-            marginBottom: 18,
+            borderRadius: 18,
+            padding: 16,
+            backgroundColor: '#1B1B1B',
         },
 
         chartHeader: {
@@ -390,12 +390,10 @@ const createStyles = (
         },
 
         topProductsCard: {
-            padding: 16,
-            borderRadius: 12,
             borderWidth: 1,
-            borderColor: '#303030',
-            backgroundColor: '#1D1D1D',
-            marginBottom: 18,
+            borderRadius: 18,
+            padding: 16,
+            backgroundColor: '#1B1B1B',
         },
 
         topProductsList: {
@@ -790,12 +788,10 @@ const createStyles = (
         },
 
         financialBalanceCard: {
-            borderRadius: 12,
             borderWidth: 1,
-            borderColor: '#343434',
-            backgroundColor: '#1D1D1D',
-            padding: 18,
-            marginBottom: 18,
+            borderRadius: 16,
+            padding: 14,
+            backgroundColor: '#1B1B1B',
         },
 
         financialBalanceLabel: {

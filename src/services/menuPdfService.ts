@@ -11,6 +11,7 @@ import * as Sharing from 'expo-sharing';
 
 import {
   BusinessSettings,
+  getBusinessSettings,
 } from './businessHoursService';
 
 import {
@@ -40,32 +41,49 @@ import {
 import QRCode from 'qrcode';
 
 import {
+  getMenuPdfProductConfiguration,
   getMenuPdfSettings,
   getOrderedMenuPdfCategories,
   MenuPdfSettings,
 } from './menuPdfSettingsService';
 
-interface MenuPdfOptionGroup {
+export interface MenuPdfOptionGroup {
   name: string;
   options: string[];
 }
 
-interface MenuPdfProduct {
+export interface MenuPdfPreviewProduct {
   id: string;
   name: string;
   description: string;
   price: number;
   isAvailable: boolean;
+  imageUrl: string;
+  showImage: boolean;
   shortOptionGroups: MenuPdfOptionGroup[];
 }
 
-interface MenuPdfCategory {
+interface MenuPdfProduct extends MenuPdfPreviewProduct {
+  imageName?: string;
+  imageWidth?: number;
+  imageHeight?: number;
+}
+
+export interface MenuPdfPreviewCategory {
   id: string;
   name: string;
   description: string;
-  products: MenuPdfProduct[];
+  products: MenuPdfPreviewProduct[];
   sharedOptionGroups: MenuPdfOptionGroup[];
   defaultPersonalization: string[];
+}
+
+interface MenuPdfCategory extends MenuPdfPreviewCategory {
+  products: MenuPdfProduct[];
+}
+
+export interface MenuPdfPreviewData {
+  categories: MenuPdfPreviewCategory[];
 }
 
 interface MenuPdfData {
@@ -90,6 +108,7 @@ interface PdfJpegImage {
 
 interface PdfBuildResources {
   logo?: PdfJpegImage | null;
+  images?: Record<string, PdfJpegImage>;
 }
 
 interface TextOptions {
@@ -794,7 +813,7 @@ function parseJpegMetadata(
   return null;
 }
 
-async function fetchJpegLogo(
+async function fetchJpegImage(
   url:
     string,
 ): Promise<
@@ -841,12 +860,18 @@ async function fetchJpegLogo(
   error
   ) {
     console.warn(
-      'No se pudo cargar el logo para el menú PDF:',
+      'No se pudo cargar una imagen para el menú PDF:',
       error,
     );
 
     return null;
   }
+}
+
+async function fetchJpegLogo(
+  url: string,
+): Promise<PdfJpegImage | null> {
+  return fetchJpegImage(url);
 }
 
 function drawQrCode(
@@ -973,456 +998,254 @@ function formatMenuUpdatedDate(
 }
 
 function buildPdfBytes(
-  pageContents:
-    string[],
-  resources:
-    PdfBuildResources = {},
+  pageContents: string[],
+  resources: PdfBuildResources = {},
 ): Uint8Array {
-  const hasLogo =
-    !!resources.logo;
+  const imageEntries: Array<[string, PdfJpegImage]> = [];
 
-  const logoObjectId =
-    hasLogo
-      ? 5
-      : null;
-
-  const firstPageObjectId =
-    hasLogo
-      ? 6
-      : 5;
-
-  const objectCount =
-    (
-      hasLogo
-        ? 5
-        : 4
-    ) +
-    pageContents.length *
-    2;
-
-  const objects:
-    Uint8Array[] =
-    new Array(
-      objectCount +
-      1,
-    );
-
-  objects[1] =
-    encodeLatin1(
-      '<< /Type /Catalog /Pages 2 0 R >>',
-    );
-
-  const pageRefs =
-    pageContents.map(
-      (
-        _,
-        index,
-      ) =>
-        `${firstPageObjectId + index * 2} 0 R`,
-    );
-
-  if (
-    hasLogo &&
-    resources.logo &&
-    logoObjectId
-  ) {
-    const logo =
-      resources.logo;
-
-    objects[
-      logoObjectId
-    ] =
-      concatBytes([
-        encodeLatin1(
-          `<< /Type /XObject /Subtype /Image /Width ${logo.width} /Height ${logo.height} /ColorSpace /${logo.colorSpace} /BitsPerComponent 8 /Filter /DCTDecode /Length ${logo.bytes.length} >>\nstream\n`,
-        ),
-        logo.bytes,
-        encodeLatin1(
-          '\nendstream',
-        ),
-      ]);
+  if (resources.logo) {
+    imageEntries.push(['Logo', resources.logo]);
   }
 
-  objects[2] =
-    encodeLatin1(
-      `<< /Type /Pages /Count ${pageContents.length} /Kids [${pageRefs.join(
-        ' ',
-      )}] >>`,
-    );
-
-  objects[3] =
-    encodeLatin1(
-      '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
-    );
-
-  objects[4] =
-    encodeLatin1(
-      '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>',
-    );
-
-  pageContents.forEach(
-    (
-      content,
-      index,
-    ) => {
-      const pageObjectId =
-        firstPageObjectId +
-        index *
-        2;
-
-      const contentObjectId =
-        pageObjectId +
-        1;
-
-      const contentBytes =
-        encodeLatin1(
-          content,
-        );
-
-      const xObjectResources =
-        hasLogo &&
-        logoObjectId
-          ? ` /XObject << /Logo ${logoObjectId} 0 R >>`
-          : '';
-
-      objects[pageObjectId] =
-        encodeLatin1(
-          `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PAGE_WIDTH} ${PAGE_HEIGHT}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>${xObjectResources} >> /Contents ${contentObjectId} 0 R >>`,
-        );
-
-      objects[contentObjectId] =
-        concatBytes([
-          encodeLatin1(
-            `<< /Length ${contentBytes.length} >>\nstream\n`,
-          ),
-          contentBytes,
-          encodeLatin1(
-            '\nendstream',
-          ),
-        ]);
+  Object.entries(resources.images ?? {}).forEach(
+    ([name, image]) => {
+      if (name !== 'Logo') imageEntries.push([name, image]);
     },
   );
 
-  const header =
-    encodeLatin1(
-      '%PDF-1.4\n%\xA5\xA6\xA7\xA8\n',
-    );
+  const imageObjectIds = new Map<string, number>();
+  imageEntries.forEach(([name], index) => {
+    imageObjectIds.set(name, 5 + index);
+  });
 
-  const chunks:
-    Uint8Array[] = [
-      header,
-    ];
+  const firstPageObjectId = 5 + imageEntries.length;
+  const objectCount =
+    4 + imageEntries.length + pageContents.length * 2;
 
-  const offsets:
-    number[] =
-    new Array(
-      objectCount +
-      1,
-    ).fill(
-      0,
-    );
+  const objects: Uint8Array[] = new Array(objectCount + 1);
 
-  let currentOffset =
-    header.length;
+  objects[1] = encodeLatin1(
+    '<< /Type /Catalog /Pages 2 0 R >>',
+  );
 
-  for (
-    let objectId = 1;
-    objectId <=
-    objectCount;
-    objectId += 1
-  ) {
-    const prefix =
+  const pageRefs = pageContents.map(
+    (_, index) => `${firstPageObjectId + index * 2} 0 R`,
+  );
+
+  imageEntries.forEach(([name, image]) => {
+    const objectId = imageObjectIds.get(name);
+    if (!objectId) return;
+
+    objects[objectId] = concatBytes([
       encodeLatin1(
-        `${objectId} 0 obj\n`,
-      );
-
-    const suffix =
-      encodeLatin1(
-        '\nendobj\n',
-      );
-
-    offsets[objectId] =
-      currentOffset;
-
-    chunks.push(
-      prefix,
-      objects[objectId],
-      suffix,
-    );
-
-    currentOffset +=
-      prefix.length +
-      objects[objectId].length +
-      suffix.length;
-  }
-
-  const xrefOffset =
-    currentOffset;
-
-  const xrefLines:
-    string[] = [
-      'xref',
-      `0 ${objectCount + 1}`,
-      '0000000000 65535 f ',
-    ];
-
-  for (
-    let objectId = 1;
-    objectId <=
-    objectCount;
-    objectId += 1
-  ) {
-    xrefLines.push(
-      `${String(
-        offsets[objectId],
-      ).padStart(
-        10,
-        '0',
-      )} 00000 n `,
-    );
-  }
-
-  const trailer =
-    [
-      ...xrefLines,
-      'trailer',
-      `<< /Size ${objectCount + 1} /Root 1 0 R >>`,
-      'startxref',
-      String(
-        xrefOffset,
+        `<< /Type /XObject /Subtype /Image /Width ${image.width} /Height ${image.height} /ColorSpace /${image.colorSpace} /BitsPerComponent 8 /Filter /DCTDecode /Length ${image.bytes.length} >>\nstream\n`,
       ),
-      '%%EOF',
-      '',
-    ].join(
-      '\n',
+      image.bytes,
+      encodeLatin1('\nendstream'),
+    ]);
+  });
+
+  objects[2] = encodeLatin1(
+    `<< /Type /Pages /Count ${pageContents.length} /Kids [${pageRefs.join(' ')}] >>`,
+  );
+
+  objects[3] = encodeLatin1(
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+  );
+
+  objects[4] = encodeLatin1(
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>',
+  );
+
+  const xObjectResources =
+    imageEntries.length > 0
+      ? ` /XObject << ${imageEntries
+          .map(([name]) => `/${name} ${imageObjectIds.get(name)} 0 R`)
+          .join(' ')} >>`
+      : '';
+
+  pageContents.forEach((content, index) => {
+    const pageObjectId = firstPageObjectId + index * 2;
+    const contentObjectId = pageObjectId + 1;
+    const contentBytes = encodeLatin1(content);
+
+    objects[pageObjectId] = encodeLatin1(
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PAGE_WIDTH} ${PAGE_HEIGHT}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>${xObjectResources} >> /Contents ${contentObjectId} 0 R >>`,
     );
 
-  chunks.push(
-    encodeLatin1(
-      trailer,
-    ),
-  );
+    objects[contentObjectId] = concatBytes([
+      encodeLatin1(`<< /Length ${contentBytes.length} >>\nstream\n`),
+      contentBytes,
+      encodeLatin1('\nendstream'),
+    ]);
+  });
 
-  return concatBytes(
-    chunks,
-  );
+  const header = encodeLatin1('%PDF-1.4\n%\xA5\xA6\xA7\xA8\n');
+  const chunks: Uint8Array[] = [header];
+  const offsets: number[] = new Array(objectCount + 1).fill(0);
+  let currentOffset = header.length;
+
+  for (let objectId = 1; objectId <= objectCount; objectId += 1) {
+    const prefix = encodeLatin1(`${objectId} 0 obj\n`);
+    const suffix = encodeLatin1('\nendobj\n');
+    offsets[objectId] = currentOffset;
+    chunks.push(prefix, objects[objectId], suffix);
+    currentOffset += prefix.length + objects[objectId].length + suffix.length;
+  }
+
+  const xrefOffset = currentOffset;
+  const xrefLines: string[] = [
+    'xref',
+    `0 ${objectCount + 1}`,
+    '0000000000 65535 f ',
+  ];
+
+  for (let objectId = 1; objectId <= objectCount; objectId += 1) {
+    xrefLines.push(
+      `${String(offsets[objectId]).padStart(10, '0')} 00000 n `,
+    );
+  }
+
+  const trailer = [
+    ...xrefLines,
+    'trailer',
+    `<< /Size ${objectCount + 1} /Root 1 0 R >>`,
+    'startxref',
+    String(xrefOffset),
+    '%%EOF',
+    '',
+  ].join('\n');
+
+  chunks.push(encodeLatin1(trailer));
+  return concatBytes(chunks);
 }
 
 function estimateProductHeight(
-  product:
-    MenuPdfProduct,
-  columnWidth:
-    number,
+  product: MenuPdfProduct,
+  columnWidth: number,
 ): number {
-  const descriptionLines =
-    wrapText(
-      product.description,
-      columnWidth,
-      9.5,
-    ).slice(
-      0,
-      4,
-    ).length;
+  const hasImage = !!product.imageName;
+  const textWidth = hasImage
+    ? Math.max(110, columnWidth - 72)
+    : columnWidth;
 
-  const optionLines =
-    product.shortOptionGroups.reduce(
-      (
-        total,
-        group,
-      ) => {
-        const text =
-          `${group.name}: ${group.options.join(
-            ', ',
-          )}`;
+  const descriptionLines = wrapText(
+    product.description,
+    textWidth,
+    9.5,
+  ).slice(0, 4).length;
 
-        return (
-          total +
-          Math.min(
-            2,
-            wrapText(
-              text,
-              columnWidth,
-              8.5,
-            ).length,
-          )
-        );
-      },
-      0,
-    );
-
-  return (
-    42 +
-    descriptionLines *
-    12 +
-    optionLines *
-    10
+  const optionLines = product.shortOptionGroups.reduce(
+    (total, group) => {
+      const text = `${group.name}: ${group.options.join(', ')}`;
+      return total + Math.min(2, wrapText(text, textWidth, 8.5).length);
+    },
+    0,
   );
+
+  const textHeight = 42 + descriptionLines * 12 + optionLines * 10;
+  return hasImage ? Math.max(textHeight, 96) : textHeight;
 }
 
 function renderProduct(
-  canvas:
-    PdfPageCanvas,
-  product:
-    MenuPdfProduct,
-  x:
-    number,
-  y:
-    number,
-  width:
-    number,
-  primary:
-    PdfColor,
-  currencyCode:
-    string,
+  canvas: PdfPageCanvas,
+  product: MenuPdfProduct,
+  x: number,
+  y: number,
+  width: number,
+  primary: PdfColor,
+  currencyCode: string,
 ): number {
-  const height =
-    estimateProductHeight(
-      product,
-      width,
-    );
+  const height = estimateProductHeight(product, width);
 
-  canvas.text(
-    product.name,
-    x,
-    y,
-    {
-      size:
-        12.5,
-      bold:
-        true,
-      color:
-        primary,
-    },
-  );
+  canvas.text(product.name, x, y, {
+    size: 12.5,
+    bold: true,
+    color: primary,
+  });
 
-  const price =
-    formatCompactCurrency(
-      product.price,
-      currencyCode,
-    );
-
-  const approximatePriceWidth =
-    price.length *
-    6.3;
+  const price = formatCompactCurrency(product.price, currencyCode);
+  const approximatePriceWidth = price.length * 6.3;
 
   canvas.text(
     price,
-    x +
-      width -
-      approximatePriceWidth,
+    x + width - approximatePriceWidth,
     y,
     {
-      size:
-        11.5,
-      bold:
-        true,
-      color:
-        primary,
+      size: 11.5,
+      bold: true,
+      color: primary,
     },
   );
 
   canvas.line(
     x,
     y - 6,
-    x +
-      width,
+    x + width,
     y - 6,
-    {
-      r: 0.24,
-      g: 0.24,
-      b: 0.24,
-    },
+    { r: 0.24, g: 0.24, b: 0.24 },
     0.7,
   );
 
-  let cursorY =
-    y -
-    20;
+  const hasImage = !!product.imageName;
+  const imageBox = 58;
+  const contentX = hasImage ? x + 70 : x;
+  const contentWidth = hasImage ? width - 70 : width;
 
-  const descriptionLines =
-    wrapText(
-      product.description,
-      width,
-      9.5,
-    ).slice(
-      0,
-      4,
+  if (hasImage && product.imageName) {
+    const sourceWidth = product.imageWidth ?? imageBox;
+    const sourceHeight = product.imageHeight ?? imageBox;
+    const scale = Math.min(imageBox / sourceWidth, imageBox / sourceHeight);
+    const drawWidth = sourceWidth * scale;
+    const drawHeight = sourceHeight * scale;
+
+    canvas.image(
+      product.imageName,
+      x + (imageBox - drawWidth) / 2,
+      y - 22 - drawHeight,
+      drawWidth,
+      drawHeight,
     );
+  }
 
-  descriptionLines.forEach(
-    line => {
-      canvas.text(
-        line,
-        x,
-        cursorY,
-        {
-          size:
-            9.5,
-          color:
-            WHITE,
-        },
-      );
+  let cursorY = y - 20;
 
-      cursorY -=
-        12;
-    },
-  );
+  const descriptionLines = wrapText(
+    product.description,
+    contentWidth,
+    9.5,
+  ).slice(0, 4);
 
-  product.shortOptionGroups.forEach(
-    group => {
-      const lines =
-        wrapText(
-          `${group.name}: ${group.options.join(
-            ', ',
-          )}`,
-          width,
-          8.5,
-        ).slice(
-          0,
-          2,
-        );
+  descriptionLines.forEach(line => {
+    canvas.text(line, contentX, cursorY, {
+      size: 9.5,
+      color: WHITE,
+    });
+    cursorY -= 12;
+  });
 
-      lines.forEach(
-        (
-          line,
-          lineIndex,
-        ) => {
-          canvas.text(
-            line,
-            x,
-            cursorY,
-            {
-              size:
-                8.5,
-              bold:
-                lineIndex ===
-                0,
-              color:
-                MUTED,
-            },
-          );
+  product.shortOptionGroups.forEach(group => {
+    const lines = wrapText(
+      `${group.name}: ${group.options.join(', ')}`,
+      contentWidth,
+      8.5,
+    ).slice(0, 2);
 
-          cursorY -=
-            10;
-        },
-      );
-    },
-  );
+    lines.forEach((line, lineIndex) => {
+      canvas.text(line, contentX, cursorY, {
+        size: 8.5,
+        bold: lineIndex === 0,
+        color: MUTED,
+      });
+      cursorY -= 10;
+    });
+  });
 
-  if (
-    !product.isAvailable
-  ) {
-    canvas.text(
-      'Disponible según existencia',
-      x,
-      cursorY,
-      {
-        size:
-          8,
-        color:
-          MUTED,
-      },
-    );
+  if (!product.isAvailable) {
+    canvas.text('Disponible según existencia', contentX, cursorY, {
+      size: 8,
+      color: MUTED,
+    });
   }
 
   return height;
@@ -2121,6 +1944,8 @@ function createCategoryPages(
 async function getProductOptionGroups(
   productId:
     string,
+  currencyCode:
+    string,
 ): Promise<
   ProductOptionGroupSnapshot[]
 > {
@@ -2185,14 +2010,40 @@ async function getProductOptionGroups(
                   )
                 : modifiers;
 
+            const isPresentationGroup =
+              group.code.startsWith(
+                'product_presentation_',
+              );
+
             const options =
               Array.from(
                 new Set(
                   filteredModifiers
                     .map(
-                      modifier =>
-                        modifier.name
-                          .trim(),
+                      modifier => {
+                        const name =
+                          modifier.name.trim();
+
+                        if (!name) {
+                          return '';
+                        }
+
+                        if (!isPresentationGroup) {
+                          return name;
+                        }
+
+                        const extraPrice =
+                          Number(
+                            modifier.extra_price ?? 0,
+                          );
+
+                        return extraPrice > 0
+                          ? `${name} +${formatCompactCurrency(
+                            extraPrice,
+                            currencyCode,
+                          )}`
+                          : name;
+                      },
                     )
                     .filter(
                       Boolean,
@@ -2209,7 +2060,9 @@ async function getProductOptionGroups(
 
             return {
               name:
-                group.name,
+                isPresentationGroup
+                  ? 'Presentaciones'
+                  : group.name,
               options,
               isExtra:
                 group.kind ===
@@ -2264,14 +2117,18 @@ function optionSignature(
 async function loadMenuPdfData(
   settings:
     MenuPdfSettings,
+  currencyCode:
+    string,
 ): Promise<MenuPdfData> {
   const [
     orderedCategories,
     allProducts,
+    productConfiguration,
   ] =
     await Promise.all([
       getOrderedMenuPdfCategories(),
       getAllProducts(),
+      getMenuPdfProductConfiguration(),
     ]);
 
   const activeCategories =
@@ -2286,6 +2143,16 @@ async function loadMenuPdfData(
       activeCategories.map(
         category =>
           category.id,
+      ),
+    );
+
+  const productConfigurationMap =
+    new Map(
+      productConfiguration.map(
+        item => [
+          item.productId,
+          item,
+        ],
       ),
     );
 
@@ -2313,6 +2180,7 @@ async function loadMenuPdfData(
           groups:
             await getProductOptionGroups(
               product.id,
+              currencyCode,
             ),
         }),
       ),
@@ -2340,18 +2208,28 @@ async function loadMenuPdfData(
                   category.id,
               )
               .sort(
-                (
-                  left,
-                  right,
-                ) =>
-                  left.name.localeCompare(
+                (left, right) => {
+                  const leftPosition =
+                    productConfigurationMap.get(left.id)?.position;
+                  const rightPosition =
+                    productConfigurationMap.get(right.id)?.position;
+
+                  if (
+                    leftPosition !== undefined ||
+                    rightPosition !== undefined
+                  ) {
+                    return (
+                      (leftPosition ?? Number.MAX_SAFE_INTEGER) -
+                      (rightPosition ?? Number.MAX_SAFE_INTEGER)
+                    );
+                  }
+
+                  return left.name.localeCompare(
                     right.name,
                     'es',
-                    {
-                      sensitivity:
-                        'base',
-                    },
-                  ),
+                    { sensitivity: 'base' },
+                  );
+                },
               );
 
           const groupOccurrences =
@@ -2444,20 +2322,71 @@ async function loadMenuPdfData(
                 category.id,
               );
 
-            defaultPersonalization =
-              personalizationGroups
-                .flatMap(
-                  group =>
-                    group.options
-                      .filter(
-                        option =>
-                          option.defaultSelected,
+            const personalizationByGroup =
+              new Map<string, string[]>();
+
+            personalizationGroups.forEach(
+              group => {
+                const selectedOptions =
+                  group.options
+                    .filter(
+                      option =>
+                        option.defaultSelected,
+                    )
+                    .map(
+                      option =>
+                        option.name.trim(),
+                    )
+                    .filter(
+                      Boolean,
+                    );
+
+                if (
+                  selectedOptions.length ===
+                  0
+                ) {
+                  return;
+                }
+
+                const groupName =
+                  group.group.name.trim();
+
+                const existingOptions =
+                  personalizationByGroup.get(
+                    groupName,
+                  ) ?? [];
+
+                selectedOptions.forEach(
+                  optionName => {
+                    if (
+                      !existingOptions.includes(
+                        optionName,
                       )
-                      .map(
-                        option =>
-                          `${group.group.name}: ${option.name}`,
-                      ),
+                    ) {
+                      existingOptions.push(
+                        optionName,
+                      );
+                    }
+                  },
                 );
+
+                personalizationByGroup.set(
+                  groupName,
+                  existingOptions,
+                );
+              },
+            );
+
+            defaultPersonalization =
+              Array.from(
+                personalizationByGroup.entries(),
+              ).map(
+                ([
+                  groupName,
+                  optionNames,
+                ]) =>
+                  `${groupName}: ${optionNames.join(', ')}`,
+              );
           } catch (
           error
           ) {
@@ -2494,6 +2423,13 @@ async function loadMenuPdfData(
                 isAvailable:
                   product.is_available ===
                   true,
+
+                imageUrl:
+                  product.image_url?.trim() ?? '',
+
+                showImage:
+                  !!product.image_url?.trim() &&
+                  productConfigurationMap.get(product.id)?.showImage !== false,
 
                 shortOptionGroups:
                   (
@@ -2592,6 +2528,22 @@ async function loadMenuPdfData(
   };
 }
 
+export async function getMenuPdfPreviewData():
+  Promise<MenuPdfPreviewData> {
+  const [
+    settings,
+    business,
+  ] = await Promise.all([
+    getMenuPdfSettings(),
+    getBusinessSettings(),
+  ]);
+
+  return loadMenuPdfData(
+    settings,
+    business.identity.currencyCode,
+  );
+}
+
 function createPdfFileName(
   business:
     BusinessSettings,
@@ -2640,6 +2592,7 @@ export async function generateMenuPdfBytes(
     await Promise.all([
       loadMenuPdfData(
         settings,
+        business.identity.currencyCode,
       ),
 
       settings.showLogo
@@ -2660,6 +2613,27 @@ export async function generateMenuPdfBytes(
       'No hay productos activos para generar el menú.',
     );
   }
+
+  const productImages: Record<string, PdfJpegImage> = {};
+  const imageCandidates = menu.categories.flatMap(
+    category =>
+      category.products.filter(
+        product => product.showImage && !!product.imageUrl,
+      ),
+  );
+
+  await Promise.all(
+    imageCandidates.map(async (product, index) => {
+      const image = await fetchJpegImage(product.imageUrl);
+      if (!image) return;
+
+      const imageName = `Product${index + 1}`;
+      product.imageName = imageName;
+      product.imageWidth = image.width;
+      product.imageHeight = image.height;
+      productImages[imageName] = image;
+    }),
+  );
 
   const primary =
     normalizeHexColor(
@@ -2703,6 +2677,7 @@ export async function generateMenuPdfBytes(
     pages,
     {
       logo,
+      images: productImages,
     },
   );
 }

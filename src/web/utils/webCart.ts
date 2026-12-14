@@ -22,6 +22,10 @@ import {
   PricingPromotion,
 } from '../../services/pricingPromotionService';
 
+import {
+  getCartItemLineTotal,
+} from '../../Utils/cartPricing';
+
 export function addConfiguredProductToCart(
   cart: Cart,
   product: CartItem['product'],
@@ -239,10 +243,9 @@ export function getCartSummary(
         item,
       ) =>
         total +
-        Number(
-          item.product.price,
-        ) *
-        item.quantity,
+        getCartItemLineTotal(
+          item,
+        ),
       0,
     );
 

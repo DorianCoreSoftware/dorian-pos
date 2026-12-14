@@ -56,20 +56,23 @@ const createStyles = (
     toolbar: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: 12,
-      marginBottom: 16,
+      flexWrap: 'wrap',
+      gap: 10,
+      marginBottom: 14,
+      padding: 10,
+      borderWidth: 1,
+      borderRadius: 16,
     },
 
     searchContainer: {
       flex: 1,
-      minHeight: 44,
+      minWidth: 220,
+      minHeight: 48,
       flexDirection: 'row',
       alignItems: 'center',
-      paddingHorizontal: 12,
-      borderRadius: 9,
+      paddingHorizontal: 13,
+      borderRadius: 13,
       borderWidth: 1,
-      borderColor: '#404040',
-      backgroundColor: '#1D1D1D',
     },
 
     searchIcon: {
@@ -102,12 +105,11 @@ const createStyles = (
     },
 
     createButton: {
-      minHeight: 44,
-      paddingHorizontal: 16,
-      borderRadius: 9,
+      minHeight: 48,
+      paddingHorizontal: 18,
+      borderRadius: 13,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: primaryColor,
     },
 
     createButtonText: {
@@ -142,14 +144,11 @@ const createStyles = (
     categoryCard: {
       flexDirection: 'row',
       alignItems: 'center',
-      justifyContent:
-        'space-between',
-      padding: 14,
-      marginBottom: 9,
-      borderRadius: 11,
+      justifyContent: 'space-between',
+      padding: 15,
+      marginBottom: 10,
+      borderRadius: 16,
       borderWidth: 1,
-      borderColor: '#343434',
-      backgroundColor: '#1D1D1D',
     },
 
     categoryCardInactive: {
@@ -174,9 +173,9 @@ const createStyles = (
     },
 
     statusBadge: {
-      paddingHorizontal: 7,
-      paddingVertical: 3,
-      borderRadius: 10,
+      paddingHorizontal: 8,
+      paddingVertical: 4,
+      borderRadius: 999,
       borderWidth: 1,
     },
 
@@ -215,14 +214,12 @@ const createStyles = (
     },
 
     editButton: {
-      minHeight: 34,
+      minHeight: 38,
       paddingHorizontal: 12,
-      borderRadius: 7,
+      borderRadius: 11,
       alignItems: 'center',
       justifyContent: 'center',
       borderWidth: 1,
-      borderColor: primaryColor,
-      backgroundColor: withAlpha(primaryColor, 0.11),
     },
 
     editButtonText: {
@@ -232,14 +229,12 @@ const createStyles = (
     },
 
     personalizationButton: {
-      minHeight: 34,
-      paddingHorizontal: 10,
-      borderRadius: 7,
+      minHeight: 38,
+      paddingHorizontal: 12,
+      borderRadius: 11,
       alignItems: 'center',
       justifyContent: 'center',
       borderWidth: 1,
-      borderColor: '#35515B',
-      backgroundColor: '#142128',
     },
 
     personalizationButtonText: {
@@ -300,19 +295,17 @@ const createStyles = (
       flex: 1,
       alignItems: 'center',
       justifyContent: 'center',
-      padding: 20,
-      backgroundColor:
-        'rgba(0, 0, 0, 0.78)',
+      padding: 18,
+      backgroundColor: 'rgba(0,0,0,0.82)',
     },
 
     modalContent: {
       width: '100%',
-      maxWidth: 560,
+      maxWidth: 580,
+      maxHeight: '92%',
       padding: 20,
-      borderRadius: 14,
       borderWidth: 1,
-      borderColor: '#404040',
-      backgroundColor: '#1D1D1D',
+      borderRadius: 22,
     },
 
     modalTitle: {
@@ -331,14 +324,10 @@ const createStyles = (
     },
 
     input: {
-      minHeight: 44,
-      paddingHorizontal: 12,
-      borderRadius: 8,
+      minHeight: 48,
       borderWidth: 1,
-      borderColor: '#444444',
-      color: '#FFFFFF',
-      backgroundColor: '#252525',
-      fontSize: 14,
+      borderRadius: 13,
+      paddingHorizontal: 13,
     },
 
     descriptionInput: {

@@ -32,20 +32,16 @@ const createStyles = (
     },
 
     card: {
-      width: '100%',
-      maxWidth: 760,
-      alignSelf: 'center',
-      padding: 22,
-      borderRadius: 14,
-      borderWidth: 1,
-      borderColor: '#353535',
-      backgroundColor: '#1D1D1D',
+    borderWidth: 1,
+    borderRadius: 18,
+    padding: 16,
+    marginBottom: 14,
     },
 
     title: {
-      color: '#FFFFFF',
-      fontSize: 22,
-      fontWeight: '900',
+    fontSize: 24,
+    lineHeight: 29,
+    fontWeight: '900',
     },
 
     subtitle: {
@@ -64,24 +60,18 @@ const createStyles = (
     },
 
     input: {
-      minHeight: 46,
-      paddingHorizontal: 13,
-      borderRadius: 8,
-      borderWidth: 1,
-      borderColor: '#444444',
-      backgroundColor: '#171717',
-      color: '#FFFFFF',
-      fontSize: 14,
+    minHeight: 48,
+    borderWidth: 1,
+    borderRadius: 13,
+    paddingHorizontal: 13,
     },
 
     readOnlyField: {
-      minHeight: 46,
-      paddingHorizontal: 13,
-      justifyContent: 'center',
-      borderRadius: 8,
-      borderWidth: 1,
-      borderColor: '#333333',
-      backgroundColor: '#242424',
+    minHeight: 48,
+    borderWidth: 1,
+    borderRadius: 13,
+    paddingHorizontal: 13,
+    justifyContent: 'center',
     },
 
     readOnlyText: {
@@ -101,14 +91,11 @@ const createStyles = (
     },
 
     searchButton: {
-      minHeight: 46,
-      paddingHorizontal: 16,
-      alignItems: 'center',
-      justifyContent: 'center',
-      borderRadius: 8,
-      borderWidth: 1,
-      borderColor: primaryColor,
-      backgroundColor: withAlpha(primaryColor, 0.14),
+    minHeight: 46,
+    paddingHorizontal: 13,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
     },
 
     searchButtonText: {
@@ -134,18 +121,15 @@ const createStyles = (
     },
 
     deviceRow: {
-      minHeight: 54,
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent:
-        'space-between',
-      paddingHorizontal: 12,
-      paddingVertical: 8,
-      marginTop: 6,
-      borderRadius: 8,
-      borderWidth: 1,
-      borderColor: '#333333',
-      backgroundColor: '#202020',
+    minHeight: 58,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+    padding: 12,
+    borderWidth: 1,
+    borderRadius: 14,
+    marginBottom: 8,
     },
 
     deviceRowSelected: {
@@ -184,14 +168,12 @@ const createStyles = (
     },
 
     testButton: {
-      minHeight: 46,
-      paddingHorizontal: 18,
-      alignItems: 'center',
-      justifyContent: 'center',
-      borderRadius: 8,
-      borderWidth: 1,
-      borderColor: '#555555',
-      backgroundColor: '#282828',
+    minHeight: 44,
+    paddingHorizontal: 13,
+    borderWidth: 1,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
     },
 
     testButtonText: {
@@ -201,12 +183,11 @@ const createStyles = (
     },
 
     saveButton: {
-      minHeight: 46,
-      paddingHorizontal: 20,
-      alignItems: 'center',
-      justifyContent: 'center',
-      borderRadius: 8,
-      backgroundColor: primaryColor,
+    minHeight: 44,
+    paddingHorizontal: 13,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
     },
 
     saveButtonText: {

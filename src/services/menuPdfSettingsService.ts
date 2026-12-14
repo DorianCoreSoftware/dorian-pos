@@ -23,6 +23,14 @@ export interface MenuPdfSettings {
 export interface MenuPdfCategoryOrderItem {
   categoryId: string;
   position: number;
+  isVisible: boolean;
+}
+
+export interface MenuPdfProductOrderItem {
+  productId: string;
+  categoryId: string;
+  position: number;
+  showImage: boolean;
 }
 
 interface MenuPdfSettingsRow {
@@ -38,6 +46,14 @@ interface MenuPdfSettingsRow {
 interface MenuPdfCategoryOrderRow {
   category_id: string;
   position: number;
+  is_visible: boolean | null;
+}
+
+interface MenuPdfProductOrderRow {
+  product_id: string;
+  category_id: string;
+  position: number;
+  show_image: boolean | null;
 }
 
 const DEFAULT_SETTINGS:
@@ -192,7 +208,7 @@ export async function getMenuPdfCategoryOrder():
         'menu_pdf_category_order',
       )
       .select(
-        'category_id, position',
+        'category_id, position, is_visible',
       )
       .order(
         'position',
@@ -220,6 +236,9 @@ export async function getMenuPdfCategoryOrder():
 
       position:
         row.position,
+
+      isVisible:
+        row.is_visible !== false,
     }),
   );
 }
@@ -228,26 +247,38 @@ export async function saveMenuPdfCategoryOrder(
   categoryIds:
     string[],
 ): Promise<void> {
-  const uniqueIds =
+  return saveMenuPdfCategoryConfiguration(
+    categoryIds.map(
+      (categoryId, position) => ({
+        categoryId,
+        position,
+        isVisible: true,
+      }),
+    ),
+  );
+}
+
+export async function saveMenuPdfCategoryConfiguration(
+  items:
+    MenuPdfCategoryOrderItem[],
+): Promise<void> {
+  const uniqueItems =
     Array.from(
-      new Set(
-        categoryIds,
-      ),
+      new Map(
+        items.map(
+          item => [
+            item.categoryId,
+            item,
+          ],
+        ),
+      ).values(),
     );
 
-  const {
-    error:
-      deleteError,
-  } =
+  const { error: deleteError } =
     await supabase
-      .from(
-        'menu_pdf_category_order',
-      )
+      .from('menu_pdf_category_order')
       .delete()
-      .neq(
-        'position',
-        -999999,
-      );
+      .neq('position', -999999);
 
   if (deleteError) {
     throw new Error(
@@ -255,31 +286,17 @@ export async function saveMenuPdfCategoryOrder(
     );
   }
 
-  if (
-    uniqueIds.length ===
-    0
-  ) {
-    return;
-  }
+  if (uniqueItems.length === 0) return;
 
-  const {
-    error,
-  } =
+  const { error } =
     await supabase
-      .from(
-        'menu_pdf_category_order',
-      )
+      .from('menu_pdf_category_order')
       .insert(
-        uniqueIds.map(
-          (
-            categoryId,
-            index,
-          ) => ({
-            category_id:
-              categoryId,
-
-            position:
-              index,
+        uniqueItems.map(
+          (item, index) => ({
+            category_id: item.categoryId,
+            position: item.position ?? index,
+            is_visible: item.isVisible !== false,
           }),
         ),
       );
@@ -287,6 +304,74 @@ export async function saveMenuPdfCategoryOrder(
   if (error) {
     throw new Error(
       `No se pudo guardar el orden del menú PDF: ${error.message}`,
+    );
+  }
+}
+
+export async function getMenuPdfProductConfiguration():
+  Promise<MenuPdfProductOrderItem[]> {
+  const { data, error } =
+    await supabase
+      .from('menu_pdf_product_order')
+      .select('product_id, category_id, position, show_image')
+      .order('category_id', { ascending: true })
+      .order('position', { ascending: true });
+
+  if (error) {
+    throw new Error(
+      `No se pudo cargar la configuración de productos del menú PDF: ${error.message}`,
+    );
+  }
+
+  return ((data ?? []) as MenuPdfProductOrderRow[]).map(
+    row => ({
+      productId: row.product_id,
+      categoryId: row.category_id,
+      position: row.position,
+      showImage: row.show_image !== false,
+    }),
+  );
+}
+
+export async function saveMenuPdfProductConfiguration(
+  items:
+    MenuPdfProductOrderItem[],
+): Promise<void> {
+  const uniqueItems = Array.from(
+    new Map(
+      items.map(item => [item.productId, item]),
+    ).values(),
+  );
+
+  const { error: deleteError } =
+    await supabase
+      .from('menu_pdf_product_order')
+      .delete()
+      .neq('position', -999999);
+
+  if (deleteError) {
+    throw new Error(
+      `No se pudo actualizar el orden de productos del menú PDF: ${deleteError.message}`,
+    );
+  }
+
+  if (uniqueItems.length === 0) return;
+
+  const { error } =
+    await supabase
+      .from('menu_pdf_product_order')
+      .insert(
+        uniqueItems.map(item => ({
+          product_id: item.productId,
+          category_id: item.categoryId,
+          position: item.position,
+          show_image: item.showImage !== false,
+        })),
+      );
+
+  if (error) {
+    throw new Error(
+      `No se pudo guardar la configuración de productos del menú PDF: ${error.message}`,
     );
   }
 }
@@ -312,11 +397,21 @@ export async function getOrderedMenuPdfCategories():
       ),
     );
 
+  const visibility =
+    new Map(
+      order.map(
+        item => [
+          item.categoryId,
+          item.isVisible,
+        ],
+      ),
+    );
+
   return categories
     .filter(
       category =>
-        category.is_active ===
-        true,
+        category.is_active === true &&
+        visibility.get(category.id) !== false,
     )
     .sort(
       (

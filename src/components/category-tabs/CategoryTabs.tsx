@@ -168,6 +168,14 @@ export const CategoryTabs: React.FC<CategoryTabsProps> = ({
                     cat.id,
                   )
                 }
+                accessibilityRole="button"
+                accessibilityState={{
+                  selected:
+                    activa,
+                }}
+                accessibilityLabel={
+                  `Categoría ${cat.name}`
+                }
               >
                 <Text
                   numberOfLines={1}

@@ -101,43 +101,31 @@ const createStyles = (
 
 
         toolbar: {
-
             flexDirection: 'row',
-
             alignItems: 'center',
-
             flexWrap: 'wrap',
-
-            gap: 12,
-
-            marginBottom: 12,
-
+            gap: 10,
+            marginBottom: 14,
+            padding: 10,
+            borderRadius: 16,
+            borderWidth: 1,
+            borderColor: '#2F2F2F',
+            backgroundColor: '#191919',
         },
 
 
 
         searchContainer: {
-
             flex: 1,
-
             minWidth: 220,
-
-            minHeight: 44,
-
+            minHeight: 48,
             flexDirection: 'row',
-
             alignItems: 'center',
-
-            paddingHorizontal: 12,
-
-            borderRadius: 9,
-
+            paddingHorizontal: 13,
+            borderRadius: 13,
             borderWidth: 1,
-
-            borderColor: '#404040',
-
-            backgroundColor: '#1D1D1D',
-
+            borderColor: '#3B3B3B',
+            backgroundColor: '#232323',
         },
 
 
@@ -201,23 +189,14 @@ const createStyles = (
 
 
         manageGroupsButton: {
-
-            minHeight: 44,
-
-            paddingHorizontal: 16,
-
-            borderRadius: 9,
-
+            minHeight: 48,
+            paddingHorizontal: 15,
+            borderRadius: 13,
             alignItems: 'center',
-
             justifyContent: 'center',
-
             borderWidth: 1,
-
-            borderColor: '#666666',
-
-            backgroundColor: '#252525',
-
+            borderColor: '#454545',
+            backgroundColor: '#242424',
         },
 
 
@@ -235,19 +214,12 @@ const createStyles = (
 
 
         createButton: {
-
-            minHeight: 44,
-
-            paddingHorizontal: 16,
-
-            borderRadius: 9,
-
+            minHeight: 48,
+            paddingHorizontal: 18,
+            borderRadius: 13,
             alignItems: 'center',
-
             justifyContent: 'center',
-
             backgroundColor: primaryColor,
-
         },
 
 
@@ -265,37 +237,23 @@ const createStyles = (
 
 
         filterTabs: {
-
             flexDirection: 'row',
-
             flexWrap: 'wrap',
-
             gap: 8,
-
-            marginBottom: 16,
-
+            marginBottom: 18,
         },
 
 
 
         filterButton: {
-
-            minHeight: 36,
-
+            minHeight: 38,
             paddingHorizontal: 13,
-
-            borderRadius: 7,
-
+            borderRadius: 11,
             alignItems: 'center',
-
             justifyContent: 'center',
-
             borderWidth: 1,
-
-            borderColor: '#444444',
-
-            backgroundColor: '#1D1D1D',
-
+            borderColor: '#3B3B3B',
+            backgroundColor: '#202020',
         },
 
 
@@ -345,13 +303,9 @@ const createStyles = (
 
 
         listTitle: {
-
             color: '#FFFFFF',
-
-            fontSize: 17,
-
+            fontSize: 19,
             fontWeight: '900',
-
         },
 
 
@@ -385,25 +339,15 @@ const createStyles = (
 
 
         modifierCard: {
-
             flexDirection: 'row',
-
             alignItems: 'center',
-
             justifyContent: 'space-between',
-
-            padding: 14,
-
-            marginBottom: 9,
-
-            borderRadius: 11,
-
+            padding: 15,
+            marginBottom: 10,
+            borderRadius: 16,
             borderWidth: 1,
-
-            borderColor: '#343434',
-
-            backgroundColor: '#1D1D1D',
-
+            borderColor: '#303030',
+            backgroundColor: '#1C1C1C',
         },
 
 
@@ -442,23 +386,19 @@ const createStyles = (
 
 
         modifierName: {
-
             color: '#FFFFFF',
-
-            fontSize: 15,
-
-            fontWeight: '800',
-
+            fontSize: 16,
+            fontWeight: '900',
         },
 
 
 
         groupBadge: {
-            paddingHorizontal: 7,
-            paddingVertical: 3,
-            borderRadius: 10,
+            paddingHorizontal: 8,
+            paddingVertical: 4,
+            borderRadius: 999,
             borderWidth: 1,
-            borderColor: '#777777',
+            borderColor: '#4A4A4A',
             backgroundColor: '#292929',
         },
 
@@ -475,15 +415,10 @@ const createStyles = (
 
 
         statusBadge: {
-
-            paddingHorizontal: 7,
-
-            paddingVertical: 3,
-
-            borderRadius: 10,
-
+            paddingHorizontal: 8,
+            paddingVertical: 4,
+            borderRadius: 999,
             borderWidth: 1,
-
         },
 
 
@@ -519,9 +454,7 @@ const createStyles = (
 
 
         statusTextActive: {
-
-            color: '#4CAF50',
-
+            color: '#FFFFFF',
         },
 
 
@@ -535,38 +468,30 @@ const createStyles = (
 
 
         extraPriceText: {
-
             color: primaryColor,
-
             fontSize: 12,
-
-            fontWeight: '700',
-
-            marginTop: 6,
-
+            fontWeight: '900',
+            marginTop: 7,
         },
 
 
 
         modifierActions: {
-
-            gap: 7,
-
-            minWidth: 100,
-
+            gap: 8,
+            minWidth: 108,
         },
 
 
 
         recipeButton: {
-            minHeight: 34,
+            minHeight: 38,
             paddingHorizontal: 12,
-            borderRadius: 7,
+            borderRadius: 11,
             alignItems: 'center',
             justifyContent: 'center',
             borderWidth: 1,
-            borderColor: '#5C5C5C',
-            backgroundColor: '#292929',
+            borderColor: '#4A4A4A',
+            backgroundColor: '#252525',
         },
 
         recipeButtonText: {
@@ -577,23 +502,14 @@ const createStyles = (
 
 
         editButton: {
-
-            minHeight: 34,
-
+            minHeight: 38,
             paddingHorizontal: 12,
-
-            borderRadius: 7,
-
+            borderRadius: 11,
             alignItems: 'center',
-
             justifyContent: 'center',
-
             borderWidth: 1,
-
             borderColor: primaryColor,
-
-            backgroundColor: withAlpha(primaryColor, 0.11),
-
+            backgroundColor: withAlpha(primaryColor, 0.10),
         },
 
 
@@ -611,19 +527,12 @@ const createStyles = (
 
 
         stateButton: {
-
-            minHeight: 34,
-
+            minHeight: 38,
             paddingHorizontal: 12,
-
-            borderRadius: 7,
-
+            borderRadius: 11,
             alignItems: 'center',
-
             justifyContent: 'center',
-
             borderWidth: 1,
-
         },
 
 
@@ -707,37 +616,23 @@ const createStyles = (
 
 
         modalOverlay: {
-
             flex: 1,
-
             alignItems: 'center',
-
             justifyContent: 'center',
-
-            padding: 20,
-
-            backgroundColor: 'rgba(0, 0, 0, 0.78)',
-
+            padding: 18,
+            backgroundColor: 'rgba(0, 0, 0, 0.82)',
         },
 
 
 
         modalContent: {
-
             width: '100%',
-
-            maxWidth: 560,
-
+            maxWidth: 600,
             padding: 20,
-
-            borderRadius: 14,
-
+            borderRadius: 22,
             borderWidth: 1,
-
-            borderColor: '#404040',
-
-            backgroundColor: '#1D1D1D',
-
+            borderColor: '#3A3A3A',
+            backgroundColor: '#1B1B1B',
         },
 
 
@@ -773,23 +668,13 @@ const createStyles = (
 
 
         input: {
-
-            minHeight: 44,
-
-            paddingHorizontal: 12,
-
-            borderRadius: 8,
-
+            minHeight: 48,
             borderWidth: 1,
-
-            borderColor: '#444444',
-
+            borderColor: '#3B3B3B',
+            borderRadius: 13,
+            paddingHorizontal: 13,
             color: '#FFFFFF',
-
-            backgroundColor: '#252525',
-
-            fontSize: 14,
-
+            backgroundColor: '#242424',
         },
 
 
@@ -829,23 +714,14 @@ const createStyles = (
 
 
         groupButton: {
-
-            minHeight: 36,
-
+            minHeight: 38,
             paddingHorizontal: 12,
-
-            borderRadius: 7,
-
-            alignItems: 'center',
-
-            justifyContent: 'center',
-
+            borderRadius: 11,
             borderWidth: 1,
-
-            borderColor: '#444444',
-
-            backgroundColor: '#252525',
-
+            borderColor: '#414141',
+            backgroundColor: '#262626',
+            alignItems: 'center',
+            justifyContent: 'center',
         },
 
 
@@ -881,21 +757,16 @@ const createStyles = (
 
 
         availableRow: {
-
+            marginTop: 14,
+            padding: 13,
+            borderRadius: 14,
+            borderWidth: 1,
+            borderColor: '#343434',
+            backgroundColor: '#202020',
             flexDirection: 'row',
-
             alignItems: 'center',
-
             justifyContent: 'space-between',
-
-            marginTop: 16,
-
-            padding: 12,
-
-            borderRadius: 9,
-
-            backgroundColor: '#252525',
-
+            gap: 12,
         },
 
 
@@ -1011,11 +882,14 @@ const createStyles = (
 
 
         groupsManagerModal: {
-
-            maxWidth: 700,
-
-            maxHeight: '90%',
-
+            width: '100%',
+            maxWidth: 760,
+            maxHeight: '92%',
+            padding: 20,
+            borderRadius: 22,
+            borderWidth: 1,
+            borderColor: '#3A3A3A',
+            backgroundColor: '#1B1B1B',
         },
 
 
@@ -1133,25 +1007,12 @@ const createStyles = (
 
 
         groupManagerCard: {
-
-            flexDirection: 'row',
-
-            alignItems: 'center',
-
-            justifyContent: 'space-between',
-
-            gap: 12,
-
-            padding: 12,
-
-            borderRadius: 10,
-
+            padding: 14,
+            marginBottom: 9,
+            borderRadius: 15,
             borderWidth: 1,
-
-            borderColor: '#383838',
-
-            backgroundColor: '#252525',
-
+            borderColor: '#303030',
+            backgroundColor: '#202020',
         },
 
 
@@ -1236,9 +1097,12 @@ const createStyles = (
 
 
         groupEditor: {
-
-            width: '100%',
-
+            padding: 14,
+            borderRadius: 15,
+            borderWidth: 1,
+            borderColor: '#343434',
+            backgroundColor: '#202020',
+            marginBottom: 14,
         },
 
 

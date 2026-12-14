@@ -3,12 +3,13 @@ import { StyleSheet } from 'react-native';
 export const styles = StyleSheet.create({
   card: {
     borderWidth: 1,
-    borderRadius: 16,
-    padding: 18,
+    borderRadius: 18,
+    padding: 16,
     marginBottom: 14,
   },
   title: {
-    fontSize: 17,
+    fontSize: 26,
+    lineHeight: 31,
     fontWeight: '900',
   },
   subtitle: {
@@ -46,16 +47,16 @@ export const styles = StyleSheet.create({
     fontWeight: '800',
   },
   input: {
-    minHeight: 46,
+    minHeight: 48,
     borderWidth: 1,
-    borderRadius: 9,
-    paddingHorizontal: 12,
+    borderRadius: 13,
+    paddingHorizontal: 13,
     fontSize: 14,
-    marginBottom: 14,
   },
   saveButton: {
+    width: '100%',
     minHeight: 48,
-    borderRadius: 9,
+    borderRadius: 13,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 18,
@@ -69,8 +70,8 @@ export const styles = StyleSheet.create({
   },
   dayRow: {
     borderWidth: 1,
-    borderRadius: 12,
-    padding: 12,
+    borderRadius: 14,
+    padding: 13,
     marginBottom: 9,
   },
   dayHeader: {
@@ -98,7 +99,7 @@ export const styles = StyleSheet.create({
   },
   blockForm: {
     borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: 15,
     padding: 14,
     marginBottom: 14,
   },
@@ -121,7 +122,7 @@ export const styles = StyleSheet.create({
   },
   blockItem: {
     borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: 14,
     padding: 13,
     marginBottom: 9,
   },

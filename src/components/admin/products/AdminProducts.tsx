@@ -74,6 +74,18 @@ import {
     INITIAL_COMBO_RECIPE_FORM,
 } from './ComboRecipeEditor';
 
+import {
+    ProductPresentationsEditor,
+} from './ProductPresentationsEditor';
+
+import {
+    createEmptyProductPresentationForm,
+    getProductPresentationForm,
+    isProductPresentationGroupCode,
+    ProductPresentationForm,
+    saveProductPresentationDefinition,
+} from '../../../services/productPresentationService';
+
 interface ProductFormState {
     name: string;
     description: string;
@@ -175,6 +187,13 @@ export function AdminProducts({
     ] = useState(false);
 
     const [
+        presentationForm,
+        setPresentationForm,
+    ] = useState<ProductPresentationForm>(
+        createEmptyProductPresentationForm(),
+    );
+
+    const [
         comboRecipeForm,
         setComboRecipeForm,
     ] = useState<ComboRecipeFormState>(
@@ -272,11 +291,21 @@ export function AdminProducts({
                     );
 
                     setModifierGroups(
-                        loadedModifierGroups,
+                        loadedModifierGroups.filter(
+                            group =>
+                                !isProductPresentationGroupCode(
+                                    group.code,
+                                ),
+                        ),
                     );
 
                     setAllModifiers(
-                        loadedModifiers,
+                        loadedModifiers.filter(
+                            modifier =>
+                                !isProductPresentationGroupCode(
+                                    modifier.group?.code,
+                                ),
+                        ),
                     );
                 } catch (error) {
                     console.error(
@@ -440,6 +469,10 @@ export function AdminProducts({
                 [],
             );
 
+            setPresentationForm(
+                createEmptyProductPresentationForm(),
+            );
+
             setModifierOptionIdsByGroup({});
             setOptionSelectorGroupId(null);
 
@@ -499,6 +532,10 @@ export function AdminProducts({
                 [],
             );
 
+            setPresentationForm(
+                createEmptyProductPresentationForm(),
+            );
+
             setModifierOptionIdsByGroup({});
             setOptionSelectorGroupId(null);
 
@@ -527,6 +564,7 @@ export function AdminProducts({
                     associations,
                     productOptions,
                     comboRecipe,
+                    loadedPresentationForm,
                 ] = await Promise.all([
                     getProductModifierGroups(
                         product.id,
@@ -537,10 +575,65 @@ export function AdminProducts({
                     getComboRecipeForAdmin(
                         product.id,
                     ),
+                    getProductPresentationForm(
+                        product.id,
+                    ),
                 ]);
 
+                const presentationOrder =
+                    new Map(
+                        productOptions.map(
+                            option => [
+                                option.modifierId,
+                                option.position,
+                            ],
+                        ),
+                    );
+
+                setPresentationForm({
+                    ...loadedPresentationForm,
+                    options: [
+                        ...loadedPresentationForm.options,
+                    ].sort((left, right) => {
+                        const leftPosition =
+                            left.id
+                                ? presentationOrder.get(left.id)
+                                : undefined;
+                        const rightPosition =
+                            right.id
+                                ? presentationOrder.get(right.id)
+                                : undefined;
+
+                        if (
+                            leftPosition === undefined &&
+                            rightPosition === undefined
+                        ) {
+                            return 0;
+                        }
+
+                        if (leftPosition === undefined) {
+                            return 1;
+                        }
+
+                        if (rightPosition === undefined) {
+                            return -1;
+                        }
+
+                        return leftPosition - rightPosition;
+                    }),
+                });
+
+                const genericAssociations =
+                    loadedPresentationForm.groupId
+                        ? associations.filter(
+                            association =>
+                                association.modifierGroupId !==
+                                loadedPresentationForm.groupId,
+                        )
+                        : associations;
+
                 setProductModifierGroups(
-                    associations.map(
+                    genericAssociations.map(
                         association => ({
                             modifierGroupId:
                                 association.modifierGroupId,
@@ -570,7 +663,7 @@ export function AdminProducts({
                 const optionIdsByGroup:
                     Record<string, string[] | null> = {};
 
-                associations.forEach(association => {
+                genericAssociations.forEach(association => {
                     const ids =
                         productOptions
                             .filter(option => {
@@ -704,6 +797,10 @@ export function AdminProducts({
 
             setProductModifierGroups(
                 [],
+            );
+
+            setPresentationForm(
+                createEmptyProductPresentationForm(),
             );
 
             setComboRecipeForm(
@@ -1510,6 +1607,61 @@ export function AdminProducts({
                 return;
             }
 
+            const saveModifierConfiguration =
+                async (productId: string): Promise<void> => {
+                    const savedPresentation =
+                        await saveProductPresentationDefinition(
+                            productId,
+                            cleanName,
+                            presentationForm,
+                        );
+
+                    const positionOffset =
+                        savedPresentation.groupId
+                            ? 1
+                            : 0;
+
+                    const groupsToSave =
+                        validatedGroups.map(
+                            group => ({
+                                ...group,
+                                productId,
+                                position:
+                                    group.position +
+                                    positionOffset,
+                            }),
+                        );
+
+                    if (savedPresentation.groupId) {
+                        groupsToSave.unshift({
+                            productId,
+                            modifierGroupId:
+                                savedPresentation.groupId,
+                            isRequired: true,
+                            minSelections: 1,
+                            maxSelections: 1,
+                            allowDuplicates: false,
+                            position: 0,
+                            isActive: true,
+                        });
+                    }
+
+                    await saveProductModifierGroups(
+                        productId,
+                        groupsToSave,
+                    );
+
+                    await saveProductModifierOptions(
+                        productId,
+                        Array.from(
+                            new Set([
+                                ...savedPresentation.modifierIds,
+                                ...getModifierOptionIdsToSave(),
+                            ]),
+                        ),
+                    );
+                };
+
             try {
                 setIsProcessing(true);
 
@@ -1555,20 +1707,8 @@ export function AdminProducts({
                         },
                     );
 
-                    await saveProductModifierGroups(
+                    await saveModifierConfiguration(
                         selectedProduct.id,
-                        validatedGroups.map(
-                            group => ({
-                                ...group,
-                                productId:
-                                    selectedProduct.id,
-                            }),
-                        ),
-                    );
-
-                    await saveProductModifierOptions(
-                        selectedProduct.id,
-                        getModifierOptionIdsToSave(),
                     );
 
                     if (
@@ -1625,20 +1765,8 @@ export function AdminProducts({
                         );
                     }
 
-                    await saveProductModifierGroups(
+                    await saveModifierConfiguration(
                         createdProduct.id,
-                        validatedGroups.map(
-                            group => ({
-                                ...group,
-                                productId:
-                                    createdProduct.id,
-                            }),
-                        ),
-                    );
-
-                    await saveProductModifierOptions(
-                        createdProduct.id,
-                        getModifierOptionIdsToSave(),
                     );
 
                     if (
@@ -1676,6 +1804,10 @@ export function AdminProducts({
 
                 setProductModifierGroups(
                     [],
+                );
+
+                setPresentationForm(
+                    createEmptyProductPresentationForm(),
                 );
 
                 setModifierOptionIdsByGroup({});
@@ -2857,6 +2989,21 @@ export function AdminProducts({
                                 }
                             />
                         )}
+
+                        <ProductPresentationsEditor
+                            value={
+                                presentationForm
+                            }
+                            onChange={
+                                setPresentationForm
+                            }
+                            primaryColor={
+                                businessTheme.primary
+                            }
+                            disabled={
+                                isProcessing
+                            }
+                        />
 
                         <View
                             style={{

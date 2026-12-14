@@ -9,54 +9,58 @@ const createStyles = (
 ) =>
   StyleSheet.create({
     container: {
-      minHeight: 66,
+      minHeight: 62,
       justifyContent: 'center',
+      borderBottomWidth: 1,
+      borderBottomColor: '#242424',
     },
 
     containerPhone: {
-      minHeight: 58,
+      minHeight: 56,
     },
 
     categoriesBar: {
       paddingHorizontal: 16,
-      paddingVertical: 8,
+      paddingTop: 7,
+      paddingBottom: 11,
       alignItems: 'center',
-      gap: 9,
+      gap: 8,
     },
 
     categoriesBarPhone: {
       paddingHorizontal: 12,
-      paddingVertical: 7,
+      paddingTop: 6,
+      paddingBottom: 9,
       gap: 7,
     },
 
     categoryButton: {
-      minHeight: 44,
-      paddingHorizontal: 18,
-      paddingVertical: 10,
-      borderRadius: 14,
+      minHeight: 42,
+      paddingHorizontal: 16,
+      paddingVertical: 9,
+      borderRadius: 13,
       backgroundColor: '#1B1B1B',
       borderWidth: 1,
-      borderColor: '#343434',
+      borderColor: '#303030',
       justifyContent: 'center',
     },
 
     categoryButtonPhone: {
-      minHeight: 40,
-      paddingHorizontal: 14,
+      minHeight: 39,
+      paddingHorizontal: 13,
       paddingVertical: 8,
-      borderRadius: 13,
+      borderRadius: 12,
     },
 
     categoryButtonActive: {
-      backgroundColor: withAlpha(primaryColor, 0.13),
+      backgroundColor: withAlpha(primaryColor, 0.10),
       borderColor: primaryColor,
     },
 
     categoryButtonText: {
-      color: '#A0A0A0',
+      color: '#909090',
       fontWeight: '800',
-      fontSize: 14,
+      fontSize: 13,
     },
 
     categoryButtonTextPhone: {

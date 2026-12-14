@@ -24,9 +24,9 @@ export const styles =
     },
     header: {
       flexDirection: 'row',
-      justifyContent: 'space-between',
-      alignItems: 'flex-start',
       flexWrap: 'wrap',
+      alignItems: 'flex-start',
+      justifyContent: 'space-between',
       gap: 12,
       marginBottom: 18,
     },
@@ -39,19 +39,25 @@ export const styles =
       marginBottom: 10,
     },
     title: {
-      fontSize: 22,
+      fontSize: 26,
+      lineHeight: 31,
       fontWeight: '900',
     },
     subtitle: {
       marginTop: 4,
-      fontSize: 12,
-      lineHeight: 18,
+      fontSize: 11,
+      lineHeight: 17,
+      maxWidth: 700,
     },
     toolbar: {
       flexDirection: 'row',
       flexWrap: 'wrap',
+      alignItems: 'center',
       gap: 9,
-      marginBottom: 18,
+      marginBottom: 14,
+      padding: 9,
+      borderWidth: 1,
+      borderRadius: 15,
     },
 
     toolbarPhone: {
@@ -60,19 +66,19 @@ export const styles =
     },
 
     directoryPanel: {
+      marginBottom: 14,
       borderWidth: 1,
-      borderRadius: 14,
+      borderRadius: 16,
       overflow: 'hidden',
-      marginBottom: 18,
     },
 
     directoryHeader: {
-      minHeight: 72,
+      minHeight: 62,
       flexDirection: 'row',
       alignItems: 'center',
-      gap: 12,
-      paddingHorizontal: 16,
-      paddingVertical: 14,
+      gap: 10,
+      paddingHorizontal: 14,
+      paddingVertical: 11,
     },
 
     directoryHeaderText: {
@@ -120,13 +126,13 @@ export const styles =
     },
 
     loadMoreButton: {
-      minHeight: 44,
+      minHeight: 42,
       borderWidth: 1,
-      borderRadius: 10,
+      borderRadius: 12,
       alignItems: 'center',
       justifyContent: 'center',
-      paddingHorizontal: 14,
-      marginTop: 2,
+      paddingHorizontal: 13,
+      marginTop: 4,
     },
 
     toolbarActionPhone: {
@@ -137,9 +143,9 @@ export const styles =
     search: {
       flexGrow: 1,
       minWidth: 220,
-      minHeight: 42,
+      minHeight: 46,
       borderWidth: 1,
-      borderRadius: 10,
+      borderRadius: 13,
       paddingHorizontal: 12,
       fontSize: 12,
     },
@@ -151,8 +157,8 @@ export const styles =
     },
     button: {
       minHeight: 42,
-      paddingHorizontal: 14,
-      borderRadius: 10,
+      paddingHorizontal: 13,
+      borderRadius: 12,
       alignItems: 'center',
       justifyContent: 'center',
     },
@@ -164,15 +170,15 @@ export const styles =
       minHeight: 42,
       paddingHorizontal: 12,
       borderWidth: 1,
-      borderRadius: 10,
+      borderRadius: 12,
       alignItems: 'center',
       justifyContent: 'center',
     },
     segmentBar: {
       flexDirection: 'row',
       flexWrap: 'wrap',
-      gap: 10,
-      marginBottom: 20,
+      gap: 8,
+      marginBottom: 16,
     },
 
     segmentBarPhone: {
@@ -187,8 +193,8 @@ export const styles =
       flexShrink: 0,
     },
     segmentButton: {
-      minHeight: 34,
-      paddingHorizontal: 10,
+      minHeight: 36,
+      paddingHorizontal: 11,
       borderWidth: 1,
       borderRadius: 999,
       alignItems: 'center',
@@ -202,25 +208,27 @@ export const styles =
       flexDirection: 'row',
       flexWrap: 'wrap',
       gap: 12,
-      paddingBottom: 20,
+      paddingBottom: 24,
     },
     card: {
       width: '100%',
       borderWidth: 1,
-      borderRadius: 12,
-      padding: 13,
+      borderRadius: 16,
+      padding: 14,
     },
     cardHeader: {
       flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'flex-start',
       gap: 12,
+      marginBottom: 10,
     },
     info: {
       flex: 1,
     },
     customerName: {
-      fontSize: 15,
+      fontSize: 16,
+      lineHeight: 20,
       fontWeight: '900',
     },
     meta: {
@@ -248,8 +256,7 @@ export const styles =
       flexDirection: 'row',
       flexWrap: 'wrap',
       gap: 8,
-      marginTop: 10,
-      marginBottom: 2,
+      marginTop: 13,
     },
 
     metricsPhone: {
@@ -259,10 +266,12 @@ export const styles =
       marginBottom: 10,
     },
     metric: {
+      minWidth: 100,
+      flexBasis: 120,
       flexGrow: 1,
-      flexBasis: 100,
+      flexShrink: 1,
       borderWidth: 1,
-      borderRadius: 9,
+      borderRadius: 13,
       padding: 11,
     },
     metricLabel: {
@@ -293,18 +302,18 @@ export const styles =
     },
     overlay: {
       flex: 1,
-      backgroundColor: 'rgba(0,0,0,0.55)',
+      backgroundColor: 'rgba(0,0,0,0.82)',
       justifyContent: 'center',
       padding: 18,
     },
     modal: {
       alignSelf: 'center',
       width: '100%',
-      maxWidth: 820,
+      maxWidth: 720,
       maxHeight: '92%',
       borderWidth: 1,
-      borderRadius: 14,
-      padding: 16,
+      borderRadius: 22,
+      padding: 18,
     },
     modalHeader: {
       flexDirection: 'row',
@@ -329,16 +338,17 @@ export const styles =
       textTransform: 'uppercase',
     },
     input: {
-      minHeight: 42,
+      minHeight: 46,
       borderWidth: 1,
-      borderRadius: 9,
-      paddingHorizontal: 11,
-      fontSize: 12,
+      borderRadius: 13,
+      paddingHorizontal: 12,
     },
     notes: {
-      minHeight: 90,
+      minHeight: 92,
+      borderWidth: 1,
+      borderRadius: 13,
+      padding: 12,
       textAlignVertical: 'top',
-      paddingTop: 10,
     },
     section: {
       marginTop: 14,

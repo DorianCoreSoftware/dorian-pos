@@ -399,6 +399,12 @@ export default function DorianWebChat() {
     useState(false);
 
   const [
+    showLauncherLabel,
+    setShowLauncherLabel,
+  ] =
+    useState(true);
+
+  const [
     input,
     setInput,
   ] =
@@ -629,6 +635,26 @@ export default function DorianWebChat() {
         );
       }
     };
+
+  useEffect(
+    () => {
+      const timeout =
+        setTimeout(
+          () => {
+            setShowLauncherLabel(
+              false,
+            );
+          },
+          4500,
+        );
+
+      return () =>
+        clearTimeout(
+          timeout,
+        );
+    },
+    [],
+  );
 
   useEffect(
     () => {
@@ -1510,14 +1536,22 @@ export default function DorianWebChat() {
       ) : null}
 
       <Pressable
-        onPress={() =>
+        onPress={() => {
+          setShowLauncherLabel(
+            false,
+          );
           setIsOpen(
             current =>
               !current,
-          )
-        }
+          );
+        }}
         style={[
           styles.launcher,
+          (
+            isOpen ||
+            !showLauncherLabel
+          ) &&
+          styles.launcherCompact,
           {
             backgroundColor:
               theme.primary,
@@ -1534,9 +1568,11 @@ export default function DorianWebChat() {
           </Text>
         ) : (
           <View
-            style={
-              styles.launcherAvatar
-            }
+            style={[
+              styles.launcherAvatar,
+              !showLauncherLabel &&
+              styles.launcherAvatarCompact,
+            ]}
           >
             {assistantAvatarUrl ? (
               <Image
@@ -1561,7 +1597,8 @@ export default function DorianWebChat() {
           </View>
         )}
 
-        {!isOpen ? (
+        {!isOpen &&
+        showLauncherLabel ? (
           <Text
             style={[
               styles.launcherText,

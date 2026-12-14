@@ -30,12 +30,13 @@ export const styles =
     },
 
     header: {
-      marginBottom: 18,
+    marginBottom: 18,
     },
 
     title: {
-      fontSize: 21,
-      fontWeight: '900',
+    fontSize: 26,
+    lineHeight: 31,
+    fontWeight: '900',
     },
 
     subtitle: {
@@ -46,10 +47,10 @@ export const styles =
     },
 
     card: {
-      borderWidth: 1,
-      borderRadius: 13,
-      padding: 18,
-      marginBottom: 16,
+    borderWidth: 1,
+    borderRadius: 18,
+    padding: 16,
+    marginBottom: 14,
     },
 
     cardTitle: {
@@ -75,12 +76,11 @@ export const styles =
     },
 
     input: {
-      minHeight: 44,
-      borderWidth: 1,
-      borderRadius: 8,
-      paddingHorizontal: 12,
-      fontSize: 13,
-      fontWeight: '600',
+    minHeight: 48,
+    borderWidth: 1,
+    borderRadius: 13,
+    paddingHorizontal: 13,
+    fontSize: 14,
     },
 
     twoColumnRow: {
@@ -99,18 +99,19 @@ export const styles =
     },
 
     colorPreviewRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 10,
-      marginTop: 2,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    padding: 12,
+    borderWidth: 1,
+    borderRadius: 14,
     },
 
     colorPreview: {
-      width: 34,
-      height: 34,
-      borderRadius: 8,
-      borderWidth: 1,
-      borderColor: '#555555',
+    width: 42,
+    height: 42,
+    borderRadius: 13,
+    borderWidth: 1,
     },
 
     previewText: {
@@ -120,13 +121,13 @@ export const styles =
     },
 
     featureRow: {
-      minHeight: 66,
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      gap: 16,
-      borderBottomWidth: 1,
-      paddingVertical: 10,
+    minHeight: 62,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    paddingVertical: 10,
+    borderBottomWidth: 1,
     },
 
     featureRowLast: {
@@ -151,11 +152,11 @@ export const styles =
     },
 
     saveButton: {
-      minHeight: 48,
-      borderRadius: 9,
-      alignItems: 'center',
-      justifyContent: 'center',
-      paddingHorizontal: 18,
+    minHeight: 48,
+    borderRadius: 13,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 16,
     },
 
     saveButtonDisabled: {

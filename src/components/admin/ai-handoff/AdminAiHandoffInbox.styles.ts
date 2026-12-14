@@ -40,12 +40,18 @@ export const styles =
     },
 
     header: {
-      gap: 6,
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: 12,
+    marginBottom: 16,
     },
 
     title: {
-      fontSize: 22,
-      fontWeight: '800',
+    fontSize: 26,
+    lineHeight: 31,
+    fontWeight: '900',
     },
 
     titlePhone: {
@@ -64,20 +70,22 @@ export const styles =
     },
 
     modeTabs: {
-      width: '100%',
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      gap: 8,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginBottom: 14,
+    padding: 8,
+    borderWidth: 1,
+    borderRadius: 15,
     },
 
     modeTab: {
-      minHeight: 38,
-      paddingHorizontal: 14,
-      paddingVertical: 8,
-      borderRadius: 10,
-      borderWidth: 1,
-      alignItems: 'center',
-      justifyContent: 'center',
+    minHeight: 38,
+    paddingHorizontal: 13,
+    borderWidth: 1,
+    borderRadius: 999,
+    alignItems: 'center',
+    justifyContent: 'center',
     },
 
     modeTabText: {
@@ -97,13 +105,11 @@ export const styles =
     },
 
     refreshButton: {
-      minHeight: 40,
-      paddingHorizontal: 14,
-      paddingVertical: 9,
-      borderRadius: 10,
-      borderWidth: 1,
-      alignItems: 'center',
-      justifyContent: 'center',
+    minHeight: 42,
+    paddingHorizontal: 13,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
     },
 
     refreshButtonPhone: {
@@ -121,11 +127,11 @@ export const styles =
     },
 
     emptyCard: {
-      width: '100%',
-      borderWidth: 1,
-      borderRadius: 14,
-      padding: 18,
-      gap: 6,
+    borderWidth: 1,
+    borderRadius: 18,
+    padding: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
     },
 
     emptyTitle: {
@@ -143,12 +149,10 @@ export const styles =
     },
 
     card: {
-      width: '100%',
-      minWidth: 0,
-      borderWidth: 1,
-      borderRadius: 14,
-      padding: 14,
-      gap: 10,
+    borderWidth: 1,
+    borderRadius: 18,
+    padding: 15,
+    marginBottom: 10,
     },
 
     cardTop: {
@@ -183,11 +187,10 @@ export const styles =
     },
 
     badge: {
-      alignSelf: 'flex-start',
-      paddingHorizontal: 9,
-      paddingVertical: 5,
-      borderRadius: 999,
-      borderWidth: 1,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 999,
+    borderWidth: 1,
     },
 
     badgeText: {
@@ -227,8 +230,10 @@ export const styles =
     },
 
     messagePreview: {
-      lineHeight: 19,
-      flexShrink: 1,
+    marginTop: 10,
+    padding: 12,
+    borderWidth: 1,
+    borderRadius: 14,
     },
 
     orderRow: {
@@ -254,14 +259,12 @@ export const styles =
     },
 
     detailButton: {
-      alignSelf: 'flex-start',
-      minHeight: 40,
-      paddingHorizontal: 12,
-      paddingVertical: 8,
-      borderRadius: 9,
-      borderWidth: 1,
-      alignItems: 'center',
-      justifyContent: 'center',
+    minHeight: 38,
+    paddingHorizontal: 12,
+    borderRadius: 11,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
     },
 
     detailButtonPhone: {
@@ -275,11 +278,9 @@ export const styles =
     },
 
     detailPanel: {
-      width: '100%',
-      minWidth: 0,
-      borderTopWidth: 1,
-      paddingTop: 12,
-      gap: 12,
+    marginTop: 12,
+    paddingTop: 12,
+    borderTopWidth: 1,
     },
 
     detailHeading: {
@@ -293,12 +294,11 @@ export const styles =
     },
 
     messageBubble: {
-      maxWidth: '100%',
-      minWidth: 0,
-      borderWidth: 1,
-      borderRadius: 10,
-      padding: 10,
-      gap: 4,
+    maxWidth: '92%',
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    borderRadius: 14,
+    marginBottom: 7,
     },
 
     messageBubbleUser: {
@@ -322,12 +322,10 @@ export const styles =
 
 
     handoffPanel: {
-      width: '100%',
-      minWidth: 0,
-      borderWidth: 1,
-      borderRadius: 12,
-      padding: 12,
-      gap: 10,
+    marginTop: 12,
+    padding: 13,
+    borderWidth: 1,
+    borderRadius: 15,
     },
 
     handoffHelp: {
@@ -357,26 +355,18 @@ export const styles =
     },
 
     replyInput: {
-      width: '100%',
-      minHeight: 92,
-      maxHeight: 180,
-      borderWidth: 1,
-      borderRadius: 10,
-      paddingHorizontal: 12,
-      paddingVertical: 10,
-      textAlignVertical: 'top',
-      fontSize: 14,
-      lineHeight: 20,
+    minHeight: 88,
+    borderWidth: 1,
+    borderRadius: 13,
+    padding: 12,
+    textAlignVertical: 'top',
     },
 
     sendHumanButton: {
-      alignSelf: 'flex-start',
-      minHeight: 42,
-      paddingHorizontal: 14,
-      paddingVertical: 9,
-      borderRadius: 10,
-      alignItems: 'center',
-      justifyContent: 'center',
+    minHeight: 44,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
     },
 
     sendHumanButtonText: {

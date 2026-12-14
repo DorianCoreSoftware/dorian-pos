@@ -31,6 +31,8 @@ import {
   useCurrency,
 } from '../../../../hooks/useCurrency';
 
+import { getModifierDisplayText } from '../../../../Utils/modifierGroup';
+
 interface WebCartModalProps {
   visible: boolean;
   cart: Cart;
@@ -139,7 +141,9 @@ export default function WebCartModal({
                   styles.subtitle
                 }
               >
-                Revisa tus productos antes de continuar
+                {cart.length > 0
+                  ? 'Revisa tus productos antes de continuar'
+                  : 'Agrega productos para comenzar tu pedido'}
               </Text>
             </View>
 
@@ -172,7 +176,17 @@ export default function WebCartModal({
               false
             }
           >
-            {cart.map(
+            {cart.length === 0 ? (
+              <View style={styles.emptyState}>
+                <Text style={styles.emptyStateIcon}>🛒</Text>
+                <Text style={styles.emptyStateTitle}>
+                  Tu carrito está vacío
+                </Text>
+                <Text style={styles.emptyStateText}>
+                  Agrega productos del menú y aparecerán aquí.
+                </Text>
+              </View>
+            ) : cart.map(
               (item) => (
                 <View
                   key={
@@ -251,7 +265,7 @@ export default function WebCartModal({
                           (
                             modifier,
                           ) =>
-                            modifier.name,
+                            getModifierDisplayText(modifier),
                         )
                         .join(', ')}
                     </Text>
@@ -319,7 +333,7 @@ export default function WebCartModal({
                                 (
                                   modifier,
                                 ) =>
-                                  modifier.name,
+                                  getModifierDisplayText(modifier),
                               )
                               .join(
                                 ', ',
@@ -412,6 +426,7 @@ export default function WebCartModal({
             )}
           </ScrollView>
 
+          {cart.length > 0 ? (
           <View
             style={
               styles.summary
@@ -635,6 +650,7 @@ export default function WebCartModal({
               </Text>
             </Pressable>
           </View>
+          ) : null}
         </View>
       </View>
     </Modal>

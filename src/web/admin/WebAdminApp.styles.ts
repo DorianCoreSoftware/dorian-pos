@@ -5,7 +5,9 @@ import {
 export const styles =
   StyleSheet.create({
     container: {
-      flex: 1,
+    flex: 1,
+    minHeight: '100%',
+    backgroundColor: '#101010',
     },
 
     centered: {
@@ -16,7 +18,11 @@ export const styles =
     },
 
     loginContainer: {
-      flex: 1,
+    width: '100%',
+    maxWidth: 480,
+    padding: 20,
+    borderWidth: 1,
+    borderRadius: 22,
     },
 
     loadingText: {
@@ -26,12 +32,11 @@ export const styles =
     },
 
     accessCard: {
-      width: '100%',
-      maxWidth: 460,
-      borderWidth: 1,
-      borderRadius: 18,
-      padding: 28,
-      alignItems: 'center',
+    width: '100%',
+    maxWidth: 560,
+    padding: 22,
+    borderWidth: 1,
+    borderRadius: 22,
     },
 
     accessTitle: {
@@ -48,13 +53,11 @@ export const styles =
     },
 
     primaryButton: {
-      minHeight: 46,
-      alignSelf: 'stretch',
-      marginTop: 22,
-      borderRadius: 10,
-      alignItems: 'center',
-      justifyContent: 'center',
-      paddingHorizontal: 18,
+    minHeight: 48,
+    paddingHorizontal: 16,
+    borderRadius: 13,
+    alignItems: 'center',
+    justifyContent: 'center',
     },
 
     primaryButtonText: {
@@ -63,14 +66,13 @@ export const styles =
     },
 
     topBar: {
-      minHeight: 72,
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      borderBottomWidth: 1,
-      paddingHorizontal: 24,
-      paddingVertical: 10,
-      gap: 20,
+    minHeight: 72,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    paddingHorizontal: 18,
+    borderBottomWidth: 1,
     },
 
     brandBlock: {
@@ -112,12 +114,12 @@ export const styles =
     },
 
     logoutButton: {
-      minHeight: 38,
-      borderRadius: 9,
-      borderWidth: 1,
-      alignItems: 'center',
-      justifyContent: 'center',
-      paddingHorizontal: 14,
+    minHeight: 40,
+    paddingHorizontal: 13,
+    borderWidth: 1,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
     },
 
     logoutButtonText: {
@@ -126,8 +128,8 @@ export const styles =
     },
 
     adminContent: {
-      flex: 1,
-      minHeight: 0,
-      overflow: 'scroll',
+    flex: 1,
+    minHeight: 0,
+    padding: 14,
     },
   });

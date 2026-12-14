@@ -52,6 +52,9 @@ import {
   isDeliveryProduct,
 } from '../../Utils/delivery';
 import { useResponsiveLayout } from '../../hooks/useResponsiveLayout';
+import {
+  getCartItemLineTotal,
+} from '../../Utils/cartPricing';
 interface POSScreenProps {
   categories: Category[];
   products: Product[];
@@ -191,10 +194,9 @@ export function POSScreen({
             item,
           ) =>
             total +
-            Number(
-              item.product.price,
-            ) *
-            item.quantity,
+            getCartItemLineTotal(
+              item,
+            ),
           0,
         );
       return {

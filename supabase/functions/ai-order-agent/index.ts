@@ -3088,14 +3088,19 @@ async function getProductModifierConfiguration(
   if (optionsError) throw optionsError;
   if (modifiersError) throw modifiersError;
 
+  const optionPositionByModifierId =
+    new Map<string, number>(
+      (configuredOptions ?? []).map(
+        (row: any) => [
+          String(row.modifier_id),
+          Number(row.position ?? 0),
+        ],
+      ),
+    );
+
   const configuredModifierIds =
     new Set(
-      (configuredOptions ?? []).map(
-        (row: any) =>
-          String(
-            row.modifier_id,
-          ),
-      ),
+      optionPositionByModifierId.keys(),
     );
 
   return (groups ?? []).map((row: any) => {
@@ -3118,14 +3123,24 @@ async function getProductModifierConfiguration(
         );
 
     const configured =
-      availableInGroup.filter(
-        (modifier: any) =>
-          configuredModifierIds.has(
-            String(
-              modifier.id,
+      availableInGroup
+        .filter(
+          (modifier: any) =>
+            configuredModifierIds.has(
+              String(
+                modifier.id,
+              ),
             ),
-          ),
-      );
+        )
+        .sort(
+          (left: any, right: any) =>
+            (optionPositionByModifierId.get(
+              String(left.id),
+            ) ?? 0) -
+            (optionPositionByModifierId.get(
+              String(right.id),
+            ) ?? 0),
+        );
 
     const available =
       configured.length > 0
@@ -3775,22 +3790,70 @@ async function validateDraftItems(items: DraftItemInput[]) {
       comboProductIds.has(product.id);
 
     const quantity = Math.max(1, Math.min(50, Math.floor(Number(raw.quantity) || 1)));
-    const modifierIds = Array.isArray(raw.modifier_ids)
+    let modifierIds = Array.isArray(raw.modifier_ids)
       ? raw.modifier_ids.map(String)
       : [];
+
+    const modifierConfiguration =
+      await getProductModifierConfiguration(
+        product.id,
+      );
+
+    const presentationGroup =
+      modifierConfiguration.find(
+        (group: any) =>
+          String(group.code ?? '').startsWith(
+            'product_presentation_',
+          ),
+      );
+
+    if (
+      presentationGroup &&
+      Array.isArray(presentationGroup.options) &&
+      presentationGroup.options.length > 0
+    ) {
+      const presentationOptionIds =
+        new Set(
+          presentationGroup.options.map(
+            (option: any) =>
+              String(option.id),
+          ),
+        );
+
+      const hasPresentationSelected =
+        modifierIds.some(
+          modifierId =>
+            presentationOptionIds.has(
+              String(modifierId),
+            ),
+        );
+
+      if (!hasPresentationSelected) {
+        modifierIds = [
+          ...modifierIds,
+          String(
+            presentationGroup.options[0].id,
+          ),
+        ];
+      }
+    }
+
     let modifierTotal = 0;
     let modifiers: any[] = [];
+    let groupLinks: any[] = [];
 
     if (modifierIds.length > 0) {
-      const { data: groupLinks, error: groupLinksError } = await admin
+      const { data: loadedGroupLinks, error: groupLinksError } = await admin
         .from('product_modifier_groups')
-        .select('modifier_group_id,is_required,min_selections,max_selections,allow_duplicates,modifier_groups(id,name,kind)')
+        .select('modifier_group_id,is_required,min_selections,max_selections,allow_duplicates,modifier_groups(id,code,name,kind)')
         .eq('product_id', product.id)
         .eq('is_active', true);
 
       if (groupLinksError) throw groupLinksError;
 
-      const allowedGroupIds = (groupLinks ?? [])
+      groupLinks = loadedGroupLinks ?? [];
+
+      const allowedGroupIds = groupLinks
         .map((row: any) => row.modifier_group_id)
         .filter(Boolean);
 
@@ -3969,12 +4032,38 @@ async function validateDraftItems(items: DraftItemInput[]) {
       productDescription: product.description,
       quantity,
       notes: String(raw.notes ?? '').trim().slice(0, 500),
-      modifiers: modifiers.map((m) => ({
-        id: m.id,
-        name: m.name,
-        extraPrice:
-          Number(m.extra_price ?? 0),
-      })),
+      modifiers: modifiers.map((m) => {
+        const groupLink =
+          (groupLinks ?? []).find(
+            (link: any) =>
+              String(link.modifier_group_id) ===
+              String(m.group_id),
+          );
+
+        const relation =
+          Array.isArray(
+            (groupLink as any)?.modifier_groups,
+          )
+            ? (groupLink as any).modifier_groups[0]
+            : (groupLink as any)?.modifier_groups;
+
+        const isPresentation =
+          String(relation?.code ?? '').startsWith(
+            'product_presentation_',
+          );
+
+        return {
+          id: m.id,
+          name: m.name,
+          groupId: m.group_id ?? null,
+          groupName: isPresentation
+            ? 'Presentación'
+            : relation?.name ?? null,
+          groupCode: relation?.code ?? null,
+          extraPrice:
+            Number(m.extra_price ?? 0),
+        };
+      }),
       comboComponents:
         comboValidation.components,
       isCombo,
@@ -5120,10 +5209,19 @@ function normalizeOrderModifierRelation(
                 .code ??
               null,
             name:
-              modifier
-                .group
-                .name ??
-              null,
+              String(
+                modifier
+                  .group
+                  .code ??
+                  '',
+              ).startsWith(
+                'product_presentation_',
+              )
+                ? 'Presentación'
+                : modifier
+                    .group
+                    .name ??
+                  null,
           }
         : null,
   };
@@ -9599,6 +9697,7 @@ REGLAS OBLIGATORIAS:
 - Si get_product_details indica combo.requiresConfiguration=true, usa get_combo_configuration. Debes completar exactamente cada componente del combo con una opción válida antes de update_draft.
 - Para combos, pregunta solo por la siguiente decisión faltante: opción del componente, modificadores obligatorios o método de cocción. No inventes componentes ni sustituciones.
 - Los sabores de bebida son modificadores normales. Si una opción tiene un modifierGroup con code='drink_flavor', trata ese grupo como la selección de sabor y envía el modifier.id elegido dentro de modifier_ids.
+- PRESENTACIONES / TAMAÑOS: cualquier modifierGroup cuyo code empiece con 'product_presentation_' representa la presentación del producto. Trátalo como "Presentación" y no muestres el código interno. Si el cliente pide una presentación concreta (por ejemplo Regular, Grande o Jumbo), envía su modifier.id dentro de modifier_ids. Si no especifica tamaño, el backend selecciona automáticamente la primera presentación disponible como predeterminada; no preguntes por el tamaño salvo que el cliente quiera cambiarlo o exista ambigüedad explícita.
 - Los grupos con kind='extra' son adicionales cobrables. Si el cliente pide 2x/3x del mismo extra y el grupo permite duplicados, repite el mismo modifier.id esa cantidad de veces dentro de modifier_ids. No conviertas cantidades repetidas en notas. Respeta minSelections, maxSelections y allowDuplicates.
 - En update_draft envía combo_components estructurados con slot_id, product_id, modifier_ids, notes y cooking_method. Si el cliente cambia un componente, reconstruye el combo completo conservando los demás componentes confirmados.
 - Si el cliente pide domicilio, solicita una dirección suficientemente completa y usa quote_delivery antes de guardar el domicilio.

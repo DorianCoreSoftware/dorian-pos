@@ -21,9 +21,6 @@ import {
   ProductConfigurationResult,
 } from '../../../components/product-configurator/ProductConfiguratorModal';
 import {
-  ProductDetailModal,
-} from '../../../components/product-detail-modal/ProductDetailModal';
-import {
   getActiveCategories,
 } from '../../../services/categoryService';
 import {
@@ -347,6 +344,29 @@ function getBusinessAvailabilityText(
   return schedule;
 }
 
+function formatAvailabilityWindowText(
+  value:
+    | string
+    | null
+    | undefined,
+): string {
+  if (!value) {
+    return '';
+  }
+
+  return value.replace(
+    /\b([01]?\d|2[0-3]):([0-5]\d)\b/g,
+    (
+      _match,
+      hour,
+      minute,
+    ) =>
+      formatBusinessTime(
+        `${String(hour).padStart(2, '0')}:${minute}`,
+      ),
+  );
+}
+
 function getFulfillmentAvailabilityText(
   availability:
     | FulfillmentAvailability
@@ -374,13 +394,13 @@ function getFulfillmentAvailabilityText(
 
   if (availability.pickupNextWindow) {
     next.push(
-      `Recoger: ${availability.pickupNextWindow}`,
+      `Recoger: ${formatAvailabilityWindowText(availability.pickupNextWindow)}`,
     );
   }
 
   if (availability.deliveryNextWindow) {
     next.push(
-      `Domicilio: ${availability.deliveryNextWindow}`,
+      `Domicilio: ${formatAvailabilityWindowText(availability.deliveryNextWindow)}`,
     );
   }
 
@@ -500,10 +520,6 @@ export default function WebMenuScreen({
   const [
     isConfiguratorVisible,
     setIsConfiguratorVisible,
-  ] = useState(false);
-  const [
-    isProductDetailVisible,
-    setIsProductDetailVisible,
   ] = useState(false);
   const [
     cart,
@@ -1282,32 +1298,10 @@ export default function WebMenuScreen({
       product,
     );
     setProductNotes('');
-    setIsProductDetailVisible(
+    setIsConfiguratorVisible(
       true,
     );
   };
-  const handleCloseProductDetail =
-    () => {
-      setIsProductDetailVisible(
-        false,
-      );
-      setSelectedProduct(
-        null,
-      );
-      setProductNotes('');
-    };
-  const handleConfigureSelectedProduct =
-    () => {
-      if (!selectedProduct) {
-        return;
-      }
-      setIsProductDetailVisible(
-        false,
-      );
-      setIsConfiguratorVisible(
-        true,
-      );
-    };
   const handleCloseConfigurator =
     () => {
       setIsConfiguratorVisible(
@@ -1483,7 +1477,7 @@ export default function WebMenuScreen({
       setSubmitError(
         `${reason || 'La modalidad seleccionada no está disponible en este momento.'}${
           nextWindow
-            ? ` Próximo horario: ${nextWindow}.`
+            ? ` Próximo horario: ${formatAvailabilityWindowText(nextWindow)}.`
             : ''
         }`,
       );
@@ -2271,20 +2265,6 @@ export default function WebMenuScreen({
           setIsCartVisible(
             true,
           )
-        }
-      />
-      <ProductDetailModal
-        visible={
-          isProductDetailVisible
-        }
-        product={
-          selectedProduct
-        }
-        onClose={
-          handleCloseProductDetail
-        }
-        onContinue={
-          handleConfigureSelectedProduct
         }
       />
       <ProductConfiguratorModal

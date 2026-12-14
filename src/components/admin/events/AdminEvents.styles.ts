@@ -19,6 +19,7 @@ export const styles = StyleSheet.create({
 
   title: {
     fontSize: 26,
+    lineHeight: 31,
     fontWeight: '900',
   },
 
@@ -34,13 +35,16 @@ export const styles = StyleSheet.create({
 
   tabs: {
     gap: 8,
-    paddingBottom: 16,
+    padding: 8,
+    marginBottom: 14,
+    borderWidth: 1,
+    borderRadius: 15,
   },
 
   tabButton: {
     minHeight: 40,
-    paddingHorizontal: 14,
-    borderRadius: 9,
+    paddingHorizontal: 13,
+    borderRadius: 999,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -53,8 +57,8 @@ export const styles = StyleSheet.create({
 
   card: {
     borderWidth: 1,
-    borderRadius: 16,
-    padding: 18,
+    borderRadius: 18,
+    padding: 16,
     marginBottom: 14,
   },
 
@@ -101,7 +105,7 @@ export const styles = StyleSheet.create({
   input: {
     minHeight: 48,
     borderWidth: 1,
-    borderRadius: 9,
+    borderRadius: 13,
     paddingHorizontal: 13,
     fontSize: 14,
   },
@@ -130,7 +134,7 @@ export const styles = StyleSheet.create({
   saveButton: {
     width: '100%',
     minHeight: 48,
-    borderRadius: 9,
+    borderRadius: 13,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 18,
@@ -183,8 +187,8 @@ export const styles = StyleSheet.create({
 
   primaryButton: {
     minHeight: 42,
-    paddingHorizontal: 16,
-    borderRadius: 9,
+    paddingHorizontal: 14,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -202,7 +206,7 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'stretch',
     borderWidth: 1,
-    borderRadius: 14,
+    borderRadius: 16,
     marginBottom: 10,
     overflow: 'visible',
   },
