@@ -9,15 +9,15 @@ export const styles = StyleSheet.create({
   },
 
   container: {
-    flexGrow: 1,
-    gap: 14,
-    paddingBottom: 32,
+    flex: 1,
+    paddingBottom: 28,
+
   },
   headerCard: {
     borderWidth: 1,
-    borderRadius: 14,
-    padding: 18,
-    gap: 6,
+    borderRadius: 18,
+    padding: 16,
+    marginBottom: 14,
   },
   eyebrow: {
     fontSize: 11,
@@ -25,7 +25,8 @@ export const styles = StyleSheet.create({
     letterSpacing: 1.2,
   },
   title: {
-    fontSize: 28,
+    fontSize: 26,
+    lineHeight: 31,
     fontWeight: '900',
   },
   subtitle: {

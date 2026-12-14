@@ -57,21 +57,24 @@ const createStyles = (
             flexDirection: 'row',
             alignItems: 'center',
             flexWrap: 'wrap',
-            gap: 12,
-            marginBottom: 16,
+            gap: 10,
+            marginBottom: 14,
+            padding: 10,
+            borderWidth: 1,
+            borderRadius: 16,
+
         },
 
         searchContainer: {
             flex: 1,
             minWidth: 220,
-            minHeight: 44,
+            minHeight: 48,
             flexDirection: 'row',
             alignItems: 'center',
-            paddingHorizontal: 12,
-            borderRadius: 9,
+            paddingHorizontal: 13,
+            borderRadius: 13,
             borderWidth: 1,
-            borderColor: '#404040',
-            backgroundColor: '#1D1D1D',
+
         },
 
         searchIcon: {
@@ -104,12 +107,12 @@ const createStyles = (
         },
 
         createButton: {
-            minHeight: 44,
-            paddingHorizontal: 16,
-            borderRadius: 9,
+            minHeight: 48,
+            paddingHorizontal: 18,
+            borderRadius: 13,
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: primaryColor,
+
         },
 
         createButtonText: {
@@ -144,12 +147,11 @@ const createStyles = (
             flexDirection: 'row',
             alignItems: 'center',
             justifyContent: 'space-between',
-            padding: 14,
-            marginBottom: 9,
-            borderRadius: 11,
+            padding: 15,
+            marginBottom: 10,
+            borderRadius: 16,
             borderWidth: 1,
-            borderColor: '#343434',
-            backgroundColor: '#1D1D1D',
+
         },
 
         userCardInactive: {
@@ -158,15 +160,13 @@ const createStyles = (
         },
 
         avatar: {
-            width: 52,
-            height: 52,
-            marginRight: 12,
-            borderRadius: 26,
+            width: 46,
+            height: 46,
+            borderRadius: 14,
             alignItems: 'center',
             justifyContent: 'center',
-            borderWidth: 1,
-            borderColor: '#5A4B00',
-            backgroundColor: withAlpha(primaryColor, 0.14),
+            marginRight: 12,
+
         },
 
         avatarText: {
@@ -207,10 +207,11 @@ const createStyles = (
         },
 
         statusBadge: {
-            paddingHorizontal: 7,
-            paddingVertical: 3,
-            borderRadius: 10,
+            paddingHorizontal: 8,
+            paddingVertical: 4,
+            borderRadius: 999,
             borderWidth: 1,
+
         },
 
         statusBadgeActive: {
@@ -242,14 +243,13 @@ const createStyles = (
         },
 
         editButton: {
-            minHeight: 34,
+            minHeight: 38,
             paddingHorizontal: 12,
-            borderRadius: 7,
+            borderRadius: 11,
             alignItems: 'center',
             justifyContent: 'center',
             borderWidth: 1,
-            borderColor: primaryColor,
-            backgroundColor: withAlpha(primaryColor, 0.11),
+
         },
 
         editButtonText: {
@@ -259,12 +259,13 @@ const createStyles = (
         },
 
         stateButton: {
-            minHeight: 34,
+            minHeight: 38,
             paddingHorizontal: 12,
-            borderRadius: 7,
+            borderRadius: 11,
             alignItems: 'center',
             justifyContent: 'center',
             borderWidth: 1,
+
         },
 
         deactivateButton: {
@@ -311,8 +312,9 @@ const createStyles = (
             flex: 1,
             alignItems: 'center',
             justifyContent: 'center',
-            padding: 20,
-            backgroundColor: 'rgba(0, 0, 0, 0.78)',
+            padding: 18,
+            backgroundColor: 'rgba(0,0,0,0.82)',
+
         },
 
         modalContent: {
@@ -320,10 +322,9 @@ const createStyles = (
             maxWidth: 620,
             maxHeight: '90%',
             padding: 20,
-            borderRadius: 14,
             borderWidth: 1,
-            borderColor: '#404040',
-            backgroundColor: '#1D1D1D',
+            borderRadius: 22,
+
         },
 
         modalTitle: {
@@ -342,14 +343,11 @@ const createStyles = (
         },
 
         input: {
-            minHeight: 44,
-            paddingHorizontal: 12,
-            borderRadius: 8,
+            minHeight: 48,
             borderWidth: 1,
-            borderColor: '#444444',
-            color: '#FFFFFF',
-            backgroundColor: '#252525',
-            fontSize: 14,
+            borderRadius: 13,
+            paddingHorizontal: 13,
+
         },
 
         helperText: {
@@ -363,11 +361,13 @@ const createStyles = (
         },
 
         roleButton: {
-            padding: 12,
-            borderRadius: 9,
+            minHeight: 48,
+            paddingHorizontal: 12,
             borderWidth: 1,
-            borderColor: '#444444',
-            backgroundColor: '#252525',
+            borderRadius: 13,
+            alignItems: 'flex-start',
+            justifyContent: 'center',
+
         },
 
         roleButtonSelected: {
@@ -411,12 +411,12 @@ const createStyles = (
         },
 
         modalButton: {
-            minHeight: 42,
-            minWidth: 120,
-            paddingHorizontal: 14,
-            borderRadius: 8,
+            flex: 1,
+            minHeight: 48,
+            borderRadius: 13,
             alignItems: 'center',
             justifyContent: 'center',
+
         },
 
         cancelButton: {

@@ -13,10 +13,10 @@ const createStyles = (
   StyleSheet.create({
     container: {
       flex: 1,
-      paddingHorizontal: 20,
-      paddingTop: 18,
+      paddingHorizontal: 18,
+      paddingTop: 16,
       paddingBottom: 12,
-      backgroundColor: '#121212',
+      backgroundColor: '#101010',
     },
 
     centerContainer: {
@@ -29,33 +29,36 @@ const createStyles = (
 
     header: {
       flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent:
-        'space-between',
+      flexWrap: 'wrap',
+      alignItems: 'flex-start',
+      justifyContent: 'space-between',
+      gap: 12,
       marginBottom: 18,
     },
 
     title: {
       color: '#FFFFFF',
       fontSize: 26,
+      lineHeight: 31,
       fontWeight: '900',
     },
 
     subtitle: {
-      color: '#999999',
-      fontSize: 13,
-      marginTop: 3,
+      color: '#8B8B8B',
+      fontSize: 11,
+      lineHeight: 17,
+      marginTop: 4,
     },
 
     refreshButton: {
-      minHeight: 40,
+      minHeight: 42,
       paddingHorizontal: 14,
-      borderRadius: 8,
+      borderRadius: 12,
       alignItems: 'center',
       justifyContent: 'center',
       borderWidth: 1,
       borderColor: primaryColor,
-      backgroundColor: '#2A2400',
+      backgroundColor: withAlpha(primaryColor, 0.09),
     },
 
     refreshButtonText: {
@@ -66,19 +69,25 @@ const createStyles = (
 
     filtersContainer: {
       flexDirection: 'row',
-      gap: 10,
-      marginBottom: 16,
+      flexWrap: 'wrap',
+      gap: 8,
+      marginBottom: 14,
+      padding: 9,
+      borderWidth: 1,
+      borderColor: '#2D2D2D',
+      borderRadius: 15,
+      backgroundColor: '#181818',
     },
 
     filterButton: {
       minHeight: 38,
-      paddingHorizontal: 14,
-      borderRadius: 8,
+      paddingHorizontal: 13,
+      borderRadius: 999,
       alignItems: 'center',
       justifyContent: 'center',
       borderWidth: 1,
-      borderColor: '#444444',
-      backgroundColor: '#1D1D1D',
+      borderColor: '#3B3B3B',
+      backgroundColor: '#222222',
     },
 
     filterButtonActive: {
@@ -99,9 +108,13 @@ const createStyles = (
     customDateContainer: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: 12,
-      marginTop: -6,
-      marginBottom: 18,
+      gap: 10,
+      marginBottom: 16,
+      padding: 10,
+      borderWidth: 1,
+      borderColor: '#2D2D2D',
+      borderRadius: 15,
+      backgroundColor: '#181818',
     },
 
     customDateContainerSmall: {
@@ -110,13 +123,13 @@ const createStyles = (
 
     dateField: {
       flex: 1,
-      minHeight: 64,
-      paddingHorizontal: 14,
-      paddingVertical: 10,
-      borderRadius: 10,
+      minHeight: 58,
+      paddingHorizontal: 13,
+      paddingVertical: 9,
+      borderRadius: 13,
       borderWidth: 1,
-      borderColor: '#555555',
-      backgroundColor: '#1D1D1D',
+      borderColor: '#3B3B3B',
+      backgroundColor: '#232323',
       justifyContent: 'center',
     },
 
@@ -141,8 +154,9 @@ const createStyles = (
 
     summaryContainer: {
       flexDirection: 'row',
-      gap: 12,
-      marginBottom: 22,
+      flexWrap: 'wrap',
+      gap: 10,
+      marginBottom: 18,
     },
 
     summaryContainerPhone: {
@@ -151,15 +165,16 @@ const createStyles = (
     },
 
     summaryCard: {
-      flex: 1,
-      minHeight: 95,
+      flexGrow: 1,
+      flexBasis: 150,
+      minWidth: 138,
+      minHeight: 96,
       padding: 14,
-      borderRadius: 12,
-      justifyContent:
-        'space-between',
+      borderRadius: 16,
+      justifyContent: 'space-between',
       borderWidth: 1,
-      borderColor: '#353535',
-      backgroundColor: '#1D1D1D',
+      borderColor: '#303030',
+      backgroundColor: '#1B1B1B',
     },
 
     summaryCardPhone: {
@@ -214,15 +229,15 @@ const createStyles = (
     listHeader: {
       flexDirection: 'row',
       alignItems: 'center',
-      justifyContent:
-        'space-between',
-      marginBottom: 10,
+      justifyContent: 'space-between',
+      marginBottom: 11,
+      paddingHorizontal: 2,
     },
 
     listTitle: {
       color: '#FFFFFF',
       fontSize: 18,
-      fontWeight: '800',
+      fontWeight: '900',
     },
 
     listCount: {
@@ -235,25 +250,26 @@ const createStyles = (
     },
 
     saleCard: {
-      padding: 15,
+      padding: 14,
       marginBottom: 10,
-      borderRadius: 12,
+      borderRadius: 16,
       borderWidth: 1,
-      borderColor: '#343434',
-      backgroundColor: '#1C1C1C',
+      borderColor: '#303030',
+      backgroundColor: '#1B1B1B',
     },
 
     saleCardHeader: {
       flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent:
-        'space-between',
+      alignItems: 'flex-start',
+      justifyContent: 'space-between',
+      gap: 10,
+      marginBottom: 10,
     },
 
     ticketNumber: {
       color: '#FFFFFF',
       fontSize: 15,
-      fontWeight: '800',
+      fontWeight: '900',
     },
 
     saleDate: {
@@ -291,7 +307,7 @@ const createStyles = (
 
     saleAmount: {
       color: primaryColor,
-      fontSize: 20,
+      fontSize: 18,
       fontWeight: '900',
     },
 
@@ -356,10 +372,12 @@ const createStyles = (
     },
 
     paymentBadge: {
-      paddingHorizontal: 10,
-      paddingVertical: 5,
-      borderRadius: 20,
+      paddingHorizontal: 8,
+      paddingVertical: 4,
+      borderRadius: 999,
       borderWidth: 1,
+      borderColor: '#414141',
+      backgroundColor: '#262626',
     },
 
     cashBadge: {
@@ -487,19 +505,18 @@ const createStyles = (
       flex: 1,
       alignItems: 'center',
       justifyContent: 'center',
-      padding: 20,
-      backgroundColor:
-        'rgba(0, 0, 0, 0.72)',
+      padding: 18,
+      backgroundColor: 'rgba(0,0,0,0.82)',
     },
 
     datePickerModal: {
       width: '100%',
       maxWidth: 430,
-      padding: 18,
-      borderRadius: 14,
       borderWidth: 1,
-      borderColor: '#444444',
-      backgroundColor: '#1D1D1D',
+      borderColor: '#3A3A3A',
+      borderRadius: 20,
+      padding: 18,
+      backgroundColor: '#1B1B1B',
     },
 
     datePickerTitle: {
@@ -548,10 +565,10 @@ const createStyles = (
       fontWeight: '900',
     },
     refundHistorySection: {
-      marginTop: 14,
-      paddingTop: 14,
+      marginTop: 12,
+      paddingTop: 12,
       borderTopWidth: 1,
-      borderTopColor: '#333333',
+      borderTopColor: '#2D2D2D',
     },
 
     refundHistoryToggle: {
@@ -592,11 +609,12 @@ const createStyles = (
     },
 
     refundHistoryCard: {
-      padding: 12,
-      borderRadius: 10,
+      marginTop: 8,
+      padding: 11,
       borderWidth: 1,
-      borderColor: '#3A3A3A',
-      backgroundColor: '#222222',
+      borderColor: '#353535',
+      borderRadius: 13,
+      backgroundColor: '#202020',
     },
 
     refundHistoryHeader: {

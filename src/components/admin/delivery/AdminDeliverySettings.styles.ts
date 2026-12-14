@@ -97,17 +97,11 @@ const createStyles = (
     },
 
     sectionHeader: {
-      flexDirection:
-        'row',
-
-      justifyContent:
-        'space-between',
-
-      alignItems:
-        'center',
-
-      marginBottom:
-        16,
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'flex-start',
+      gap: 14,
+      marginBottom: 18,
     },
 
     sectionHeaderText: {
@@ -116,14 +110,10 @@ const createStyles = (
     },
 
     title: {
-      color:
-        '#FFFFFF',
-
-      fontSize:
-        21,
-
-      fontWeight:
-        '900',
+      color: '#FFFFFF',
+      fontSize: 26,
+      lineHeight: 31,
+      fontWeight: '900',
     },
 
     subtitle: {
@@ -138,23 +128,12 @@ const createStyles = (
     },
 
     card: {
-      padding:
-        18,
-
-      borderRadius:
-        13,
-
-      borderWidth:
-        1,
-
-      borderColor:
-        '#343434',
-
-      backgroundColor:
-        '#1D1D1D',
-
-      marginBottom:
-        24,
+      padding: 16,
+      borderRadius: 18,
+      borderWidth: 1,
+      borderColor: '#303030',
+      backgroundColor: '#1B1B1B',
+      marginBottom: 16,
     },
 
     cardHeader: {
@@ -441,29 +420,12 @@ const createStyles = (
     },
 
     input: {
-      minHeight:
-        44,
-
-      paddingHorizontal:
-        12,
-
-      borderRadius:
-        8,
-
-      borderWidth:
-        1,
-
-      borderColor:
-        '#444444',
-
-      color:
-        '#FFFFFF',
-
-      backgroundColor:
-        '#252525',
-
-      fontSize:
-        14,
+      minHeight: 48,
+      paddingHorizontal: 13,
+      borderWidth: 1,
+      borderRadius: 13,
+      color: '#FFFFFF',
+      backgroundColor: '#242424',
     },
 
     locationHint: {
@@ -951,12 +913,10 @@ const createStyles = (
     },
 
     heroCard: {
-      padding: 20,
-      marginBottom: 16,
-      borderRadius: 16,
+      padding: 16,
       borderWidth: 1,
-      borderColor: '#3A3A3A',
-      backgroundColor: '#191919',
+      borderRadius: 18,
+      marginBottom: 16,
     },
 
     heroHeader: {
@@ -1034,12 +994,10 @@ const createStyles = (
     summaryCard: {
       flexGrow: 1,
       flexBasis: 150,
-      minWidth: 140,
-      padding: 13,
-      borderRadius: 11,
+      minWidth: 130,
       borderWidth: 1,
-      borderColor: '#303030',
-      backgroundColor: '#202020',
+      borderRadius: 15,
+      padding: 13,
     },
 
     summaryIcon: {
@@ -1069,12 +1027,10 @@ const createStyles = (
     },
 
     accordionCard: {
-      marginBottom: 12,
-      borderRadius: 14,
       borderWidth: 1,
-      borderColor: '#343434',
-      backgroundColor: '#1C1C1C',
+      borderRadius: 16,
       overflow: 'hidden',
+      marginBottom: 10,
     },
 
     accordionHeader: {
@@ -1153,11 +1109,10 @@ const createStyles = (
 
     modeCard: {
       flex: 1,
-      padding: 14,
-      borderRadius: 12,
+      minWidth: 220,
       borderWidth: 1,
-      borderColor: '#353535',
-      backgroundColor: '#202020',
+      borderRadius: 15,
+      padding: 14,
     },
 
     modeCardHeader: {
@@ -1369,11 +1324,10 @@ const createStyles = (
     },
 
     zoneCardModern: {
-      padding: 14,
-      borderRadius: 12,
       borderWidth: 1,
-      borderColor: '#353535',
-      backgroundColor: '#202020',
+      borderRadius: 16,
+      padding: 14,
+      marginBottom: 10,
     },
 
     zoneCardTopRow: {
@@ -1526,26 +1480,11 @@ const createStyles = (
     },
 
     modalContent: {
-      width:
-        '100%',
-
-      maxWidth:
-        620,
-
-      padding:
-        20,
-
-      borderRadius:
-        14,
-
-      borderWidth:
-        1,
-
-      borderColor:
-        '#404040',
-
-      backgroundColor:
-        '#1D1D1D',
+      width: '100%',
+      maxWidth: 620,
+      borderWidth: 1,
+      borderRadius: 22,
+      padding: 18,
     },
 
     modalTitle: {

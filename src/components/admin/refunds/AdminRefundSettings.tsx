@@ -207,7 +207,7 @@ export function AdminRefundSettings() {
               18,
             paddingVertical:
               11,
-            borderRadius: 10,
+            borderRadius: 13,
             backgroundColor:
               theme.primary,
           }}
@@ -367,7 +367,7 @@ export function AdminRefundSettings() {
               borderWidth: 1,
               borderColor:
                 theme.border,
-              borderRadius: 10,
+              borderRadius: 13,
               paddingHorizontal:
                 12,
               paddingVertical:
@@ -480,7 +480,7 @@ export function AdminRefundSettings() {
             minHeight: 48,
             paddingHorizontal:
               18,
-            borderRadius: 9,
+            borderRadius: 12,
             alignItems:
               'center',
             justifyContent:

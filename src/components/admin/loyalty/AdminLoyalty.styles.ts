@@ -24,19 +24,24 @@ const createStyles = (
     },
 
     header: {
-      marginBottom: 20,
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      alignItems: 'flex-start',
+      justifyContent: 'space-between',
+      gap: 12,
+      marginBottom: 18,
     },
 
     title: {
-      color: '#FFFFFF',
-      fontSize: 24,
+      fontSize: 26,
+      lineHeight: 31,
       fontWeight: '900',
     },
 
     subtitle: {
-      color: '#999999',
       marginTop: 4,
-      fontSize: 13,
+      fontSize: 11,
+      lineHeight: 17,
     },
 
     errorText: {
@@ -46,12 +51,10 @@ const createStyles = (
     },
 
     card: {
-      backgroundColor: '#1D1D1D',
-      borderColor: '#353535',
       borderWidth: 1,
-      borderRadius: 14,
-      padding: 18,
-      marginBottom: 25,
+      borderRadius: 18,
+      padding: 16,
+      marginBottom: 14,
     },
 
     cardTitle: {
@@ -67,11 +70,14 @@ const createStyles = (
     },
 
     switchRow: {
+      minHeight: 58,
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      gap: 15,
-      marginBottom: 15,
+      gap: 12,
+      padding: 12,
+      borderWidth: 1,
+      borderRadius: 14,
     },
 
     switchTextContainer: {
@@ -80,7 +86,9 @@ const createStyles = (
 
     fieldsRow: {
       flexDirection: 'row',
-      gap: 14,
+      flexWrap: 'wrap',
+      gap: 10,
+      marginTop: 12,
     },
 
     fieldsRowPhone: {
@@ -100,14 +108,10 @@ const createStyles = (
     },
 
     input: {
-      minHeight: 45,
+      minHeight: 48,
       borderWidth: 1,
-      borderColor: '#444444',
-      borderRadius: 8,
+      borderRadius: 13,
       paddingHorizontal: 12,
-      backgroundColor: '#151515',
-      color: '#FFFFFF',
-      fontSize: 14,
     },
 
     multilineInput: {
@@ -117,13 +121,11 @@ const createStyles = (
     },
 
     primaryButton: {
-      minHeight: 45,
-      paddingHorizontal: 20,
-      borderRadius: 8,
-      backgroundColor: primaryColor,
+      minHeight: 48,
+      paddingHorizontal: 16,
+      borderRadius: 13,
       alignItems: 'center',
       justifyContent: 'center',
-      marginTop: 16,
     },
 
     primaryButtonText: {
@@ -134,10 +136,11 @@ const createStyles = (
 
     rewardsHeader: {
       flexDirection: 'row',
-      alignItems: 'center',
+      alignItems: 'flex-start',
       justifyContent: 'space-between',
-      gap: 15,
-      marginBottom: 15,
+      gap: 12,
+      marginTop: 18,
+      marginBottom: 12,
     },
 
     rewardsHeaderPhone: {
@@ -159,9 +162,8 @@ const createStyles = (
 
     addButton: {
       minHeight: 42,
-      paddingHorizontal: 16,
-      borderRadius: 8,
-      backgroundColor: primaryColor,
+      paddingHorizontal: 13,
+      borderRadius: 12,
       alignItems: 'center',
       justifyContent: 'center',
     },
@@ -178,16 +180,13 @@ const createStyles = (
     },
 
     rewardCard: {
-      backgroundColor: '#1D1D1D',
-      borderColor: '#363636',
-      borderWidth: 1,
-      borderRadius: 12,
-      padding: 16,
-      marginBottom: 10,
       flexDirection: 'row',
       alignItems: 'center',
-      justifyContent: 'space-between',
-      gap: 14,
+      gap: 10,
+      padding: 13,
+      marginBottom: 9,
+      borderWidth: 1,
+      borderRadius: 15,
     },
 
     rewardCardDragging: {
@@ -253,11 +252,12 @@ const createStyles = (
     },
 
     editButton: {
+      minHeight: 38,
+      paddingHorizontal: 11,
+      borderRadius: 11,
       borderWidth: 1,
-      borderColor: primaryColor,
-      borderRadius: 7,
-      paddingVertical: 7,
-      paddingHorizontal: 12,
+      alignItems: 'center',
+      justifyContent: 'center',
     },
 
     editButtonText: {
@@ -280,22 +280,19 @@ const createStyles = (
 
     modalOverlay: {
       flex: 1,
-      backgroundColor:
-        'rgba(0,0,0,0.75)',
       alignItems: 'center',
       justifyContent: 'center',
-      padding: 20,
+      padding: 18,
+      backgroundColor: 'rgba(0,0,0,0.82)',
     },
 
     modalCard: {
       width: '100%',
-      maxWidth: 520,
-      maxHeight: '90%',
-      borderRadius: 14,
-      backgroundColor: '#202020',
-      padding: 20,
+      maxWidth: 580,
+      maxHeight: '92%',
       borderWidth: 1,
-      borderColor: '#444444',
+      borderRadius: 22,
+      padding: 18,
     },
 
     modalTitle: {
@@ -307,9 +304,10 @@ const createStyles = (
 
     modalActions: {
       flexDirection: 'row',
-      justifyContent: 'flex-end',
       gap: 10,
-      marginTop: 15,
+      marginTop: 16,
+      paddingTop: 14,
+      borderTopWidth: 1,
     },
 
     cancelButton: {

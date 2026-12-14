@@ -56,20 +56,27 @@ const createStyles = (
     toolbar: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: 12,
-      marginBottom: 16,
+      flexWrap: 'wrap',
+      gap: 10,
+      marginBottom: 18,
+      padding: 10,
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: '#2F2F2F',
+      backgroundColor: '#191919',
     },
 
     searchContainer: {
       flex: 1,
-      minHeight: 44,
+      minWidth: 220,
+      minHeight: 48,
       flexDirection: 'row',
       alignItems: 'center',
-      paddingHorizontal: 12,
-      borderRadius: 9,
+      paddingHorizontal: 13,
+      borderRadius: 13,
       borderWidth: 1,
-      borderColor: '#404040',
-      backgroundColor: '#1D1D1D',
+      borderColor: '#3B3B3B',
+      backgroundColor: '#232323',
     },
 
     searchIcon: {
@@ -102,9 +109,9 @@ const createStyles = (
     },
 
     createButton: {
-      minHeight: 44,
-      paddingHorizontal: 16,
-      borderRadius: 9,
+      minHeight: 48,
+      paddingHorizontal: 18,
+      borderRadius: 13,
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: primaryColor,
@@ -119,14 +126,13 @@ const createStyles = (
     listHeader: {
       flexDirection: 'row',
       alignItems: 'center',
-      justifyContent:
-        'space-between',
-      marginBottom: 10,
+      justifyContent: 'space-between',
+      marginBottom: 12,
     },
 
     listTitle: {
       color: '#FFFFFF',
-      fontSize: 17,
+      fontSize: 19,
       fontWeight: '900',
     },
 
@@ -142,18 +148,17 @@ const createStyles = (
     productCard: {
       flexDirection: 'row',
       alignItems: 'center',
-      justifyContent:
-        'space-between',
-      padding: 14,
-      marginBottom: 9,
-      borderRadius: 11,
+      justifyContent: 'space-between',
+      padding: 15,
+      marginBottom: 10,
+      borderRadius: 16,
       borderWidth: 1,
-      borderColor: '#343434',
-      backgroundColor: '#1D1D1D',
+      borderColor: '#303030',
+      backgroundColor: '#1C1C1C',
     },
 
     productCardInactive: {
-      borderColor: '#4A4A4A',
+      borderColor: '#3D3D3D',
       backgroundColor: '#181818',
     },
 
@@ -180,15 +185,15 @@ const createStyles = (
 
     productName: {
       color: '#FFFFFF',
-      fontSize: 15,
-      fontWeight: '800',
+      fontSize: 16,
+      fontWeight: '900',
       flexShrink: 1,
     },
 
     statusBadge: {
-      paddingHorizontal: 7,
-      paddingVertical: 3,
-      borderRadius: 10,
+      paddingHorizontal: 8,
+      paddingVertical: 4,
+      borderRadius: 999,
       borderWidth: 1,
     },
 
@@ -213,7 +218,7 @@ const createStyles = (
     },
 
     statusTextActive: {
-      color: '#4CAF50',
+      color: '#FFFFFF',
     },
 
     statusTextInactive: {
@@ -222,14 +227,15 @@ const createStyles = (
 
     categoryText: {
       color: primaryColor,
-      fontSize: 11,
-      fontWeight: '700',
-      marginTop: 4,
+      fontSize: 10,
+      fontWeight: '900',
+      marginTop: 5,
     },
 
     descriptionText: {
-      color: '#999999',
-      fontSize: 12,
+      color: '#8D8D8D',
+      fontSize: 11,
+      lineHeight: 16,
       marginTop: 4,
     },
 
@@ -242,7 +248,7 @@ const createStyles = (
 
     priceText: {
       color: '#FFFFFF',
-      fontSize: 15,
+      fontSize: 16,
       fontWeight: '900',
     },
 
@@ -259,21 +265,21 @@ const createStyles = (
     },
 
     productActions: {
-      gap: 7,
-      width: 100,
-      minWidth: 100,
+      gap: 8,
+      width: 108,
+      minWidth: 108,
       flexShrink: 0,
     },
 
     editButton: {
-      minHeight: 34,
+      minHeight: 38,
       paddingHorizontal: 12,
-      borderRadius: 7,
+      borderRadius: 11,
       alignItems: 'center',
       justifyContent: 'center',
       borderWidth: 1,
       borderColor: primaryColor,
-      backgroundColor: withAlpha(primaryColor, 0.11),
+      backgroundColor: withAlpha(primaryColor, 0.10),
     },
 
     editButtonText: {
@@ -283,9 +289,9 @@ const createStyles = (
     },
 
     stateButton: {
-      minHeight: 34,
+      minHeight: 38,
       paddingHorizontal: 12,
-      borderRadius: 7,
+      borderRadius: 11,
       alignItems: 'center',
       justifyContent: 'center',
       borderWidth: 1,
@@ -335,25 +341,25 @@ const createStyles = (
       flex: 1,
       alignItems: 'center',
       justifyContent: 'center',
-      padding: 20,
-      backgroundColor:
-        'rgba(0, 0, 0, 0.78)',
+      padding: 18,
+      backgroundColor: 'rgba(0, 0, 0, 0.82)',
     },
 
     modalContent: {
       width: '100%',
       maxWidth: 620,
-      maxHeight: '90%',
+      maxHeight: '94%',
       padding: 20,
-      borderRadius: 14,
+      borderRadius: 22,
       borderWidth: 1,
-      borderColor: '#404040',
-      backgroundColor: '#1D1D1D',
+      borderColor: '#3A3A3A',
+      backgroundColor: '#1B1B1B',
     },
 
     modalTitle: {
       color: '#FFFFFF',
-      fontSize: 20,
+      fontSize: 22,
+      lineHeight: 27,
       fontWeight: '900',
       marginBottom: 14,
     },
@@ -367,14 +373,13 @@ const createStyles = (
     },
 
     input: {
-      minHeight: 44,
-      paddingHorizontal: 12,
-      borderRadius: 8,
+      minHeight: 48,
       borderWidth: 1,
-      borderColor: '#444444',
+      borderColor: '#3B3B3B',
+      borderRadius: 13,
+      paddingHorizontal: 13,
       color: '#FFFFFF',
-      backgroundColor: '#252525',
-      fontSize: 14,
+      backgroundColor: '#242424',
     },
 
     descriptionInput: {
@@ -386,18 +391,19 @@ const createStyles = (
     categoriesContainer: {
       flexDirection: 'row',
       flexWrap: 'wrap',
-      gap: 7,
+      gap: 8,
+      marginTop: 7,
     },
 
     categoryButton: {
-      minHeight: 36,
-      paddingHorizontal: 11,
-      borderRadius: 7,
+      minHeight: 38,
+      paddingHorizontal: 12,
+      borderRadius: 11,
+      borderWidth: 1,
+      borderColor: '#414141',
+      backgroundColor: '#262626',
       alignItems: 'center',
       justifyContent: 'center',
-      borderWidth: 1,
-      borderColor: '#444444',
-      backgroundColor: '#252525',
     },
 
     categoryButtonSelected: {
@@ -417,11 +423,11 @@ const createStyles = (
 
 
     cookingMethodsCard: {
-      marginTop: 16,
-      padding: 12,
-      borderRadius: 10,
+      marginTop: 12,
+      padding: 13,
+      borderRadius: 15,
       borderWidth: 1,
-      borderColor: '#3D3D3D',
+      borderColor: '#343434',
       backgroundColor: '#202020',
     },
 
@@ -456,14 +462,16 @@ const createStyles = (
     },
 
     availableRow: {
+      marginTop: 14,
+      padding: 13,
+      borderRadius: 14,
+      borderWidth: 1,
+      borderColor: '#343434',
+      backgroundColor: '#202020',
       flexDirection: 'row',
       alignItems: 'center',
-      justifyContent:
-        'space-between',
-      marginTop: 16,
-      padding: 12,
-      borderRadius: 9,
-      backgroundColor: '#252525',
+      justifyContent: 'space-between',
+      gap: 12,
     },
 
     availableTitle: {
@@ -480,16 +488,17 @@ const createStyles = (
 
     modalActions: {
       flexDirection: 'row',
-      justifyContent: 'flex-end',
       gap: 10,
-      marginTop: 20,
+      marginTop: 18,
+      paddingTop: 16,
+      borderTopWidth: 1,
+      borderTopColor: '#2E2E2E',
     },
 
     modalButton: {
-      minHeight: 42,
-      minWidth: 120,
-      paddingHorizontal: 14,
-      borderRadius: 8,
+      flex: 1,
+      minHeight: 48,
+      borderRadius: 13,
       alignItems: 'center',
       justifyContent: 'center',
     },

@@ -3,9 +3,9 @@ import { StyleSheet } from 'react-native';
 export const styles = StyleSheet.create({
   card: {
     borderWidth: 1,
-    borderRadius: 14,
-    padding: 18,
-    gap: 14,
+    borderRadius: 18,
+    padding: 16,
+    marginBottom: 14,
   },
   loading: {
     minHeight: 180,
@@ -18,6 +18,7 @@ export const styles = StyleSheet.create({
     alignItems: 'flex-start',
     justifyContent: 'space-between',
     gap: 12,
+    marginBottom: 14,
   },
   headerText: {
     flex: 1,
@@ -25,6 +26,7 @@ export const styles = StyleSheet.create({
   },
   title: {
     fontSize: 18,
+    lineHeight: 23,
     fontWeight: '900',
   },
   subtitle: {
@@ -39,8 +41,11 @@ export const styles = StyleSheet.create({
   },
   field: {
     flexGrow: 1,
-    flexBasis: 170,
-    minWidth: 160,
+    flexBasis: 180,
+    minWidth: 150,
+    padding: 11,
+    borderWidth: 1,
+    borderRadius: 13,
   },
   label: {
     fontSize: 10,
@@ -48,27 +53,28 @@ export const styles = StyleSheet.create({
     marginBottom: 5,
   },
   input: {
-    minHeight: 42,
+    minHeight: 46,
     borderWidth: 1,
-    borderRadius: 9,
-    paddingHorizontal: 10,
+    borderRadius: 13,
+    paddingHorizontal: 12,
   },
   actions: {
     flexDirection: 'row',
     justifyContent: 'flex-start',
   },
   primaryButton: {
-    minHeight: 42,
-    borderRadius: 9,
-    paddingHorizontal: 16,
+    minHeight: 40,
+    paddingHorizontal: 12,
+    borderWidth: 1,
+    borderRadius: 11,
     alignItems: 'center',
     justifyContent: 'center',
   },
   secondaryButton: {
     minHeight: 40,
+    paddingHorizontal: 12,
     borderWidth: 1,
-    borderRadius: 9,
-    paddingHorizontal: 13,
+    borderRadius: 11,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -79,10 +85,10 @@ export const styles = StyleSheet.create({
   },
   metric: {
     flexGrow: 1,
-    flexBasis: 180,
-    minWidth: 160,
+    flexBasis: 140,
+    minWidth: 120,
     borderWidth: 1,
-    borderRadius: 10,
+    borderRadius: 14,
     padding: 12,
   },
   metricNumber: {
@@ -100,13 +106,16 @@ export const styles = StyleSheet.create({
     fontWeight: '900',
   },
   table: {
-    minWidth: 980,
+    borderWidth: 1,
+    borderRadius: 16,
+    overflow: 'hidden',
   },
   row: {
-    minHeight: 54,
-    borderBottomWidth: 1,
+    minHeight: 50,
     flexDirection: 'row',
     alignItems: 'center',
+    paddingHorizontal: 10,
+    borderBottomWidth: 1,
   },
   headerRow: {
     minHeight: 38,
@@ -130,14 +139,13 @@ export const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   alertRow: {
-    borderWidth: 1,
-    borderRadius: 10,
+    marginTop: 9,
     padding: 12,
+    borderWidth: 1,
+    borderRadius: 14,
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 10,
-    alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 10,
   },
   alertText: {
     flex: 1,
@@ -153,11 +161,11 @@ export const styles = StyleSheet.create({
   },
   peakCard: {
     flexGrow: 1,
-    flexBasis: 230,
-    minWidth: 220,
+    flexBasis: 150,
+    minWidth: 130,
+    padding: 12,
     borderWidth: 1,
-    borderRadius: 10,
-    padding: 11,
+    borderRadius: 14,
   },
   note: {
     fontSize: 11,

@@ -666,7 +666,7 @@ export function DriverScreen() {
             1,
 
           backgroundColor:
-            '#171717',
+            '#101010',
         }}
       >
         <View
@@ -726,7 +726,7 @@ export function DriverScreen() {
             1,
 
           backgroundColor:
-            '#171717',
+            '#101010',
         }}
       >
         {/*
@@ -746,13 +746,13 @@ export function DriverScreen() {
               14,
 
             backgroundColor:
-              '#202020',
+              '#191919',
 
             borderBottomWidth:
               1,
 
             borderBottomColor:
-              '#333333',
+              '#2D2D2D',
           }}
         >
           <View
@@ -840,7 +840,7 @@ export function DriverScreen() {
                   14,
 
                 borderRadius:
-                  8,
+                  16,
 
                 borderWidth:
                   1,
@@ -885,7 +885,7 @@ export function DriverScreen() {
           }}
           contentContainerStyle={{
             padding:
-              18,
+              16,
 
             paddingBottom:
               40,
@@ -954,7 +954,7 @@ export function DriverScreen() {
                   '#7A3030',
 
                 borderRadius:
-                  10,
+                  14,
 
                 padding:
                   14,
@@ -1178,7 +1178,7 @@ export function DriverScreen() {
                   24,
 
                 borderRadius:
-                  12,
+                  16,
 
                 backgroundColor:
                   '#222222',
@@ -1338,10 +1338,10 @@ function DriverOrderCard({
             : '#3B3B3B',
 
         borderRadius:
-          12,
+          18,
 
         padding:
-          16,
+          15,
 
         marginBottom:
           14,
@@ -1559,7 +1559,7 @@ function DriverOrderCard({
             50,
 
           borderRadius:
-            9,
+            14,
 
           backgroundColor:
             processing

@@ -3,12 +3,13 @@ import { StyleSheet } from 'react-native';
 export const styles = StyleSheet.create({
   card: {
     borderWidth: 1,
-    borderRadius: 14,
-    padding: 18,
-    gap: 13,
+    borderRadius: 18,
+    padding: 16,
+    marginBottom: 14,
   },
   title: {
     fontSize: 18,
+    lineHeight: 23,
     fontWeight: '900',
   },
   sectionTitle: {
@@ -23,8 +24,8 @@ export const styles = StyleSheet.create({
   dateRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
-    alignItems: 'flex-end',
+    gap: 10,
+    marginTop: 10,
   },
   field: {
     minWidth: 150,
@@ -36,24 +37,24 @@ export const styles = StyleSheet.create({
     marginBottom: 4,
   },
   input: {
-    minHeight: 42,
+    minHeight: 46,
     borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 10,
+    borderRadius: 13,
+    paddingHorizontal: 12,
   },
   primaryButton: {
-    minHeight: 42,
-    borderRadius: 8,
-    paddingHorizontal: 14,
+    minHeight: 40,
+    paddingHorizontal: 12,
+    borderWidth: 1,
+    borderRadius: 11,
     alignItems: 'center',
     justifyContent: 'center',
-    alignSelf: 'flex-start',
   },
   secondaryButton: {
-    minHeight: 38,
-    borderWidth: 1,
-    borderRadius: 8,
+    minHeight: 40,
     paddingHorizontal: 12,
+    borderWidth: 1,
+    borderRadius: 11,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -62,10 +63,10 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
   },
   statusBox: {
+    marginTop: 12,
+    padding: 13,
     borderWidth: 1,
-    borderRadius: 10,
-    padding: 12,
-    gap: 7,
+    borderRadius: 14,
   },
   checkRow: {
     minHeight: 48,
@@ -76,10 +77,10 @@ export const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   lockBox: {
+    marginTop: 12,
+    padding: 13,
     borderWidth: 1,
-    borderRadius: 10,
-    padding: 12,
-    gap: 9,
+    borderRadius: 14,
   },
   historyHeader: {
     flexDirection: 'row',
@@ -88,12 +89,13 @@ export const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   snapshotRow: {
-    borderTopWidth: 1,
-    paddingTop: 10,
+    minHeight: 48,
     flexDirection: 'row',
-    flexWrap: 'wrap',
     alignItems: 'center',
+    justifyContent: 'space-between',
     gap: 10,
+    paddingVertical: 8,
+    borderBottomWidth: 1,
   },
   footer: {
     fontSize: 10,

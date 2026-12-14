@@ -19,18 +19,10 @@ const createStyles = (
 
     modalBackdrop: {
       flex: 1,
-
-      backgroundColor:
-        'rgba(0, 0, 0, 0.75)',
-
-      justifyContent:
-        'center',
-
-      alignItems:
-        'center',
-
-      padding:
-        20,
+      backgroundColor: 'rgba(0, 0, 0, 0.82)',
+      justifyContent: 'center',
+      alignItems: 'center',
+      padding: 20,
     },
 
     modalBackdropPhone: {
@@ -39,57 +31,33 @@ const createStyles = (
     },
 
     modalContent: {
-      width:
-        '45%',
-
-      maxWidth:
-        720,
-
-      maxHeight:
-        '88%',
-
-      backgroundColor:
-        '#1E1E1E',
-
-      borderRadius:
-        16,
-
-      padding:
-        24,
-
-      borderWidth:
-        1,
-
-      borderColor:
-        '#333',
+      width: '48%',
+      maxWidth: 760,
+      maxHeight: '90%',
+      backgroundColor: '#1B1B1B',
+      borderRadius: 24,
+      padding: 22,
+      borderWidth: 1,
+      borderColor: '#343434',
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: 14 },
+      shadowOpacity: 0.30,
+      shadowRadius: 30,
+      elevation: 22,
     },
 
     modalContentPhone: {
-      width:
-        '96%',
-
-      maxWidth:
-        560,
-
-      maxHeight:
-        '94%',
-
-      padding:
-        16,
-
-      borderRadius:
-        12,
+      width: '96%',
+      maxWidth: 560,
+      maxHeight: '95%',
+      padding: 15,
+      borderRadius: 20,
     },
 
     modalContentSmallPhone: {
-      width:
-        '98%',
-
-      padding:
-        12,
-
-      borderRadius:
-        10,
+      width: '98%',
+      padding: 12,
+      borderRadius: 18,
     },
 
     modalContentShort: {
@@ -98,14 +66,13 @@ const createStyles = (
     },
 
     modalHeader: {
-      flexDirection:
-        'row',
-
-      alignItems:
-        'flex-start',
-
-      justifyContent:
-        'space-between',
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      justifyContent: 'space-between',
+      paddingBottom: 14,
+      marginBottom: 4,
+      borderBottomWidth: 1,
+      borderBottomColor: '#2C2C2C',
     },
 
     modalHeaderText: {
@@ -117,50 +84,30 @@ const createStyles = (
     },
 
     modalTitle: {
-      color:
-        '#FFF',
-
-      fontSize:
-        20,
-
-      fontWeight:
-        'bold',
-
-      marginBottom:
-        8,
+      color: '#FFFFFF',
+      fontSize: 22,
+      lineHeight: 27,
+      fontWeight: '900',
+      marginBottom: 5,
     },
 
     modalTitlePhone: {
-      fontSize:
-        18,
-
-      lineHeight:
-        22,
+      fontSize: 19,
+      lineHeight: 24,
     },
 
     modalSubtitle: {
-      color:
-        '#888',
-
-      fontSize:
-        14,
-
-      marginBottom:
-        12,
-
-      lineHeight:
-        19,
+      color: '#8F8F8F',
+      fontSize: 12,
+      marginBottom: 0,
+      lineHeight: 17,
+      fontWeight: '600',
     },
 
     modalSubtitlePhone: {
-      fontSize:
-        12,
-
-      lineHeight:
-        17,
-
-      marginBottom:
-        8,
+      fontSize: 11,
+      lineHeight: 16,
+      marginBottom: 0,
     },
 
     /*
@@ -175,11 +122,8 @@ const createStyles = (
     },
 
     modalScrollContent: {
-      paddingTop:
-        4,
-
-      paddingBottom:
-        12,
+      paddingTop: 12,
+      paddingBottom: 16,
     },
 
     /*
@@ -189,11 +133,14 @@ const createStyles = (
      */
 
     loadingContainer: {
-      paddingVertical:
-        24,
-
-      alignItems:
-        'center',
+      minHeight: 160,
+      paddingVertical: 28,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderRadius: 16,
+      backgroundColor: '#202020',
+      borderWidth: 1,
+      borderColor: '#2E2E2E',
     },
 
     loadingText: {
@@ -205,14 +152,14 @@ const createStyles = (
     },
 
     errorText: {
-      color:
-        '#FF5252',
-
-      textAlign:
-        'center',
-
-      marginVertical:
-        16,
+      color: '#FF7A7A',
+      textAlign: 'center',
+      marginVertical: 16,
+      padding: 12,
+      borderRadius: 12,
+      backgroundColor: 'rgba(255,82,82,0.08)',
+      borderWidth: 1,
+      borderColor: 'rgba(255,82,82,0.25)',
     },
 
     /*
@@ -222,47 +169,35 @@ const createStyles = (
      */
 
     requiredSection: {
-      marginVertical:
-        10,
-
-      width:
-        '100%',
+      marginVertical: 9,
+      width: '100%',
+      padding: 12,
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: '#2E2E2E',
+      backgroundColor: '#202020',
     },
 
     sectionLabel: {
-      fontSize:
-        14,
-
-      fontWeight:
-        'bold',
-
-      color:
-        '#FFF',
-
-      marginBottom:
-        8,
+      fontSize: 12,
+      lineHeight: 16,
+      fontWeight: '900',
+      color: '#EDEDED',
+      marginBottom: 10,
+      letterSpacing: 0.2,
     },
 
     optionsContainer: {
-      flexDirection:
-        'row',
-
-      justifyContent:
-        'space-between',
-
-      gap:
-        10,
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      justifyContent: 'flex-start',
+      gap: 8,
     },
 
     optionsContainerHorizontal: {
-      flexDirection:
-        'row',
-
-      flexWrap:
-        'wrap',
-
-      gap:
-        8,
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: 8,
     },
 
     optionsContainerPhone: {
@@ -277,55 +212,30 @@ const createStyles = (
     },
 
     optionButton: {
-      flex:
-        1,
-
-      paddingVertical:
-        12,
-
-      backgroundColor:
-        '#121212',
-
-      borderWidth:
-        1.5,
-
-      borderColor:
-        '#333',
-
-      borderRadius:
-        8,
-
-      alignItems:
-        'center',
+      minHeight: 44,
+      flex: 1,
+      minWidth: 120,
+      paddingHorizontal: 12,
+      paddingVertical: 10,
+      borderRadius: 13,
+      borderWidth: 1,
+      borderColor: '#3A3A3A',
+      backgroundColor: '#262626',
+      alignItems: 'center',
+      justifyContent: 'center',
     },
 
     optionButtonChip: {
-      minHeight:
-        44,
-
-      paddingHorizontal:
-        14,
-
-      paddingVertical:
-        10,
-
-      backgroundColor:
-        '#121212',
-
-      borderWidth:
-        1.5,
-
-      borderColor:
-        '#333',
-
-      borderRadius:
-        20,
-
-      alignItems:
-        'center',
-
-      justifyContent:
-        'center',
+      minHeight: 40,
+      minWidth: 96,
+      paddingHorizontal: 12,
+      paddingVertical: 8,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: '#3A3A3A',
+      backgroundColor: '#262626',
+      alignItems: 'center',
+      justifyContent: 'center',
     },
 
     optionButtonChipTablet: {
@@ -348,25 +258,15 @@ const createStyles = (
     },
 
     optionButtonSelected: {
-      borderColor:
-        primaryColor,
-
-      backgroundColor:
-        withAlpha(primaryColor, 0.10),
+      borderColor: primaryColor,
+      backgroundColor: withAlpha(primaryColor, 0.14),
     },
 
     optionText: {
-      fontSize:
-        14,
-
-      color:
-        '#AAA',
-
-      fontWeight:
-        '600',
-
-      textAlign:
-        'center',
+      color: '#B0B0B0',
+      fontSize: 12,
+      fontWeight: '800',
+      textAlign: 'center',
     },
 
     optionTextPhone: {
@@ -375,11 +275,8 @@ const createStyles = (
     },
 
     optionTextSelected: {
-      color:
-        primaryColor,
-
-      fontWeight:
-        'bold',
+      color: primaryColor,
+      fontWeight: '900',
     },
 
     /*
@@ -391,74 +288,61 @@ const createStyles = (
 
     cookingSection: {
       marginTop: 10,
-      marginBottom: 4,
-      width: '100%',
+      padding: 12,
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: '#2E2E2E',
+      backgroundColor: '#202020',
     },
 
     cookingOptions: {
       flexDirection: 'row',
+      flexWrap: 'wrap',
       gap: 8,
     },
 
     cookingOption: {
-      flex: 1,
-      minHeight: 44,
+      minHeight: 40,
       paddingHorizontal: 12,
-      paddingVertical: 10,
-      backgroundColor: '#121212',
-      borderWidth: 1.5,
-      borderColor: '#333',
-      borderRadius: 10,
+      paddingVertical: 8,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: '#3A3A3A',
+      backgroundColor: '#262626',
       alignItems: 'center',
       justifyContent: 'center',
     },
 
     airFryerWarning: {
       marginTop: 8,
-      color: primaryColor,
-      fontSize: 12,
-      lineHeight: 17,
-      fontWeight: '700',
+      padding: 10,
+      borderRadius: 11,
+      color: '#E8C86A',
+      backgroundColor: 'rgba(232,200,106,0.08)',
+      fontSize: 10,
+      lineHeight: 15,
     },
 
     notesLabel: {
-      marginTop:
-        16,
+      color: '#D8D8D8',
+      fontSize: 12,
+      fontWeight: '900',
+      marginTop: 12,
+      marginBottom: 7,
     },
 
     notesInput: {
-      backgroundColor:
-        '#121212',
-
-      color:
-        '#FFF',
-
-      borderWidth:
-        1,
-
-      borderColor:
-        '#333',
-
-      borderRadius:
-        8,
-
-      padding:
-        12,
-
-      fontSize:
-        14,
-
-      textAlignVertical:
-        'top',
-
-      marginBottom:
-        8,
-
-      minHeight:
-        80,
-
-      maxHeight:
-        140,
+      minHeight: 86,
+      borderWidth: 1,
+      borderColor: '#3A3A3A',
+      borderRadius: 14,
+      backgroundColor: '#242424',
+      color: '#FFFFFF',
+      paddingHorizontal: 13,
+      paddingVertical: 11,
+      fontSize: 13,
+      lineHeight: 18,
+      textAlignVertical: 'top',
     },
 
     notesInputPhone: {
@@ -479,23 +363,12 @@ const createStyles = (
      */
 
     modalActions: {
-      flexDirection:
-        'row',
-
-      justifyContent:
-        'space-between',
-
-      gap:
-        12,
-
-      paddingTop:
-        12,
-
-      borderTopWidth:
-        1,
-
-      borderTopColor:
-        '#303030',
+      flexDirection: 'row',
+      gap: 10,
+      marginTop: 14,
+      paddingTop: 14,
+      borderTopWidth: 1,
+      borderTopColor: '#2C2C2C',
     },
 
     modalActionsPhone: {
@@ -515,77 +388,37 @@ const createStyles = (
     },
 
     modalCancelBtn: {
-      flex:
-        1,
-
-      minHeight:
-        48,
-
-      paddingVertical:
-        12,
-
-      borderRadius:
-        8,
-
-      borderWidth:
-        1,
-
-      borderColor:
-        '#444',
-
-      alignItems:
-        'center',
-
-      justifyContent:
-        'center',
+      flex: 1,
+      minHeight: 48,
+      borderRadius: 14,
+      borderWidth: 1,
+      borderColor: '#414141',
+      backgroundColor: '#252525',
+      alignItems: 'center',
+      justifyContent: 'center',
     },
 
     modalCancelText: {
-      color:
-        '#AAA',
-
-      fontWeight:
-        '600',
-
-      fontSize:
-        15,
+      color: '#E5E5E5',
+      fontSize: 13,
+      fontWeight: '900',
     },
 
     modalAddBtn: {
-      flex:
-        1,
-
-      minHeight:
-        48,
-
-      backgroundColor:
-        primaryColor,
-
-      paddingVertical:
-        12,
-
-      borderRadius:
-        8,
-
-      alignItems:
-        'center',
-
-      justifyContent:
-        'center',
+      flex: 1.35,
+      minHeight: 48,
+      borderRadius: 14,
+      backgroundColor: primaryColor,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: 1,
+      borderColor: primaryColor,
     },
 
     modalAddText: {
-      color:
-        '#000',
-
-      fontWeight:
-        'bold',
-
-      fontSize:
-        15,
-
-      textAlign:
-        'center',
+      color: '#111111',
+      fontSize: 13,
+      fontWeight: '900',
     },
 
     /*
@@ -595,13 +428,13 @@ const createStyles = (
      */
 
     modalAddBtnDisabled: {
-      backgroundColor:
-        '#333333',
+      backgroundColor: '#343434',
+      borderColor: '#3E3E3E',
+      opacity: 0.72,
     },
 
     modalAddTextDisabled: {
-      color:
-        '#666',
+      color: '#777777',
     },
   });
 

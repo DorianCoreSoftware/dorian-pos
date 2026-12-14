@@ -3,9 +3,9 @@ import { StyleSheet } from 'react-native';
 export const styles = StyleSheet.create({
   card: {
     borderWidth: 1,
-    borderRadius: 14,
-    padding: 18,
-    gap: 13,
+    borderRadius: 18,
+    padding: 16,
+    marginBottom: 14,
   },
   loading: {
     minHeight: 150,
@@ -15,9 +15,10 @@ export const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 10,
     alignItems: 'flex-start',
     justifyContent: 'space-between',
+    gap: 12,
+    marginBottom: 14,
   },
   headerText: {
     flex: 1,
@@ -25,6 +26,7 @@ export const styles = StyleSheet.create({
   },
   title: {
     fontSize: 18,
+    lineHeight: 23,
     fontWeight: '900',
   },
   help: {
@@ -34,22 +36,29 @@ export const styles = StyleSheet.create({
   },
   button: {
     minHeight: 40,
-    borderWidth: 1,
-    borderRadius: 8,
     paddingHorizontal: 12,
+    borderWidth: 1,
+    borderRadius: 11,
     alignItems: 'center',
     justifyContent: 'center',
   },
   filters: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    alignItems: 'flex-end',
+    gap: 9,
+    padding: 9,
+    borderWidth: 1,
+    borderRadius: 15,
+    marginBottom: 14,
   },
   pill: {
+    minHeight: 36,
+    paddingHorizontal: 11,
     borderWidth: 1,
     borderRadius: 999,
-    paddingHorizontal: 11,
-    paddingVertical: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   metrics: {
     flexDirection: 'row',
@@ -58,20 +67,21 @@ export const styles = StyleSheet.create({
   },
   metric: {
     flexGrow: 1,
-    flexBasis: 150,
-    minWidth: 145,
+    flexBasis: 140,
+    minWidth: 120,
     borderWidth: 1,
-    borderRadius: 10,
-    padding: 11,
+    borderRadius: 14,
+    padding: 12,
   },
   metricNumber: {
     fontSize: 22,
     fontWeight: '900',
   },
   formulaBox: {
+    marginTop: 12,
+    padding: 13,
     borderWidth: 1,
-    borderRadius: 10,
-    padding: 12,
+    borderRadius: 14,
   },
   formulaText: {
     marginTop: 5,
@@ -79,13 +89,16 @@ export const styles = StyleSheet.create({
     lineHeight: 17,
   },
   table: {
-    minWidth: 1240,
+    borderWidth: 1,
+    borderRadius: 16,
+    overflow: 'hidden',
   },
   row: {
-    minHeight: 68,
-    borderBottomWidth: 1,
+    minHeight: 50,
     flexDirection: 'row',
     alignItems: 'center',
+    paddingHorizontal: 10,
+    borderBottomWidth: 1,
   },
   headerRow: {
     minHeight: 38,
@@ -109,17 +122,17 @@ export const styles = StyleSheet.create({
   },
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.65)',
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 16,
+    padding: 18,
+    backgroundColor: 'rgba(0,0,0,0.82)',
   },
   modal: {
     width: '100%',
     maxWidth: 900,
     maxHeight: '90%',
     borderWidth: 1,
-    borderRadius: 14,
+    borderRadius: 22,
     padding: 18,
   },
   modalHeader: {
@@ -138,20 +151,23 @@ export const styles = StyleSheet.create({
     marginVertical: 12,
   },
   detailMetric: {
-    minWidth: 140,
+    flexGrow: 1,
+    flexBasis: 140,
+    minWidth: 120,
     borderWidth: 1,
-    borderRadius: 9,
-    padding: 10,
+    borderRadius: 14,
+    padding: 12,
   },
   detailValue: {
     fontSize: 18,
     fontWeight: '900',
   },
   detailRow: {
-    borderTopWidth: 1,
-    paddingVertical: 10,
+    minHeight: 50,
     flexDirection: 'row',
-    gap: 10,
+    alignItems: 'center',
+    paddingHorizontal: 10,
+    borderBottomWidth: 1,
   },
   detailDelta: {
     width: 100,

@@ -12,16 +12,22 @@ const createStyles = (
     container: {
       flex: 1,
       minWidth: 0,
+      backgroundColor: '#151515',
     },
 
     viewToolbar: {
       flexDirection: 'row',
       alignItems: 'center',
-      paddingHorizontal: 16,
-      paddingTop: 8,
-      paddingBottom: 10,
-      gap: 14,
+      marginHorizontal: 16,
+      marginTop: 10,
+      marginBottom: 4,
+      padding: 8,
+      gap: 12,
       minWidth: 0,
+      borderWidth: 1,
+      borderColor: '#2C2C2C',
+      borderRadius: 16,
+      backgroundColor: '#1B1B1B',
     },
 
     viewToolbarNarrow: {
@@ -32,19 +38,20 @@ const createStyles = (
 
     viewToolbarHeading: {
       flexShrink: 0,
+      paddingLeft: 5,
     },
 
     viewToolbarLabel: {
-      color: '#B8B8B8',
-      fontSize: 11,
+      color: '#D5D5D5',
+      fontSize: 10,
       fontWeight: '900',
-      letterSpacing: 0.9,
+      letterSpacing: 1.0,
     },
 
     viewToolbarHint: {
-      color: '#646464',
+      color: '#666666',
       fontSize: 9,
-      fontWeight: '600',
+      fontWeight: '700',
       marginTop: 2,
     },
 
@@ -52,12 +59,12 @@ const createStyles = (
       flexGrow: 0,
       flexShrink: 1,
       minWidth: 0,
-      minHeight: 42,
+      minHeight: 38,
     },
 
     viewButtonsScrollNarrow: {
       width: '100%',
-      minHeight: 44,
+      minHeight: 40,
       flexGrow: 0,
       flexShrink: 0,
     },
@@ -66,31 +73,31 @@ const createStyles = (
       flexGrow: 1,
       alignItems: 'center',
       justifyContent: 'flex-end',
-      gap: 8,
-      paddingRight: 2,
+      gap: 6,
+      paddingRight: 1,
     },
 
     viewButton: {
-      minHeight: 40,
-      paddingHorizontal: 12,
-      borderRadius: 12,
+      minHeight: 36,
+      paddingHorizontal: 11,
+      borderRadius: 11,
       borderWidth: 1,
-      borderColor: '#343434',
-      backgroundColor: '#1B1B1B',
+      borderColor: 'transparent',
+      backgroundColor: '#242424',
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
-      gap: 6,
+      gap: 5,
     },
 
     viewButtonSelected: {
-      backgroundColor: withAlpha(primaryColor, 0.11),
+      backgroundColor: withAlpha(primaryColor, 0.13),
       borderColor: primaryColor,
     },
 
     viewButtonIcon: {
-      color: '#808080',
-      fontSize: 15,
+      color: '#777777',
+      fontSize: 14,
       fontWeight: '900',
     },
 
@@ -99,9 +106,9 @@ const createStyles = (
     },
 
     viewButtonText: {
-      color: '#9A9A9A',
-      fontSize: 11,
-      fontWeight: '800',
+      color: '#9C9C9C',
+      fontSize: 10,
+      fontWeight: '900',
     },
 
     viewButtonTextSelected: {
@@ -110,7 +117,7 @@ const createStyles = (
 
     menuList: {
       paddingHorizontal: 16,
-      paddingTop: 6,
+      paddingTop: 12,
       paddingBottom: 40,
     },
 
@@ -121,33 +128,38 @@ const createStyles = (
     },
 
     productCard: {
-      backgroundColor: '#1B1B1B',
-      borderRadius: 16,
+      backgroundColor: '#1D1D1D',
+      borderRadius: 18,
       borderWidth: 1,
       borderColor: '#303030',
       justifyContent: 'space-between',
       overflow: 'hidden',
       minWidth: 0,
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: 5 },
+      shadowOpacity: 0.12,
+      shadowRadius: 12,
+      elevation: 3,
     },
 
     productCardLarge: {
       padding: 13,
-      minHeight: 158,
+      minHeight: 162,
     },
 
     productCardMedium: {
       padding: 11,
-      minHeight: 142,
+      minHeight: 146,
     },
 
     productCardCompact: {
       padding: 9,
-      minHeight: 126,
+      minHeight: 130,
     },
 
     productCardList: {
       width: '100%',
-      minHeight: 105,
+      minHeight: 108,
       padding: 11,
       marginBottom: 10,
       flexDirection: 'row',
@@ -157,18 +169,18 @@ const createStyles = (
     productImage: {
       width: '100%',
       aspectRatio: 16 / 9,
-      borderRadius: 11,
+      borderRadius: 13,
       marginBottom: 12,
       backgroundColor: '#262626',
     },
 
     productImageMedium: {
-      borderRadius: 10,
+      borderRadius: 12,
       marginBottom: 9,
     },
 
     productImageCompact: {
-      borderRadius: 9,
+      borderRadius: 11,
       marginBottom: 8,
     },
 
@@ -176,7 +188,7 @@ const createStyles = (
       width: 112,
       height: 78,
       aspectRatio: undefined,
-      borderRadius: 10,
+      borderRadius: 12,
       marginBottom: 0,
       marginRight: 13,
       flexShrink: 0,
@@ -286,25 +298,25 @@ const createStyles = (
     },
 
     addButton: {
-      backgroundColor: '#262626',
-      width: 38,
-      height: 38,
-      borderRadius: 12,
+      backgroundColor: withAlpha(primaryColor, 0.12),
+      width: 40,
+      height: 40,
+      borderRadius: 13,
       alignItems: 'center',
       justifyContent: 'center',
       borderWidth: 1,
-      borderColor: '#414141',
+      borderColor: primaryColor,
       flexShrink: 0,
     },
 
     addButtonCompact: {
-      width: 30,
-      height: 30,
-      borderRadius: 10,
+      width: 32,
+      height: 32,
+      borderRadius: 11,
     },
 
     addButtonText: {
-      color: '#FFF',
+      color: primaryColor,
       fontSize: 20,
       fontWeight: '900',
       marginTop: -2,
@@ -315,10 +327,16 @@ const createStyles = (
     },
 
     emptyState: {
-      minHeight: 220,
+      minHeight: 240,
       alignItems: 'center',
       justifyContent: 'center',
+      marginHorizontal: 16,
+      marginTop: 10,
       paddingHorizontal: 24,
+      borderWidth: 1,
+      borderColor: '#292929',
+      borderRadius: 18,
+      backgroundColor: '#191919',
     },
 
     emptyStateTitle: {

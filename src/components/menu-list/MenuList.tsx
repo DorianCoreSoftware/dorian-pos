@@ -175,7 +175,7 @@ export const MenuList: React.FC<
               styles.viewToolbarLabel
             }
           >
-            PRESENTACIÓN
+            VISTA DEL MENÚ
           </Text>
 
           {!isNarrow ? (
@@ -184,7 +184,7 @@ export const MenuList: React.FC<
                 styles.viewToolbarHint
               }
             >
-              Ajusta el tamaño del menú
+              Elige cómo visualizar los productos
             </Text>
           ) : null}
         </View>

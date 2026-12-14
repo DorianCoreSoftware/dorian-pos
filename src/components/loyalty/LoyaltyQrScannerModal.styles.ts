@@ -21,16 +21,17 @@ const createStyles = (
       flex: 1,
       alignItems: 'center',
       justifyContent: 'center',
-      paddingHorizontal: 30,
-      backgroundColor: '#121212',
+      paddingHorizontal: 28,
+      backgroundColor: '#101010',
     },
 
     permissionTitle: {
       color: '#FFFFFF',
       fontSize: 24,
+      lineHeight: 29,
       fontWeight: '900',
       textAlign: 'center',
-      marginBottom: 12,
+      marginBottom: 10,
     },
 
     permissionText: {
@@ -43,12 +44,12 @@ const createStyles = (
 
     permissionButton: {
       backgroundColor: primaryColor,
-      paddingHorizontal: 24,
-      minHeight: 48,
-      borderRadius: 10,
+      paddingHorizontal: 22,
+      minHeight: 50,
+      borderRadius: 14,
       alignItems: 'center',
       justifyContent: 'center',
-      marginTop: 24,
+      marginTop: 22,
     },
 
     permissionButtonText: {
@@ -78,7 +79,7 @@ const createStyles = (
     },
 
     middleRow: {
-      height: 270,
+      height: 248,
       flexDirection: 'row',
     },
 
@@ -89,17 +90,16 @@ const createStyles = (
     },
 
     scanArea: {
-      width: 270,
-      height: 270,
+      width: 248,
+      height: 248,
       position: 'relative',
     },
 
     bottomOverlay: {
       flex: 1.3,
       alignItems: 'center',
-      paddingTop: 30,
-      backgroundColor:
-        'rgba(0,0,0,0.65)',
+      paddingTop: 26,
+      backgroundColor: 'rgba(0,0,0,0.68)',
     },
 
     instructions: {
@@ -112,8 +112,8 @@ const createStyles = (
 
     corner: {
       position: 'absolute',
-      width: 45,
-      height: 45,
+      width: 40,
+      height: 40,
       borderColor: primaryColor,
     },
 
@@ -151,15 +151,16 @@ const createStyles = (
 
     closeButton: {
       position: 'absolute',
-      top: 45,
-      right: 22,
-      width: 48,
-      height: 48,
-      borderRadius: 24,
+      top: 42,
+      right: 20,
+      width: 46,
+      height: 46,
+      borderRadius: 15,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor:
-        'rgba(0,0,0,0.70)',
+      borderWidth: 1,
+      borderColor: 'rgba(255,255,255,0.18)',
+      backgroundColor: 'rgba(20,20,20,0.82)',
     },
 
     closeButtonText: {

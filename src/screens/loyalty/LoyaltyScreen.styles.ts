@@ -10,30 +10,32 @@ const createStyles = (
   StyleSheet.create({
         container: {
             flex: 1,
-            backgroundColor: '#121212',
-            padding: 20,
+            backgroundColor: '#101010',
+            padding: 18,
         },
 
         title: {
             color: '#FFFFFF',
             fontSize: 26,
+            lineHeight: 31,
             fontWeight: '900',
         },
 
         subtitle: {
-            color: '#999999',
-            fontSize: 13,
+            color: '#8B8B8B',
+            fontSize: 11,
+            lineHeight: 17,
             marginTop: 4,
-            marginBottom: 20,
+            marginBottom: 18,
         },
 
         card: {
-            backgroundColor: '#1D1D1D',
+            backgroundColor: '#1B1B1B',
             borderWidth: 1,
-            borderColor: '#353535',
-            borderRadius: 14,
-            padding: 18,
-            marginBottom: 16,
+            borderColor: '#303030',
+            borderRadius: 18,
+            padding: 16,
+            marginBottom: 14,
         },
 
         label: {
@@ -44,20 +46,20 @@ const createStyles = (
         },
 
         input: {
-            minHeight: 48,
+            minHeight: 50,
             borderWidth: 1,
-            borderColor: '#444444',
-            borderRadius: 8,
-            backgroundColor: '#161616',
+            borderColor: '#3B3B3B',
+            borderRadius: 13,
+            backgroundColor: '#242424',
             color: '#FFFFFF',
-            paddingHorizontal: 12,
+            paddingHorizontal: 13,
             fontSize: 14,
         },
 
         primaryButton: {
             marginTop: 12,
-            minHeight: 46,
-            borderRadius: 8,
+            minHeight: 48,
+            borderRadius: 13,
             alignItems: 'center',
             justifyContent: 'center',
             backgroundColor: primaryColor,
@@ -76,12 +78,12 @@ const createStyles = (
         secondaryButton: {
             marginTop: 10,
             minHeight: 46,
-            borderRadius: 8,
+            borderRadius: 13,
             alignItems: 'center',
             justifyContent: 'center',
             borderWidth: 1,
             borderColor: primaryColor,
-            backgroundColor: '#2A2400',
+            backgroundColor: '#242424',
         },
 
         secondaryButtonText: {
@@ -92,7 +94,8 @@ const createStyles = (
 
         customerName: {
             color: '#FFFFFF',
-            fontSize: 22,
+            fontSize: 20,
+            lineHeight: 25,
             fontWeight: '900',
         },
 
@@ -111,12 +114,12 @@ const createStyles = (
         },
 
         rewardCard: {
-            borderRadius: 10,
             borderWidth: 1,
-            borderColor: '#373737',
-            backgroundColor: '#181818',
-            padding: 14,
-            marginBottom: 10,
+            borderColor: '#343434',
+            borderRadius: 15,
+            padding: 13,
+            marginTop: 9,
+            backgroundColor: '#202020',
         },
 
         rewardAvailable: {
@@ -157,11 +160,11 @@ const createStyles = (
 
         redeemButton: {
             minHeight: 40,
-            borderRadius: 7,
+            paddingHorizontal: 12,
+            borderRadius: 11,
             alignItems: 'center',
             justifyContent: 'center',
             backgroundColor: primaryColor,
-            marginTop: 10,
         },
 
         redeemButtonText: {
@@ -191,13 +194,15 @@ const createStyles = (
         },
 
         scanButton: {
-            minHeight: 58,
-            borderRadius: 10,
-            backgroundColor: primaryColor,
+            minHeight: 50,
+            borderRadius: 14,
+            borderWidth: 1,
+            borderColor: primaryColor,
+            backgroundColor: '#202020',
             flexDirection: 'row',
             alignItems: 'center',
             justifyContent: 'center',
-            marginBottom: 16,
+            gap: 9,
         },
 
         scanButtonIcon: {

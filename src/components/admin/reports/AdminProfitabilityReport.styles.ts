@@ -5,19 +5,17 @@ import {
 export const styles =
   StyleSheet.create({
     grid: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      gap: 10,
-      marginBottom: 12,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
     },
     metric: {
-      flexGrow: 1,
-      flexBasis: 150,
-      minHeight: 92,
-      borderWidth: 1,
-      borderRadius: 12,
-      padding: 13,
-      justifyContent: 'center',
+    flexGrow: 1,
+    flexBasis: 145,
+    minWidth: 125,
+    borderWidth: 1,
+    borderRadius: 15,
+    padding: 13,
     },
     metricLabel: {
       fontSize: 10,
@@ -30,10 +28,10 @@ export const styles =
       fontWeight: '900',
     },
     card: {
-      borderWidth: 1,
-      borderRadius: 12,
-      padding: 14,
-      marginBottom: 12,
+    borderWidth: 1,
+    borderRadius: 18,
+    padding: 16,
+    marginTop: 12,
     },
     title: {
       fontSize: 14,

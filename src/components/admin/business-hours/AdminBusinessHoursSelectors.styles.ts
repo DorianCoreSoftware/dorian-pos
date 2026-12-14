@@ -12,12 +12,10 @@ const createStyles = (
 ) =>
   StyleSheet.create({
     selectButton: {
-      minHeight: 42,
-      paddingHorizontal: 12,
-      borderRadius: 8,
+      minHeight: 48,
       borderWidth: 1,
-      borderColor: '#444444',
-      backgroundColor: '#252525',
+      borderRadius: 13,
+      paddingHorizontal: 13,
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
@@ -48,11 +46,11 @@ const createStyles = (
 
     modalBackdrop: {
       flex: 1,
-      backgroundColor:
-        'rgba(0, 0, 0, 0.72)',
       alignItems: 'center',
       justifyContent: 'center',
       padding: 18,
+      backgroundColor: 'rgba(0,0,0,0.82)',
+
     },
 
     modalDismissArea: {
@@ -61,12 +59,11 @@ const createStyles = (
 
     calendarModal: {
       width: '100%',
-      maxWidth: 390,
-      borderRadius: 14,
+      maxWidth: 430,
       borderWidth: 1,
-      borderColor: '#3A3A3A',
-      backgroundColor: '#191919',
-      padding: 14,
+      borderRadius: 22,
+      padding: 16,
+
     },
 
     calendarHeader: {
@@ -119,11 +116,12 @@ const createStyles = (
     },
 
     calendarDayCell: {
-      width: '14.2857%',
+      width: '14.285%',
       aspectRatio: 1,
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: 8,
+      borderRadius: 12,
+
     },
 
     calendarDayCellSelected: {
@@ -159,13 +157,12 @@ const createStyles = (
 
     timeModal: {
       width: '100%',
-      maxWidth: 360,
+      maxWidth: 430,
       maxHeight: '78%',
-      borderRadius: 14,
       borderWidth: 1,
-      borderColor: '#3A3A3A',
-      backgroundColor: '#191919',
+      borderRadius: 22,
       overflow: 'hidden',
+
     },
 
     timeModalHeader: {
@@ -208,14 +205,12 @@ const createStyles = (
     },
 
     timeOption: {
-      minHeight: 44,
-      paddingHorizontal: 13,
-      borderRadius: 8,
-      flexDirection: 'row',
+      minHeight: 48,
+      paddingHorizontal: 14,
+      borderBottomWidth: 1,
       alignItems: 'center',
-      justifyContent: 'space-between',
-      marginBottom: 5,
-      backgroundColor: '#232323',
+      justifyContent: 'center',
+
     },
 
     timeOptionSelected: {
@@ -241,12 +236,10 @@ const createStyles = (
     },
     wheelModal: {
       width: '100%',
-      maxWidth: 420,
-      borderRadius: 16,
+      maxWidth: 430,
       borderWidth: 1,
-      borderColor: '#3A3A3A',
-      backgroundColor: '#191919',
-      overflow: 'hidden',
+      borderRadius: 22,
+      padding: 16,
     },
 
     wheelContainer: {
@@ -321,13 +314,12 @@ const createStyles = (
     },
 
     wheelConfirmButton: {
-      minHeight: 46,
-      marginHorizontal: 14,
-      marginBottom: 14,
-      borderRadius: 10,
-      backgroundColor: primaryColor,
+      minHeight: 48,
+      borderRadius: 13,
       alignItems: 'center',
       justifyContent: 'center',
+      marginTop: 14,
+
     },
 
     wheelConfirmButtonText: {

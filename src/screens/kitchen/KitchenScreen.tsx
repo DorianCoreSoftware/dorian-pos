@@ -2465,7 +2465,7 @@ export function KitchenScreen({
           disabled={!isOrderEligibleForCombinedPayment(item)}
           style={{
             minHeight: 42,
-            borderRadius: 9,
+            borderRadius: 12,
             marginBottom: 10,
             borderWidth: 1,
             borderColor: selectedCombinedOrderIds.has(item.id)
@@ -2473,7 +2473,7 @@ export function KitchenScreen({
               : '#555555',
             backgroundColor: selectedCombinedOrderIds.has(item.id)
               ? withAlpha(businessTheme.primary, 0.16)
-              : '#202020',
+              : '#242424',
             flexDirection: 'row',
             alignItems: 'center',
             justifyContent: 'center',
@@ -2543,7 +2543,7 @@ export function KitchenScreen({
               ? businessTheme.primary
               : '#454545',
 
-          borderRadius: 8,
+          borderRadius: 999,
 
           paddingHorizontal: 10,
           paddingVertical: 5,
@@ -2583,7 +2583,7 @@ export function KitchenScreen({
             backgroundColor: item.requestedPaymentMethod === 'transfer' ? '#182C20' : '#202020',
             borderWidth: 1,
             borderColor: item.requestedPaymentMethod === 'transfer' ? '#4CAF50' : '#666',
-            borderRadius: 8,
+            borderRadius: 999,
             paddingHorizontal: 10,
             paddingVertical: 5,
             marginTop: 4,
@@ -2602,7 +2602,7 @@ export function KitchenScreen({
           backgroundColor: '#202020',
           borderWidth: 1,
           borderColor: '#666',
-          borderRadius: 8,
+          borderRadius: 999,
           paddingHorizontal: 10,
           paddingVertical: 5,
           marginTop: 4,
@@ -2677,11 +2677,11 @@ export function KitchenScreen({
         <View
           style={{
             marginTop: 8,
-            padding: 10,
-            borderRadius: 9,
+            padding: 11,
+            borderRadius: 13,
             borderWidth: 1,
-            borderColor: '#454545',
-            backgroundColor: '#1E1E1E',
+            borderColor: '#363636',
+            backgroundColor: '#222222',
           }}
         >
           <Text style={{ color: '#D0D0D0', fontSize: zoomFont(12), fontWeight: '700' }}>
@@ -2856,9 +2856,8 @@ export function KitchenScreen({
             styles.emptyKitchenText
           }
         >
-          🎉 ¡No hay órdenes
-          pendientes! Todo
-          despachado.
+          ✓ Cocina al día
+          No hay órdenes pendientes.
         </Text>
       </View>
     );
@@ -2872,10 +2871,16 @@ export function KitchenScreen({
     >
       <View
         style={{
-          paddingHorizontal: 16,
-          paddingTop: 12,
-          paddingBottom: combinePaymentMode ? 4 : 0,
+          marginTop: 10,
+          marginHorizontal: 4,
+          paddingHorizontal: 14,
+          paddingTop: 13,
+          paddingBottom: combinePaymentMode ? 10 : 12,
           gap: 10,
+          borderWidth: 1,
+          borderColor: '#2D2D2D',
+          borderRadius: 18,
+          backgroundColor: '#181818',
         }}
       >
         <View
@@ -2891,17 +2896,19 @@ export function KitchenScreen({
             <Text
               style={{
                 color: '#FFFFFF',
-                fontSize: 13,
+                fontSize: 14,
                 fontWeight: '900',
+                letterSpacing: 0.2,
               }}
             >
               Vista de Cocina
             </Text>
             <Text
               style={{
-                color: '#9E9E9E',
-                fontSize: 11,
-                marginTop: 2,
+                color: '#777777',
+                fontSize: 10,
+                fontWeight: '700',
+                marginTop: 3,
               }}
             >
               Tamaño de órdenes y textos
@@ -2913,10 +2920,10 @@ export function KitchenScreen({
               flexDirection: 'row',
               alignItems: 'center',
               borderWidth: 1,
-              borderColor: '#555555',
-              borderRadius: 10,
+              borderColor: '#3B3B3B',
+              borderRadius: 13,
               overflow: 'hidden',
-              backgroundColor: '#202020',
+              backgroundColor: '#232323',
             }}
           >
             <TouchableOpacity
@@ -3020,10 +3027,11 @@ export function KitchenScreen({
             style={{
               alignSelf: 'flex-start',
               minHeight: 42,
-              paddingHorizontal: 16,
-              borderRadius: 10,
+              paddingHorizontal: 15,
+              borderRadius: 12,
               borderWidth: 1,
               borderColor: businessTheme.primary,
+              backgroundColor: withAlpha(businessTheme.primary, 0.08),
               alignItems: 'center',
               justifyContent: 'center',
             }}
@@ -3042,11 +3050,11 @@ export function KitchenScreen({
           <View
             style={{
               borderWidth: 1,
-              borderColor: businessTheme.primary,
-              borderRadius: 12,
-              backgroundColor: withAlpha(businessTheme.primary, 0.08),
-              padding: 12,
-              gap: 8,
+              borderColor: withAlpha(businessTheme.primary, 0.55),
+              borderRadius: 15,
+              backgroundColor: withAlpha(businessTheme.primary, 0.07),
+              padding: 13,
+              gap: 9,
             }}
           >
             <Text
@@ -3151,10 +3159,10 @@ export function KitchenScreen({
         horizontal
         contentContainerStyle={{
           paddingHorizontal:
-            16,
+            10,
 
           paddingVertical:
-            20,
+            14,
         }}
         renderItem={
           renderOrder
