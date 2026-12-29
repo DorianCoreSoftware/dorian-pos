@@ -1,3 +1,4 @@
+import { DeliveryAreaCatalog } from './DeliveryAreaCatalog';
 import { areaLines } from '../../../services/manualAreas';
 import { useBusiness } from '../../../context/BusinessContext';
 
@@ -1813,6 +1814,14 @@ export function AdminDeliverySettings() {
                   <Text style={styles.infoCalloutText}>
                     Agrega solo colonias completas. Se aplicará la tarifa de esta zona.
                   </Text>
+                  {isZoneModalVisible && (
+                    <DeliveryAreaCatalog zones={zones} selectedId={selectedZone?.id}
+                      disabled={isProcessing} manualAreas={zoneForm.manualAreas}
+                      onAdd={lines => setZoneForm(current => ({
+                        ...current,
+                        manualAreas: Array.from(new Set([...areaLines(current.manualAreas), ...lines])).join('\n'),
+                      }))} />
+                  )}
                   {areaLines(zoneForm.manualAreas).map((area, index) => (
                     <View key={index} style={{flexDirection: 'row', alignItems: 'center', paddingVertical: 10}}>
                       <Text style={{color: businessTheme.text, flex: 1}}>{area}</Text>
