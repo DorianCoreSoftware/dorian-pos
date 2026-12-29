@@ -16,13 +16,13 @@ export function DeliveryAddressMode({address, manual, disabled, onSwitch, childr
   const action = {color: theme.primary, paddingVertical: 12, fontWeight: '600' as const};
 
   const notice = {
-    backgroundColor: theme.surface,
-    borderColor: address.hasError ? theme.danger : theme.border,
+    backgroundColor: address.hasError ? '#2A1717' : theme.surface,
+    borderColor: address.hasError ? '#7D3030' : theme.border,
   };
 
   return (
     <View>
-      {address.failed && <Text style={[styles.copy, {color: theme.textMuted}]}>La búsqueda automática no está disponible.</Text>}
+      {address.failed && <Text style={[styles.copy, styles.notice, {color: theme.text, backgroundColor: theme.surface, borderColor: theme.border}]}>La búsqueda automática no está disponible. Ingresa tu dirección y elige una colonia.</Text>}
       {!address.editing && address.canSearch && children}
       {(!manual || address.canSearch) && !disabled && (
         <Text accessibilityRole="button" style={action} onPress={onSwitch}>

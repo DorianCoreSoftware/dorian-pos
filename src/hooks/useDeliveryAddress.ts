@@ -83,7 +83,7 @@ export function useDeliveryAddress(active: boolean, address: DeliveryDetails) {
   const current = result?.key === key ? result : undefined;
   const pending = !!key && !current;
   const message = !key
-    ? 'Ingresa calle, número exterior, colonia y código postal de 5 dígitos para verificar la cobertura.'
+    ? (!street.trim() || !exteriorNumber.trim() ? 'Completa la calle y el número exterior para validar el envío.' : undefined)
     : pending ? 'Validando cobertura…' : current?.error;
 
   return {

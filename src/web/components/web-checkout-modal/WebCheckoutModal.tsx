@@ -1,3 +1,4 @@
+import { ManualNeighborhood } from '../../../components/common/ManualNeighborhood';
 import { DeliveryAddressMode } from '../../../components/common/DeliveryAddressMode';
 import { useDeliveryAddress } from '../../../hooks/useDeliveryAddress';
 
@@ -1508,27 +1509,29 @@ export default function WebCheckoutModal({
                       </View>
 
                       <FormInput
-                        label="Colonia"
-                        value={
-                          delivery.neighborhood
-                        }
-                        maxLength={100}
-                        error={
-                          errors.neighborhood
-                        }
-                        editable={manual}
-                        onChangeText={value => updateDeliveryField('neighborhood', value)}
-                      />
-
-                      <FormInput
                         label="Código postal"
-                        value={
-                          delivery.postalCode
-                        }
+                        value={delivery.postalCode}
                         maxLength={5}
                         editable={manual}
-                        onChangeText={value => updateDeliveryField('postalCode', value)}
+                        onChangeText={value => {
+                          const code = value.replace(/\D/g, '').slice(0, 5);
+                          if (code !== delivery.postalCode) {
+                            updateDeliveryField('postalCode', code);
+                            updateDeliveryField('neighborhood', '');
+                          }
+                        }}
                       />
+
+                      {manual ? (
+                        <ManualNeighborhood
+                          postalCode={delivery.postalCode}
+                          value={delivery.neighborhood}
+                          onSelect={name => updateDeliveryField('neighborhood', name)}
+                        />
+                      ) : (
+                        <FormInput label="Colonia" value={delivery.neighborhood} editable={false}
+                          error={errors.neighborhood} onChangeText={() => {}} />
+                      )}
 
                       {isQuotingDelivery && (
                         <View

@@ -1,3 +1,4 @@
+import { ManualNeighborhood } from '../../components/common/ManualNeighborhood';
 import { DeliveryAddressMode } from '../../components/common/DeliveryAddressMode';
 import { useDeliveryAddress } from '../../hooks/useDeliveryAddress';
 import { useBusiness } from '../../context/BusinessContext';
@@ -952,33 +953,29 @@ export function DeliveryConfiguratorModal({
                 </View>
 
                 <FormInput
-                  label="Colonia"
-                  value={
-                    form.neighborhood
-                  }
-                  placeholder=""
-                  error={
-                    errors.neighborhood
-                  }
-                  maxLength={
-                    100
-                  }
+                  label="Código postal" placeholder="5 dígitos"
+                  value={form.postalCode}
+                  maxLength={5}
                   editable={manual}
-                  onChangeText={value => updateField('neighborhood', value)}
+                  onChangeText={value => {
+                    const code = value.replace(/\D/g, '').slice(0, 5);
+                    if (code !== form.postalCode) {
+                      updateField('postalCode', code);
+                      updateField('neighborhood', '');
+                    }
+                  }}
                 />
 
-                <FormInput
-                  label="Código postal"
-                  value={
-                    form.postalCode
-                  }
-                  placeholder=""
-                  maxLength={
-                    5
-                  }
-                  editable={manual}
-                  onChangeText={value => updateField('postalCode', value)}
-                />
+                {manual ? (
+                  <ManualNeighborhood
+                    postalCode={form.postalCode}
+                    value={form.neighborhood}
+                    onSelect={name => updateField('neighborhood', name)}
+                  />
+                ) : (
+                  <FormInput label="Colonia" placeholder="" value={form.neighborhood} editable={false}
+                    error={errors.neighborhood} onChangeText={() => {}} />
+                )}
 
                 {deliveryQuote ? (
                   <View
