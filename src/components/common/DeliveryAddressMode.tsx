@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { useBusiness } from '../../context/BusinessContext';
 import type { useDeliveryAddress } from '../../hooks/useDeliveryAddress';
 
@@ -15,21 +15,42 @@ export function DeliveryAddressMode({address, manual, disabled, onSwitch, childr
   const {theme} = useBusiness();
   const action = {color: theme.primary, paddingVertical: 12, fontWeight: '600' as const};
 
+  const notice = {
+    backgroundColor: theme.surface,
+    borderColor: address.hasError ? theme.danger : theme.border,
+  };
+
   return (
     <View>
-      {address.failed && <Text>La búsqueda automática no está disponible.</Text>}
+      {address.failed && <Text style={[styles.copy, {color: theme.textMuted}]}>La búsqueda automática no está disponible.</Text>}
       {!address.editing && address.canSearch && children}
       {(!manual || address.canSearch) && !disabled && (
         <Text accessibilityRole="button" style={action} onPress={onSwitch}>
           {manual ? 'Buscar con Google Maps' : 'Ingresar dirección manualmente'}
         </Text>
       )}
-      {manual && !!address.message && <Text>{address.message}</Text>}
-      {manual && address.retry && !disabled && (
-        <Text accessibilityRole="button" style={action} onPress={address.retry}>
-          Reintentar validación
-        </Text>
+      {manual && !!address.message && (
+        <View style={[styles.notice, notice]} accessibilityLiveRegion="polite">
+          <View style={styles.row}>
+            {address.pending && <ActivityIndicator size="small" color={theme.primary} />}
+            <Text style={[styles.copy, {color: address.hasError ? theme.text : theme.textMuted}]}>
+              {address.message}
+            </Text>
+          </View>
+          {address.retry && !disabled && (
+            <Text accessibilityRole="button" style={[action, styles.retry]} onPress={address.retry}>
+              Reintentar validación
+            </Text>
+          )}
+        </View>
       )}
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  notice: {borderWidth: 1, borderRadius: 12, padding: 14, marginBottom: 14},
+  row: {flexDirection: 'row', alignItems: 'center', gap: 8},
+  copy: {fontSize: 13, lineHeight: 19, flexShrink: 1},
+  retry: {paddingBottom: 0, fontSize: 13},
+});

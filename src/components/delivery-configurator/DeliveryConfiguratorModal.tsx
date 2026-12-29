@@ -1164,7 +1164,9 @@ export function DeliveryConfiguratorModal({
                   styles.confirmButtonTextDisabled,
                 ]}
               >
-                {isQuotingDelivery
+                {manual && !deliveryQuote
+                  ? address.buttonLabel
+                  : isQuotingDelivery
                   ? 'Calculando...'
                   : deliveryQuote &&
                     !deliveryQuote.available

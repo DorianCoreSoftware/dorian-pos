@@ -1952,8 +1952,9 @@ export default function WebCheckoutModal({
                     styles.confirmButtonText
                   }
                 >
-                  {fulfillmentType ===
-                    'delivery' &&
+                  {fulfillmentType === 'delivery' && manual && !deliveryQuote
+                    ? address.buttonLabel
+                    : fulfillmentType === 'delivery' &&
                     deliveryQuote &&
                     !deliveryQuote.available
                     ? 'Fuera de cobertura'
