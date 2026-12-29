@@ -1,3 +1,5 @@
+import { DeliveryAddressMode } from '../../components/common/DeliveryAddressMode';
+import { useDeliveryAddress } from '../../hooks/useDeliveryAddress';
 import { useBusiness } from '../../context/BusinessContext';
 
 import React, {
@@ -149,7 +151,7 @@ export function DeliveryConfiguratorModal({
     );
 
   const [
-    deliveryQuote,
+    coordinateQuote,
     setDeliveryQuote,
   ] =
     useState<DeliveryQuote | null>(
@@ -189,6 +191,7 @@ export function DeliveryConfiguratorModal({
             ...EMPTY_DELIVERY_DETAILS,
           };
 
+      address.setManual(Boolean(initialValue && nextForm.latitude === null));
       setForm(
         nextForm,
       );
@@ -238,11 +241,11 @@ export function DeliveryConfiguratorModal({
     ],
   );
 
-  const hasSelectedPlace =
-    form.latitude !==
-    null &&
-    form.longitude !==
-    null;
+  const address = useDeliveryAddress(visible, form);
+  const located = form.latitude !== null && form.longitude !== null;
+  const manual = address.editing && !located;
+  const deliveryQuote = located ? coordinateQuote : address.quote;
+  const hasSelectedPlace = located || manual;
 
   const baseDeliveryFee =
     Number(
@@ -583,12 +586,7 @@ export function DeliveryConfiguratorModal({
       return;
     }
 
-    if (
-      form.latitude ===
-      null ||
-      form.longitude ===
-      null
-    ) {
+    if (!hasSelectedPlace) {
       setDeliveryQuoteError(
         'Selecciona una dirección válida.',
       );
@@ -839,17 +837,26 @@ export function DeliveryConfiguratorModal({
               Dirección
             </SectionTitle>
 
-            <GooglePlaceSearch
-              initialValue=""
-              disabled={
-                isQuotingDelivery
-              }
-              dropdownDirection="up"
-              placeholder="Buscar negocio o dirección..."
-              onPlaceSelected={
-                handleGooglePlaceSelected
-              }
-            />
+            <DeliveryAddressMode
+              address={address}
+              manual={manual}
+              disabled={isQuotingDelivery}
+              onSwitch={() => {
+                setDeliveryQuote(null);
+                setDeliveryQuoteError(null);
+                setForm(current => ({...current, latitude: null, longitude: null}));
+                address.setManual(!manual);
+              }}
+            >
+              <GooglePlaceSearch
+                initialValue=""
+                disabled={isQuotingDelivery}
+                dropdownDirection="up"
+                placeholder="Buscar negocio o dirección..."
+                onUnavailable={address.unavailable}
+                onPlaceSelected={handleGooglePlaceSelected}
+              />
+            </DeliveryAddressMode>
 
             {isQuotingDelivery && (
               <View
@@ -886,10 +893,8 @@ export function DeliveryConfiguratorModal({
                   maxLength={
                     100
                   }
-                  editable={
-                    false
-                  }
-                  onChangeText={() => { }}
+                  editable={manual}
+                  onChangeText={value => updateField('street', value)}
                 />
 
                 <View
@@ -914,10 +919,8 @@ export function DeliveryConfiguratorModal({
                       maxLength={
                         10
                       }
-                      editable={
-                        false
-                      }
-                      onChangeText={() => { }}
+                      editable={manual}
+                      onChangeText={value => updateField('exteriorNumber', value)}
                     />
                   </View>
 
@@ -960,10 +963,8 @@ export function DeliveryConfiguratorModal({
                   maxLength={
                     100
                   }
-                  editable={
-                    false
-                  }
-                  onChangeText={() => { }}
+                  editable={manual}
+                  onChangeText={value => updateField('neighborhood', value)}
                 />
 
                 <FormInput
@@ -975,10 +976,8 @@ export function DeliveryConfiguratorModal({
                   maxLength={
                     5
                   }
-                  editable={
-                    false
-                  }
-                  onChangeText={() => { }}
+                  editable={manual}
+                  onChangeText={value => updateField('postalCode', value)}
                 />
 
                 {deliveryQuote ? (

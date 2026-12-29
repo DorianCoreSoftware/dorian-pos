@@ -17,6 +17,7 @@ export interface DeliverySettings {
   businessPlaceId:
     string | null;
 
+  googlePlacesEnabled: boolean;
   isEnabled:
     boolean;
 
@@ -31,6 +32,7 @@ export interface DeliverySettings {
 }
 
 export interface DeliveryZone {
+  manualAreas: string;
   id: string;
 
   name: string;
@@ -52,6 +54,7 @@ export interface DeliveryZone {
 }
 
 interface DeliverySettingsRow {
+  google_places_enabled: boolean;
   id: boolean;
 
   business_latitude:
@@ -80,6 +83,7 @@ interface DeliverySettingsRow {
 }
 
 interface DeliveryZoneRow {
+  manual_areas: string;
   id: string;
 
   name: string;
@@ -113,6 +117,7 @@ export interface SaveDeliverySettingsInput {
   businessPlaceId:
     string | null;
 
+  googlePlacesEnabled: boolean;
   isEnabled:
     boolean;
 
@@ -156,6 +161,7 @@ export interface SaveFulfillmentScheduleWindowInput {
 }
 
 export interface SaveDeliveryZoneInput {
+  manualAreas: string;
   name: string;
 
   minDistanceKm:
@@ -194,6 +200,7 @@ function mapSettings(
     businessPlaceId:
       row.business_place_id,
 
+    googlePlacesEnabled: row.google_places_enabled,
     isEnabled:
       row.is_enabled,
 
@@ -216,6 +223,7 @@ function mapZone(
     id:
       row.id,
 
+    manualAreas: row.manual_areas,
     name:
       row.name,
 
@@ -258,6 +266,7 @@ export async function getDeliverySettings():
         business_longitude,
         business_address,
         business_place_id,
+        google_places_enabled,
         is_enabled,
         pickup_enabled,
         pickup_schedule_enabled,
@@ -307,6 +316,7 @@ export async function saveDeliverySettings(
         business_place_id:
           input.businessPlaceId,
 
+        google_places_enabled: input.googlePlacesEnabled,
         is_enabled:
           input.isEnabled,
 
@@ -347,6 +357,7 @@ export async function getDeliveryZones():
       .select(`
         id,
         name,
+        manual_areas,
         min_distance_km,
         max_distance_km,
         extra_fee,
@@ -405,6 +416,7 @@ export async function createDeliveryZone(
         name:
           input.name,
 
+        manual_areas: input.manualAreas,
         min_distance_km:
           input.minDistanceKm,
 
@@ -449,6 +461,7 @@ export async function updateDeliveryZone(
         name:
           input.name,
 
+        manual_areas: input.manualAreas,
         min_distance_km:
           input.minDistanceKm,
 

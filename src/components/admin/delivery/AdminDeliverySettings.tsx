@@ -52,6 +52,7 @@ import {
 } from '../../../hooks/useCurrency';
 
 interface ZoneFormState {
+  manualAreas: string;
   name: string;
 
   minDistanceKm: string;
@@ -67,6 +68,7 @@ interface ZoneFormState {
 
 const INITIAL_ZONE_FORM:
   ZoneFormState = {
+  manualAreas: '',
   name: '',
 
   minDistanceKm:
@@ -158,6 +160,7 @@ export function AdminDeliverySettings() {
       true,
     );
 
+  const [googlePlacesEnabled, setGooglePlacesEnabled] = useState(true);
   const [pickupEnabled, setPickupEnabled] =
     useState(true);
 
@@ -271,6 +274,7 @@ export function AdminDeliverySettings() {
               getFulfillmentScheduleWindows(),
             ]);
 
+          setGooglePlacesEnabled(loadedSettings.googlePlacesEnabled);
           setDeliveryEnabled(
             loadedSettings.isEnabled,
           );
@@ -407,7 +411,7 @@ export function AdminDeliverySettings() {
     }
 
     if (
-      deliveryEnabled &&
+      deliveryEnabled && googlePlacesEnabled &&
       (
         businessLatitude === null ||
         businessLongitude === null ||
@@ -428,6 +432,7 @@ export function AdminDeliverySettings() {
       );
 
       await saveDeliverySettings({
+        googlePlacesEnabled,
         businessLatitude,
 
         businessLongitude,
@@ -606,6 +611,7 @@ export function AdminDeliverySettings() {
     );
 
     setZoneForm({
+      manualAreas: zone.manualAreas,
       name:
         zone.name,
 
@@ -762,6 +768,13 @@ export function AdminDeliverySettings() {
       return;
     }
 
+    const areas = zoneForm.manualAreas.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+    if (areas.some(line => !/^\d{5} \S/.test(line))) {
+      Alert.alert('Cobertura manual', 'Usa una línea por colonia, por ejemplo 12345 Centro.');
+      return;
+    }
+    const manualAreas = areas.join('\n');
+
     try {
       setIsProcessing(
         true,
@@ -773,6 +786,7 @@ export function AdminDeliverySettings() {
         await updateDeliveryZone(
           selectedZone.id,
           {
+            manualAreas,
             name:
               cleanName,
 
@@ -792,6 +806,7 @@ export function AdminDeliverySettings() {
         );
       } else {
         await createDeliveryZone({
+          manualAreas,
           name:
             cleanName,
 
@@ -1354,7 +1369,12 @@ export function AdminDeliverySettings() {
               </Text>
             </View>
 
-            <GooglePlaceSearch
+            <Text style={styles.inputLabel}>Buscar direcciones con Google Maps</Text>
+            <Switch value={googlePlacesEnabled} onValueChange={setGooglePlacesEnabled} disabled={isProcessing} />
+            <Text style={styles.infoCalloutText}>
+              Para recibir pedidos manuales, configura las colonias en cada zona de reparto.
+            </Text>
+            {googlePlacesEnabled && <GooglePlaceSearch
               initialValue=""
               disabled={isProcessing}
               placeholder={businessAddress ? 'Buscar otra ubicación...' : 'Buscar negocio o dirección...'}
@@ -1364,7 +1384,7 @@ export function AdminDeliverySettings() {
                 setBusinessAddress(place.formattedAddress || place.displayName);
                 setBusinessPlaceId(place.placeId);
               }}
-            />
+            />}
 
             {!!businessAddress && businessLatitude !== null && businessLongitude !== null ? (
               <View style={styles.locationSelectedCard}>
@@ -1743,6 +1763,18 @@ export function AdminDeliverySettings() {
                       !isProcessing
                     }
                   />
+                </View>
+
+                <View style={styles.modalField}>
+                  <Text style={styles.inputLabel}>Cobertura manual (opcional)</Text>
+                  <Text style={styles.infoCalloutText}>
+                    Una colonia por línea, con código postal. Solo incluye colonias completas.
+                    Si dos zonas activas coinciden, se bloqueará el pedido manual.
+                  </Text>
+                  <TextInput multiline style={[styles.input, {minHeight: 90}]}
+                    placeholder="12345 Centro" placeholderTextColor="#777777"
+                    editable={!isProcessing} value={zoneForm.manualAreas}
+                    onChangeText={manualAreas => setZoneForm(current => ({...current, manualAreas}))} />
                 </View>
 
                 <View
