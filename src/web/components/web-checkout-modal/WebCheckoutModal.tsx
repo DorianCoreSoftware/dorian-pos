@@ -1,3 +1,6 @@
+import { ManualNeighborhood } from '../../../components/common/ManualNeighborhood';
+import { DeliveryAddressMode } from '../../../components/common/DeliveryAddressMode';
+import { useDeliveryAddress } from '../../../hooks/useDeliveryAddress';
 
 
 import React, {
@@ -241,16 +244,18 @@ export default function WebCheckoutModal({
     useState(false);
 
   const [
-    deliveryQuote,
+    coordinateQuote,
     setDeliveryQuote,
   ] =
     useState<DeliveryQuote | null>(
       null,
     );
 
-  const hasSelectedGooglePlace =
-    delivery.latitude !== null &&
-    delivery.longitude !== null;
+  const address = useDeliveryAddress(visible && fulfillmentType === 'delivery', delivery);
+  const located = delivery.latitude !== null && delivery.longitude !== null;
+  const manual = address.editing && !located;
+  const deliveryQuote = located ? coordinateQuote : address.quote;
+  const hasSelectedGooglePlace = located || manual;
 
   const [
     isQuotingDelivery,
@@ -776,11 +781,13 @@ export default function WebCheckoutModal({
       null,
     );
 
+    if (savedAddress.latitude === null || savedAddress.longitude === null) {
+      address.setManual(true);
+      return;
+    }
+    address.setManual(false);
     try {
-      setIsQuotingDelivery(
-        true,
-      );
-
+      setIsQuotingDelivery(true);
       const quote =
         await getDeliveryQuote(
           savedAddress.latitude,
@@ -853,7 +860,7 @@ export default function WebCheckoutModal({
           .trim()
       ) {
         next.street =
-          'Selecciona una dirección válida en Google Maps.';
+          'Ingresa una dirección válida.';
       }
 
       if (
@@ -906,14 +913,9 @@ export default function WebCheckoutModal({
       fulfillmentType ===
       'delivery'
     ) {
-      if (
-        delivery.latitude ===
-        null ||
-        delivery.longitude ===
-        null
-      ) {
+      if (!hasSelectedGooglePlace) {
         setDeliveryQuoteError(
-          'Selecciona una dirección válida en Google Maps.',
+          'Ingresa una dirección válida.',
         );
 
         return;
@@ -1414,15 +1416,23 @@ export default function WebCheckoutModal({
                         1000,
                     }}
                   >
-                    <GooglePlaceAutocomplete
-                      disabled={
-                        submitting ||
-                        isQuotingDelivery
-                      }
-                      onPlaceSelected={
-                        handleGooglePlaceSelected
-                      }
-                    />
+                    <DeliveryAddressMode
+                      address={address}
+                      manual={manual}
+                      disabled={submitting || isQuotingDelivery}
+                      onSwitch={() => {
+                        setDeliveryQuote(null);
+                        setDeliveryQuoteError(null);
+                        setDelivery(current => ({...current, latitude: null, longitude: null}));
+                        address.setManual(!manual);
+                      }}
+                    >
+                      <GooglePlaceAutocomplete
+                        disabled={submitting || isQuotingDelivery}
+                        onUnavailable={address.unavailable}
+                        onPlaceSelected={handleGooglePlaceSelected}
+                      />
+                    </DeliveryAddressMode>
                   </View>
 
                   {isQuotingDelivery && (
@@ -1453,7 +1463,8 @@ export default function WebCheckoutModal({
                         value={delivery.street}
                         maxLength={100}
                         error={errors.street}
-                        editable={false}
+                        editable={manual}
+                        onChangeText={value => updateDeliveryField('street', value)}
                       />
 
                       <View
@@ -1471,7 +1482,8 @@ export default function WebCheckoutModal({
                             error={
                               errors.exteriorNumber
                             }
-                            editable={false}
+                            editable={manual}
+                            onChangeText={value => updateDeliveryField('exteriorNumber', value)}
                           />
                         </View>
 
@@ -1497,25 +1509,29 @@ export default function WebCheckoutModal({
                       </View>
 
                       <FormInput
-                        label="Colonia"
-                        value={
-                          delivery.neighborhood
-                        }
-                        maxLength={100}
-                        error={
-                          errors.neighborhood
-                        }
-                        editable={false}
+                        label="Código postal"
+                        value={delivery.postalCode}
+                        maxLength={5}
+                        editable={manual}
+                        onChangeText={value => {
+                          const code = value.replace(/\D/g, '').slice(0, 5);
+                          if (code !== delivery.postalCode) {
+                            updateDeliveryField('postalCode', code);
+                            updateDeliveryField('neighborhood', '');
+                          }
+                        }}
                       />
 
-                      <FormInput
-                        label="Código postal"
-                        value={
-                          delivery.postalCode
-                        }
-                        maxLength={5}
-                        editable={false}
-                      />
+                      {manual ? (
+                        <ManualNeighborhood
+                          postalCode={delivery.postalCode}
+                          value={delivery.neighborhood}
+                          onSelect={name => updateDeliveryField('neighborhood', name)}
+                        />
+                      ) : (
+                        <FormInput label="Colonia" value={delivery.neighborhood} editable={false}
+                          error={errors.neighborhood} onChangeText={() => {}} />
+                      )}
 
                       {isQuotingDelivery && (
                         <View
@@ -1939,8 +1955,9 @@ export default function WebCheckoutModal({
                     styles.confirmButtonText
                   }
                 >
-                  {fulfillmentType ===
-                    'delivery' &&
+                  {fulfillmentType === 'delivery' && manual && !deliveryQuote
+                    ? address.buttonLabel
+                    : fulfillmentType === 'delivery' &&
                     deliveryQuote &&
                     !deliveryQuote.available
                     ? 'Fuera de cobertura'

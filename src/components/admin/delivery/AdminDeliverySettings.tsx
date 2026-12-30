@@ -1,3 +1,5 @@
+import { DeliveryAreaCatalog } from './DeliveryAreaCatalog';
+import { areaLines } from '../../../services/manualAreas';
 import { useBusiness } from '../../../context/BusinessContext';
 
 import React, {
@@ -52,6 +54,9 @@ import {
 } from '../../../hooks/useCurrency';
 
 interface ZoneFormState {
+  areaCode: string;
+  areaName: string;
+  manualAreas: string;
   name: string;
 
   minDistanceKm: string;
@@ -67,6 +72,8 @@ interface ZoneFormState {
 
 const INITIAL_ZONE_FORM:
   ZoneFormState = {
+  areaCode: '', areaName: '',
+  manualAreas: '',
   name: '',
 
   minDistanceKm:
@@ -158,6 +165,7 @@ export function AdminDeliverySettings() {
       true,
     );
 
+  const [googlePlacesEnabled, setGooglePlacesEnabled] = useState(true);
   const [pickupEnabled, setPickupEnabled] =
     useState(true);
 
@@ -271,6 +279,7 @@ export function AdminDeliverySettings() {
               getFulfillmentScheduleWindows(),
             ]);
 
+          setGooglePlacesEnabled(loadedSettings.googlePlacesEnabled);
           setDeliveryEnabled(
             loadedSettings.isEnabled,
           );
@@ -407,7 +416,7 @@ export function AdminDeliverySettings() {
     }
 
     if (
-      deliveryEnabled &&
+      deliveryEnabled && googlePlacesEnabled &&
       (
         businessLatitude === null ||
         businessLongitude === null ||
@@ -428,6 +437,7 @@ export function AdminDeliverySettings() {
       );
 
       await saveDeliverySettings({
+        googlePlacesEnabled,
         businessLatitude,
 
         businessLongitude,
@@ -591,6 +601,35 @@ export function AdminDeliverySettings() {
     );
   }
 
+  function assignedZone(area: string, exceptId = selectedZone?.id) {
+    return zones.find(zone => zone.id !== exceptId && zone.isActive &&
+      areaLines(zone.manualAreas).some(line => line.toLowerCase() === area.toLowerCase()));
+  }
+
+  const pendingArea = zoneForm.areaCode + ' ' + zoneForm.areaName.trim().replace(/\s+/g, ' ');
+  const duplicate = zoneForm.isActive && assignedZone(pendingArea);
+  const areaHint = duplicate ? 'Esta colonia ya pertenece a ' + duplicate.name
+    : areaLines(zoneForm.manualAreas).some(area => area.toLowerCase() === pendingArea.toLowerCase())
+      ? 'La colonia ya está en esta zona.'
+      : 'Pulsa Agregar colonia antes de guardar la zona.';
+
+  function addArea() {
+    const name = zoneForm.areaName.trim().replace(/\s+/g, ' ');
+    if (!/^\d{5}$/.test(zoneForm.areaCode) || !name) {
+      Alert.alert('Faltan datos', 'Ingresa un código postal de 5 dígitos y el nombre de la colonia.');
+      return;
+    }
+    const entry = zoneForm.areaCode + ' ' + name;
+    const areas = areaLines(zoneForm.manualAreas);
+    const owner = zoneForm.isActive && assignedZone(entry);
+    if (owner || areas.some(line => line.toLowerCase() === entry.toLowerCase())) {
+      Alert.alert('Colonia duplicada', owner ? 'Ya pertenece a ' + owner.name : 'Ya está en esta zona.');
+      return;
+    }
+    setZoneForm(current => ({...current, areaCode: '', areaName: '',
+      manualAreas: [...areas, entry].join('\n')}));
+  }
+
   function openEditZone(
     zone:
       DeliveryZone,
@@ -606,6 +645,8 @@ export function AdminDeliverySettings() {
     );
 
     setZoneForm({
+      areaCode: '', areaName: '',
+      manualAreas: zone.manualAreas,
       name:
         zone.name,
 
@@ -762,6 +803,17 @@ export function AdminDeliverySettings() {
       return;
     }
 
+    if (zoneForm.areaCode || zoneForm.areaName.trim()) {
+      Alert.alert('Colonia pendiente', 'Pulsa Agregar colonia o limpia los dos campos antes de guardar.');
+      return;
+    }
+    const areas = areaLines(zoneForm.manualAreas);
+    if (zoneForm.isActive && areas.some(area => assignedZone(area))) {
+      Alert.alert('Cobertura duplicada', 'Una de las colonias ya pertenece a otra zona activa.');
+      return;
+    }
+    const manualAreas = areas.join('\n');
+
     try {
       setIsProcessing(
         true,
@@ -773,6 +825,7 @@ export function AdminDeliverySettings() {
         await updateDeliveryZone(
           selectedZone.id,
           {
+            manualAreas,
             name:
               cleanName,
 
@@ -792,6 +845,7 @@ export function AdminDeliverySettings() {
         );
       } else {
         await createDeliveryZone({
+          manualAreas,
           name:
             cleanName,
 
@@ -859,6 +913,11 @@ export function AdminDeliverySettings() {
   ): void {
     const nextState =
       !zone.isActive;
+
+    if (nextState && areaLines(zone.manualAreas).some(area => assignedZone(area, zone.id))) {
+      Alert.alert('Cobertura duplicada', 'Edita la zona y quita las colonias que ya pertenecen a otra zona activa.');
+      return;
+    }
 
     Alert.alert(
       nextState
@@ -1354,7 +1413,12 @@ export function AdminDeliverySettings() {
               </Text>
             </View>
 
-            <GooglePlaceSearch
+            <Text style={styles.inputLabel}>Buscar direcciones con Google Maps</Text>
+            <Switch value={googlePlacesEnabled} onValueChange={setGooglePlacesEnabled} disabled={isProcessing} />
+            <Text style={styles.infoCalloutText}>
+              Para recibir pedidos manuales, configura las colonias en cada zona de reparto.
+            </Text>
+            {googlePlacesEnabled && <GooglePlaceSearch
               initialValue=""
               disabled={isProcessing}
               placeholder={businessAddress ? 'Buscar otra ubicación...' : 'Buscar negocio o dirección...'}
@@ -1364,7 +1428,7 @@ export function AdminDeliverySettings() {
                 setBusinessAddress(place.formattedAddress || place.displayName);
                 setBusinessPlaceId(place.placeId);
               }}
-            />
+            />}
 
             {!!businessAddress && businessLatitude !== null && businessLongitude !== null ? (
               <View style={styles.locationSelectedCard}>
@@ -1743,6 +1807,47 @@ export function AdminDeliverySettings() {
                       !isProcessing
                     }
                   />
+                </View>
+
+                <View style={styles.modalField}>
+                  <Text style={styles.inputLabel}>Cobertura manual (opcional)</Text>
+                  <Text style={styles.infoCalloutText}>
+                    Agrega solo colonias completas. Se aplicará la tarifa de esta zona.
+                  </Text>
+                  {isZoneModalVisible && (
+                    <DeliveryAreaCatalog zones={zones} selectedId={selectedZone?.id}
+                      disabled={isProcessing} manualAreas={zoneForm.manualAreas}
+                      onAdd={lines => setZoneForm(current => ({
+                        ...current,
+                        manualAreas: Array.from(new Set([...areaLines(current.manualAreas), ...lines])).join('\n'),
+                      }))} />
+                  )}
+                  {areaLines(zoneForm.manualAreas).map((area, index) => (
+                    <View key={index} style={{flexDirection: 'row', alignItems: 'center', paddingVertical: 10}}>
+                      <Text style={{color: businessTheme.text, flex: 1}}>{area}</Text>
+                      <TouchableOpacity disabled={isProcessing} accessibilityLabel={'Quitar ' + area}
+                        onPress={() => setZoneForm(current => ({...current,
+                          manualAreas: areaLines(current.manualAreas).filter((_, i) => i !== index).join('\n')}))}>
+                        <Text style={{color: businessTheme.danger, padding: 8}}>Quitar</Text>
+                      </TouchableOpacity>
+                    </View>
+                  ))}
+                  <Text style={styles.inputLabel}>Código postal</Text>
+                  <TextInput style={styles.input} keyboardType="number-pad" maxLength={5}
+                    placeholder="38600" placeholderTextColor={businessTheme.textMuted}
+                    editable={!isProcessing} value={zoneForm.areaCode}
+                    onChangeText={text => setZoneForm(current => ({...current, areaCode: text.replace(/\D/g, '')}))} />
+                  <Text style={styles.inputLabel}>Colonia</Text>
+                  <TextInput style={styles.input} maxLength={100} placeholder="Centro"
+                    placeholderTextColor={businessTheme.textMuted} editable={!isProcessing}
+                    value={zoneForm.areaName} onChangeText={areaName => setZoneForm(current => ({...current, areaName}))} />
+                  {!!(zoneForm.areaCode || zoneForm.areaName) && (
+                    <Text style={{color: businessTheme.textMuted, marginTop: 8}}>{areaHint}</Text>
+                  )}
+                  <TouchableOpacity disabled={isProcessing} onPress={addArea}
+                    style={{padding: 12, marginTop: 10, borderRadius: 10, borderWidth: 1, borderColor: businessTheme.primary}}>
+                    <Text style={{color: businessTheme.primary, fontWeight: '700', textAlign: 'center'}}>+ Agregar colonia</Text>
+                  </TouchableOpacity>
                 </View>
 
                 <View

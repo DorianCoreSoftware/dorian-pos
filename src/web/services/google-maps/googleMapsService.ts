@@ -119,13 +119,19 @@ function bootstrapGoogleMaps(
                   script.defer =
                     true;
 
+                  const timeout = setTimeout(() => {
+                    script.remove();
+                    scriptReject(new Error('Google Maps no responde.'));
+                  }, 8500);
                   mapsObject.__ib__ =
                     () => {
+                      clearTimeout(timeout);
                       scriptResolve();
                     };
 
                   script.onerror =
                     () => {
+                      clearTimeout(timeout);
                       scriptReject(
                         new Error(
                           'No se pudo cargar Google Maps.',
@@ -168,6 +174,7 @@ function bootstrapGoogleMaps(
             };
         }
 
+        const bootstrap = mapsObject.importLibrary;
         mapsObject
           .importLibrary(
             'places',
@@ -176,7 +183,11 @@ function bootstrapGoogleMaps(
             () => resolve(),
           )
           .catch(
-            reject,
+            (error: unknown) => {
+              if (mapsObject.importLibrary === bootstrap) delete mapsObject.importLibrary;
+              googleMapsPromise = null;
+              reject(error);
+            },
           );
       },
     );

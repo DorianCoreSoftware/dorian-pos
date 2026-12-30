@@ -1545,9 +1545,7 @@ export default function WebMenuScreen({
           getSavedWebCustomerSessionToken();
 
         if (
-          token &&
-          data.deliveryDetails.latitude !== null &&
-          data.deliveryDetails.longitude !== null
+          token
         ) {
           try {
             const savedAddress =

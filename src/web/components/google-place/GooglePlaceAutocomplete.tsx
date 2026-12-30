@@ -1,3 +1,4 @@
+import { withPlacesTimeout } from '../../../services/placesTimeout';
 import React, {
     useEffect,
     useRef,
@@ -44,9 +45,12 @@ function getAddressComponent(
 
 export default function GooglePlaceAutocomplete({
     disabled = false,
+    onUnavailable,
     onPlaceSelected,
 }: GooglePlaceAutocompleteProps) {
   const { theme: businessTheme } = useBusiness();
+    const selected = useRef(onPlaceSelected);
+    selected.current = onPlaceSelected;
     const containerRef =
         useRef<HTMLDivElement | null>(
             null,
@@ -82,7 +86,7 @@ export default function GooglePlaceAutocomplete({
                 const {
                     PlaceAutocompleteElement,
                 } =
-                    await loadPlacesLibrary();
+                    await withPlacesTimeout(loadPlacesLibrary());
 
                 if (
                     !isMounted ||
@@ -103,6 +107,9 @@ export default function GooglePlaceAutocomplete({
                         ],
                     });
 
+                autocomplete.addEventListener('gmp-error', () => {
+                    if (isMounted) onUnavailable?.();
+                });
                 autocomplete.placeholder =
                     'Buscar dirección en Acámbaro';
 
@@ -125,13 +132,14 @@ export default function GooglePlaceAutocomplete({
                             const place =
                                 prediction.toPlace();
 
-                            await place.fetchFields({
+                            await withPlacesTimeout(place.fetchFields({
                                 fields: [
                                     'formattedAddress',
                                     'location',
                                     'addressComponents',
                                 ],
-                            });
+                            }));
+                            if (!isMounted) return;
 
                             const latitude =
                                 place.location?.lat();
@@ -145,6 +153,7 @@ export default function GooglePlaceAutocomplete({
                                 typeof longitude !==
                                 'number'
                             ) {
+                                onUnavailable?.();
                                 setError(
                                     'No pudimos obtener la ubicación de esa dirección.',
                                 );
@@ -191,7 +200,7 @@ export default function GooglePlaceAutocomplete({
                                     'postal_code',
                                 );
 
-                            onPlaceSelected({
+                            selected.current({
                                 formattedAddress:
                                     place.formattedAddress ??
                                     '',
@@ -205,6 +214,7 @@ export default function GooglePlaceAutocomplete({
                                 postalCode,
                             });
                         } catch (selectionError) {
+                            if (isMounted) onUnavailable?.();
                             console.error(
                                 'Error seleccionando dirección:',
                                 selectionError,
@@ -223,6 +233,7 @@ export default function GooglePlaceAutocomplete({
                         autocomplete,
                     );
             } catch (loadError) {
+                if (isMounted) onUnavailable?.();
                 console.error(
                     'Error cargando Google Places:',
                     loadError,
@@ -249,9 +260,17 @@ export default function GooglePlaceAutocomplete({
             }
         }
 
+        const mapsWindow = window as Window & {gm_authFailure?: () => void};
+        const previous = mapsWindow.gm_authFailure;
+        const authFailure = () => {
+            if (isMounted) onUnavailable?.();
+            previous?.();
+        };
+        mapsWindow.gm_authFailure = authFailure;
         void initialize();
 
         return () => {
+            if (mapsWindow.gm_authFailure === authFailure) mapsWindow.gm_authFailure = previous;
             isMounted =
                 false;
 
@@ -264,7 +283,7 @@ export default function GooglePlaceAutocomplete({
             }
         };
     }, [
-        onPlaceSelected,
+        onUnavailable,
     ]);
 
     return (
