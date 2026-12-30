@@ -4,38 +4,9 @@ export const localStyles = StyleSheet.create({
   center: { minHeight: 300, alignItems: 'center', justifyContent: 'center' },
   scrollContainer: { flex: 1, width: '100%' },
   container: {
-    flex: 1,
-    paddingBottom: 28,
-  },
-  accordion: {
-    marginBottom: 12,
-    borderWidth: 1,
-    borderRadius: 18,
-    overflow: 'hidden',
-  },
-  accordionHeader: {
-    minHeight: 66,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexGrow: 1,
     gap: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 13,
-  },
-  accordionTitle: {
-    fontSize: 15,
-    lineHeight: 19,
-    fontWeight: '900',
-  },
-  accordionSubtitle: {
-    marginTop: 3,
-    fontSize: 10,
-    lineHeight: 15,
-  },
-  accordionChevron: { width: 28, textAlign: 'center', fontSize: 24, fontWeight: '900' },
-  accordionContent: {
-    padding: 14,
-    borderTopWidth: 1,
+    paddingBottom: 28,
   },
   title: {
     fontSize: 26,

@@ -4,11 +4,10 @@ import React, {
   useState,
 } from 'react';
 
-import { Text } from '../../context/AppZoom';
+import { Text, TextInput } from '../../context/AppZoom';
 import {
   Modal,
   ScrollView,
-  StyleSheet,
   TouchableOpacity,
   useWindowDimensions,
   View,
@@ -16,7 +15,6 @@ import {
 
 import {
   SafeAreaView,
-  useSafeAreaInsets,
 } from 'react-native-safe-area-context';
 
 import {
@@ -79,9 +77,7 @@ import {
   useAuth,
 } from '../../context/AuthContext';
 
-import {
-  styles,
-} from './AdminScreen.styles';
+
 import { AdminDashboard } from '../../components/admin/dashboard/AdminDashboard';
 import { AdminRefundSettings } from '../../components/admin/refunds/AdminRefundSettings';
 import { AdminWebBanners } from '../../components/admin/web-banners/AdminWebBanners';
@@ -181,15 +177,8 @@ export function AdminScreen({
   onModifiersChanged,
   forceSectionSelector = false,
 }: AdminScreenProps) {
-  const {
-    width,
-    height:
-      windowHeight,
-  } = useWindowDimensions();
-
-  const insets =
-    useSafeAreaInsets();
-
+  const { width } = useWindowDimensions();
+  const [search, setSearch] = useState('');
   const {
     business,
     theme,
@@ -203,8 +192,7 @@ export function AdminScreen({
     width < 700;
 
   const useSectionSelector =
-    isPhone ||
-    forceSectionSelector;
+    width < 1024 || forceSectionSelector;
 
   const [
     activeSection,
@@ -304,7 +292,7 @@ export function AdminScreen({
               key:
                 'dashboard',
               label:
-                'DASHBOARD',
+                'RESUMEN',
               icon:
                 '📈',
             },
@@ -636,6 +624,7 @@ export function AdminScreen({
       section:
         AdminSection,
     ): void => {
+      setSearch('');
       setActiveSection(
         section,
       );
@@ -938,532 +927,75 @@ export function AdminScreen({
       return null;
     };
 
-  const renderDesktopTab =
-    (
-      option:
-        AdminSectionOption,
-    ) => {
-      const isActive =
-        activeSection ===
-        option.key;
 
-      return (
-        <TouchableOpacity
-          key={
-            option.key
-          }
-          style={[
-            styles.sectionTab,
-            {
-              borderColor:
-                isActive
-                  ? theme.primary
-                  : theme.border,
-              backgroundColor:
-                isActive
-                  ? theme.surfaceAlt
-                  : theme.surface,
-            },
-          ]}
-          onPress={() =>
-            handleSelectSection(
-              option.key,
-            )
-          }
-        >
-          <View
-            style={
-              styles.sectionTabContent
-            }
-          >
-            <Text
-              style={[
-                styles.sectionTabText,
-                {
-                  color:
-                    isActive
-                      ? theme.primary
-                      : theme.textMuted,
-                },
-              ]}
-            >
-              {option.label}
-            </Text>
-
-            {
-              option.badge &&
-              option.badge >
-                0
-                ? (
-                  <View
-                    style={[
-                      styles.sectionBadge,
-                      {
-                        backgroundColor:
-                          theme.primary,
-                      },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.sectionBadgeText,
-                        {
-                          color:
-                            theme.background,
-                        },
-                      ]}
-                    >
-                      {
-                        option.badge >
-                        99
-                          ? '99+'
-                          : option.badge
-                      }
-                    </Text>
-                  </View>
-                )
-                : null
-            }
-          </View>
-        </TouchableOpacity>
-      );
-    };
-
-  return (
-    <View
-      style={[
-        styles.container,
-        isPhone &&
-        styles.containerPhone,
-        {
-          backgroundColor:
-            theme.background,
-        },
-      ]}
-    >
-
-      <View
-        style={[
-          styles.header,
-          isPhone &&
-          styles.headerPhone,
-        ]}
-      >
-
-        <Text
-          style={[
-            styles.title,
-            isPhone &&
-            styles.titlePhone,
-            {
-              color:
-                theme.text,
-            },
-          ]}
-        >
-          Administración
-        </Text>
-
-        <Text
-          style={[
-            styles.subtitle,
-            isPhone &&
-            styles.subtitlePhone,
-            {
-              color:
-                theme.textMuted,
-            },
-          ]}
-        >
-          Configuración del punto de venta{' '}
-          {businessName}
-        </Text>
-
-        <Text
-          style={{
-            marginTop: 4,
-            color: theme.textMuted,
-            fontSize: isPhone ? 11 : 12,
-            fontWeight: '600',
-          }}
-        >
-          {appVersionLabel}
-        </Text>
-      </View>
-
-      {useSectionSelector ? (
-        <TouchableOpacity
-          style={[
-            styles.mobileSectionSelector,
-            {
-              borderColor:
-                theme.border,
-              backgroundColor:
-                theme.surface,
-            },
-          ]}
-          onPress={() =>
-            setSectionSelectorVisible(
-              true,
-            )
-          }
-        >
-          <View
-            style={
-              styles.mobileSectionSelectorLeft
-            }
-          >
-            <Text
-              style={
-                styles.mobileSectionIcon
-              }
-            >
-              {activeSectionOption
-                ?.icon ??
-                '⚙️'}
-            </Text>
-
-            <View
-              style={
-                styles.mobileSectionTextContainer
-              }
-            >
-              <Text
-                style={[
-                  styles.mobileSectionLabel,
-                  {
-                    color:
-                      theme.textMuted,
-                  },
-                ]}
-              >
-                SECCIÓN
-              </Text>
-
-              <Text
-                style={[
-                  styles.mobileSectionValue,
-                  {
-                    color:
-                      theme.text,
-                  },
-                ]}
-              >
-                {
-                  activeSectionOption
-                    ?.label ??
-                  'DASHBOARD'
-                }
-                {
-                  activeSectionOption
-                    ?.badge &&
-                  activeSectionOption
-                    .badge >
-                    0
-                    ? ` (${activeSectionOption.badge})`
-                    : ''
-                }
-              </Text>
-            </View>
-          </View>
-
-          <Text
-            style={[
-              styles.mobileSectionChevron,
-              {
-                color:
-                  theme.primary,
-              },
-            ]}
-          >
-            ▼
-          </Text>
-        </TouchableOpacity>
-      ) : (
-        <View
-          style={
-            styles.tabsContainer
-          }
-        >
-          {availableSections.map(
-            renderDesktopTab,
-          )}
+  const normalize = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  const groups: Record<string, AdminSection[]> = {
+    'Operación': ['dashboard', 'inventory', 'purchases', 'events', 'delivery', 'hours'],
+    'Catálogo': ['products', 'categories', 'modifiers', 'menu-pdf', 'promotions'],
+    'Clientes y web': ['crm', 'marketing', 'loyalty', 'feedback', 'web-banners', 'ai-orders', 'ai-inbox'],
+    'Equipo': ['users', 'attendance', 'payroll'],
+    'Finanzas': ['reports', 'payments', 'expenses', 'invoicing', 'refunds'],
+    'Configuración': ['business', 'printer', 'notifications'],
+  };
+  const results = availableSections.filter(item => normalize(item.label + ' ' + item.key).includes(normalize(search)));
+  const directory = (
+    <View style={{flex: 1, padding: 12, gap: 10, backgroundColor: theme.surface}}>
+      <View style={{flexDirection: 'row', alignItems: 'center', gap: 8}}>
+        <View style={{flex: 1}}>
+          <Text style={{color: theme.text, fontSize: 18, fontWeight: '900'}}>Administración</Text>
+          <Text numberOfLines={1} style={{color: theme.textMuted, marginTop: 3}}>{businessName}</Text>
         </View>
-      )}
-
-      <View
-        style={
-          styles.content
-        }
-      >
-        {renderContent()}
+        {useSectionSelector && <TouchableOpacity accessibilityLabel="Cerrar" onPress={() => setSectionSelectorVisible(false)}>
+          <Text style={{color: theme.text, fontSize: 24, padding: 8}}>×</Text>
+        </TouchableOpacity>}
       </View>
-
-      <Modal
-        visible={
-          sectionSelectorVisible
-        }
-        transparent
-        animationType="fade"
-        onRequestClose={() =>
-          setSectionSelectorVisible(
-            false,
-          )
-        }
-      >
-
-        <SafeAreaView
-            edges={[
-              'top',
-              'bottom',
-            ]}
-            style={
-              styles.modalBackdrop
-            }
-          >
-            <TouchableOpacity
-              style={
-                StyleSheet.absoluteFillObject
-              }
-              activeOpacity={1}
-              onPress={() =>
-                setSectionSelectorVisible(
-                  false,
-                )
-              }
-            />
-
-            <View
-              style={[
-                styles.mobileMenuCard,
-                {
-                  width:
-                    '100%',
-                  maxWidth:
-                    520,
-                  height:
-                    Math.max(
-                      320,
-                      Math.min(
-                        windowHeight -
-                          Math.max(
-                            16,
-                            insets.top,
-                          ) -
-                          Math.max(
-                            28,
-                            insets.bottom + 20,
-                          ) -
-                          24,
-                        windowHeight *
-                          0.88,
-                      ),
-                    ),
-                  alignSelf:
-                    'center',
-                  borderRadius:
-                    22,
-                  backgroundColor:
-                    theme.surface,
-                  borderColor:
-                    theme.border,
-                },
-              ]}
-            >
-              <View
-                style={[
-                  styles.mobileMenuHeader,
-                  {
-                    borderBottomColor:
-                      theme.border,
-                  },
-                ]}
-              >
-                <View
-                  style={
-                    styles.mobileMenuHeaderText
-                  }
-                >
-
-                  <Text
-                    style={[
-                      styles.mobileMenuTitle,
-                      {
-                        color:
-                          theme.text,
-                      },
-                    ]}
-                  >
-                    Administración
-                  </Text>
-
-                  <Text
-                    style={[
-                      styles.mobileMenuSubtitle,
-                      {
-                        color:
-                          theme.textMuted,
-                      },
-                    ]}
-                  >
-                    Selecciona una sección
-                  </Text>
-                </View>
-
-                <TouchableOpacity
-                  style={[
-                    styles.mobileMenuClose,
-                    {
-                      backgroundColor:
-                        theme.surfaceAlt,
-                    },
-                  ]}
-                  onPress={() =>
-                    setSectionSelectorVisible(
-                      false,
-                    )
-                  }
-                >
-
-                  <Text
-                    style={[
-                      styles.mobileMenuCloseText,
-                      {
-                        color:
-                          theme.text,
-                      },
-                    ]}
-                  >
-                    ✕
-                  </Text>
-                </TouchableOpacity>
-              </View>
-
-              <ScrollView
-                style={
-                  styles.mobileMenuList
-                }
-                contentContainerStyle={[
-                  styles.mobileMenuListContent,
-                  {
-                    paddingBottom:
-                      Math.max(
-                        56,
-                        insets.bottom + 44,
-                      ),
-                  },
-                ]}
-                showsVerticalScrollIndicator
-                persistentScrollbar
-                nestedScrollEnabled
-                bounces={false}
-              >
-                {availableSections.map(
-                  option => {
-                    const isActive =
-                      activeSection ===
-                      option.key;
-
-                    return (
-                      <TouchableOpacity
-                        key={
-                          option.key
-                        }
-                        style={[
-                          styles.mobileMenuOption,
-                          {
-                            borderColor:
-                              isActive
-                                ? theme.primary
-                                : theme.border,
-                            backgroundColor:
-                              isActive
-                                ? theme.surfaceAlt
-                                : theme.surface,
-                          },
-                        ]}
-                        onPress={() =>
-                          handleSelectSection(
-                            option.key,
-                          )
-                        }
-                      >
-                        <Text
-                          style={
-                            styles.mobileMenuOptionIcon
-                          }
-                        >
-                          {option.icon}
-                        </Text>
-
-                        <Text
-                          style={[
-                            styles.mobileMenuOptionText,
-                            {
-                              color:
-                                isActive
-                                  ? theme.primary
-                                  : theme.text,
-                            },
-                          ]}
-                        >
-                          {option.label}
-                        </Text>
-
-                        {
-                          option.badge &&
-                          option.badge >
-                            0
-                            ? (
-                              <View
-                                style={[
-                                  styles.sectionBadge,
-                                  {
-                                    backgroundColor:
-                                      theme.primary,
-                                  },
-                                ]}
-                              >
-                                <Text
-                                  style={[
-                                    styles.sectionBadgeText,
-                                    {
-                                      color:
-                                        theme.background,
-                                    },
-                                  ]}
-                                >
-                                  {
-                                    option.badge >
-                                    99
-                                      ? '99+'
-                                      : option.badge
-                                  }
-                                </Text>
-                              </View>
-                            )
-                            : null
-                        }
-
-                        {isActive ? (
-                          <Text
-                            style={[
-                              styles.mobileMenuCheck,
-                              {
-                                color:
-                                  theme.primary,
-                              },
-                            ]}
-                          >
-                            ✓
-                          </Text>
-                        ) : null}
-                      </TouchableOpacity>
-                    );
-                  },
-                )}
-              </ScrollView>
+      <TextInput placeholder="Buscar módulo" accessibilityLabel="Buscar módulo" placeholderTextColor={theme.textMuted}
+        value={search} onChangeText={setSearch} style={{borderRadius: 14, minHeight: 46, paddingHorizontal: 12,
+          fontSize: 16, backgroundColor: theme.background, color: theme.text}} />
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{gap: 4, paddingBottom: 24}}>
+        {!results.length && <Text style={{color: theme.textMuted}}>Sin coincidencias</Text>}
+        {Object.entries(groups).map(([label, keys]) => {
+          const options = results.filter(item => keys.includes(item.key));
+          return !options.length ? null : (
+            <View key={label}>
+              <Text style={{color: theme.textMuted, fontSize: 12, fontWeight: '800', margin: 10}}>{label.toUpperCase()}</Text>
+              {options.map(item => {
+                const selected = activeSection === item.key;
+                const color = selected ? theme.onPrimary : theme.text;
+                return (
+                  <TouchableOpacity key={item.key} accessibilityRole="button" accessibilityState={{selected}}
+                    onPress={() => handleSelectSection(item.key)}
+                    style={{flexDirection: 'row', alignItems: 'center', gap: 9, padding: 10, minHeight: 44,
+                      borderRadius: 12, backgroundColor: selected ? theme.primary : theme.surface}}>
+                    <Text style={{color}}>{item.icon}</Text>
+                    <Text style={{flex: 1, color, fontWeight: selected ? '900' : '600'}}>{item.label}</Text>
+                    {!!item.badge && <Text style={{color, fontWeight: '900'}}>{item.badge}</Text>}
+                  </TouchableOpacity>
+                );
+              })}
             </View>
+          );
+        })}
+      </ScrollView>
+      <Text style={{color: theme.textMuted, fontSize: 11}}>{appVersionLabel}</Text>
+    </View>
+  );
+  return (
+    <View style={{flex: 1, flexDirection: useSectionSelector ? 'column' : 'row', backgroundColor: theme.background}}>
+      {useSectionSelector ? (
+        <TouchableOpacity accessibilityRole="button" onPress={() => { setSearch(''); setSectionSelectorVisible(true); }}
+          style={{flexDirection: 'row', alignItems: 'center', padding: 14, gap: 10, backgroundColor: theme.surface}}>
+          <Text style={{color: theme.primary, fontSize: 20}}>☰</Text>
+          <Text style={{color: theme.text, flex: 1, fontWeight: '800'}}>{activeSectionOption?.label}</Text>
+          <Text style={{color: theme.primary, fontWeight: '700'}}>Módulos</Text>
+        </TouchableOpacity>
+      ) : <View style={{width: 242}}>{directory}</View>}
+      <View style={{flex: 1, minWidth: 0, padding: isPhone ? 8 : 16}}>{activeSectionOption?.key === activeSection && renderContent()}</View>
+      <Modal visible={useSectionSelector && sectionSelectorVisible} transparent animationType="fade"
+        onRequestClose={() => setSectionSelectorVisible(false)}>
+        <SafeAreaView style={{flex: 1, backgroundColor: 'rgba(0,0,0,0.65)', flexDirection: 'row'}}>
+          <View style={{width: '94%', maxWidth: 440}}>{directory}</View>
+          <TouchableOpacity style={{flex: 1}} accessibilityLabel="Cerrar" onPress={() => setSectionSelectorVisible(false)} />
         </SafeAreaView>
       </Modal>
     </View>

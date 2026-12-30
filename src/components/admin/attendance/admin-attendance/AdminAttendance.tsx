@@ -44,7 +44,6 @@ import { AdminAttendanceShiftDrafts } from '../admin-attendance-shift-drafts/Adm
 import { AdminAttendanceTrends } from '../admin-attendance-trends/AdminAttendanceTrends';
 
 import { localStyles } from './AdminAttendance.styles';
-import type { AttendanceSectionKey, AccordionSectionProps } from './AdminAttendance.types';
 function formatDateTime(value: string | null): string {
   if (!value) {
     return '—';
@@ -127,28 +126,6 @@ function parseEditorValue(value: string): string | null {
 
 
 
-function AccordionSection({
-  title,
-  subtitle,
-  open,
-  onToggle,
-  children,
-}: AccordionSectionProps) {
-  const { theme } = useBusiness();
-  return (
-    <View style={[localStyles.accordion, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-      <TouchableOpacity onPress={onToggle} activeOpacity={0.85} style={localStyles.accordionHeader}>
-        <View style={{ flex: 1 }}>
-          <Text style={[localStyles.accordionTitle, { color: theme.text }]}>{title}</Text>
-          <Text style={[localStyles.accordionSubtitle, { color: theme.textMuted }]}>{subtitle}</Text>
-        </View>
-        <Text style={[localStyles.accordionChevron, { color: theme.primary }]}>{open ? '−' : '+'}</Text>
-      </TouchableOpacity>
-      {open ? <View style={localStyles.accordionContent}>{children}</View> : null}
-    </View>
-  );
-}
-
 export function AdminAttendance() {
   const { theme } = useBusiness();
 
@@ -158,8 +135,26 @@ export function AdminAttendance() {
   const [search, setSearch] = useState('');
   const [onlyOpen, setOnlyOpen] = useState(false);
   const [visibleRecordCount, setVisibleRecordCount] = useState(25);
-  const [openSections, setOpenSections] = useState<Record<AttendanceSectionKey, boolean>>({ rules: false, people: false, planning: false, monitoring: false, closing: false, operations: false });
-  const toggleSection = (key: AttendanceSectionKey): void => setOpenSections(current => ({ ...current, [key]: !current[key] }));
+  const [area, setArea] = useState('Hoy');
+  const [tool, setTool] = useState('Registros');
+  const tools: Record<string, Record<string, React.ReactNode>> = {
+    Hoy: { Registros: null, Solicitudes: <AdminAttendanceRequests />, Incidencias: <AdminAttendanceIncidents /> },
+    Turnos: { Horarios: <AdminAttendanceSchedules />, Cobertura: <AdminAttendancePlanning />, Demanda: <AdminAttendanceSalesPlanning />, Borradores: <AdminAttendanceShiftDrafts />, Cambios: <AdminAttendanceShiftChanges /> },
+    Equipo: { Expediente: <AdminAttendanceEmployeeDossier />, Reportes: <AdminAttendanceReports />, Auditoría: <AdminAttendanceAudit /> },
+    Análisis: { Indicadores: <AdminAttendanceAnalytics />, Ejecución: <AdminAttendanceExecution />, Confiabilidad: <AdminAttendanceReliability />, Tendencias: <AdminAttendanceTrends /> },
+    Gestión: { Reglas: null, Cierres: <AdminAttendancePeriodClosure />, Diagnóstico: <AdminAttendanceHealth /> },
+  };
+  const tabs = (names: string[], current: string, select: (name: string) => void) => (
+    <View style={{flexDirection: 'row', flexWrap: 'wrap', gap: 6}}>
+      {names.map(name => (
+        <TouchableOpacity key={name} accessibilityRole="tab" accessibilityState={{selected: current === name}}
+          onPress={() => select(name)} style={{borderRadius: 12, minHeight: 42, justifyContent: 'center', paddingHorizontal: 12,
+          backgroundColor: current === name ? theme.primary : theme.surface}}>
+          <Text style={{color: current === name ? theme.onPrimary : theme.text, fontWeight: '700'}}>{name}</Text>
+        </TouchableOpacity>
+      ))}
+    </View>
+  );
 
   const [editing, setEditing] = useState<AdminAttendanceRecord | null>(null);
   const [clockInValue, setClockInValue] = useState('');
@@ -354,12 +349,13 @@ export function AdminAttendance() {
         </Text>
       </View>
 
-      <AccordionSection
-        title="Configuración y solicitudes"
-        subtitle="Reglas del checador, solicitudes, horarios e incidencias."
-        open={openSections.rules}
-        onToggle={() => toggleSection('rules')}
-      >
+      {tabs(Object.keys(tools), area, next => {
+        setArea(next);
+        setTool(Object.keys(tools[next])[0]);
+      })}
+      {tabs(Object.keys(tools[area]), tool, setTool)}
+      {tools[area][tool]}
+      {tool === 'Reglas' && (
       <View
         style={[
           localStyles.settingsCard,
@@ -484,72 +480,8 @@ export function AdminAttendance() {
         </TouchableOpacity>
       </View>
 
-      <AdminAttendanceRequests />
-      <AdminAttendanceSchedules />
-      <AdminAttendanceIncidents />
-      </AccordionSection>
-
-      <AccordionSection
-        title="Expediente, reportes y auditoría"
-        subtitle="Expedientes, reportes y auditoría del personal."
-        open={openSections.people}
-        onToggle={() => toggleSection('people')}
-      >
-      <AdminAttendanceEmployeeDossier />
-
-      <AdminAttendanceReports />
-
-
-      <AdminAttendanceAudit />
-      </AccordionSection>
-
-      <AccordionSection
-        title="Planeación y turnos"
-        subtitle="Analítica, cobertura, demanda por ventas y borradores de turnos."
-        open={openSections.planning}
-        onToggle={() => toggleSection('planning')}
-      >
-      <AdminAttendanceAnalytics />
-
-      <AdminAttendancePlanning />
-
-      <AdminAttendanceSalesPlanning />
-
-      <AdminAttendanceShiftDrafts />
-
-      <AdminAttendanceShiftChanges />
-      </AccordionSection>
-
-      <AccordionSection
-        title="Seguimiento y desempeño"
-        subtitle="Ejecución real, confiabilidad y tendencias del equipo."
-        open={openSections.monitoring}
-        onToggle={() => toggleSection('monitoring')}
-      >
-      <AdminAttendanceExecution />
-
-      <AdminAttendanceReliability />
-
-      <AdminAttendanceTrends />
-      </AccordionSection>
-
-      <AccordionSection
-        title="Cierre y diagnóstico"
-        subtitle="Cierres administrativos y salud técnica del módulo."
-        open={openSections.closing}
-        onToggle={() => toggleSection('closing')}
-      >
-      <AdminAttendancePeriodClosure />
-
-      <AdminAttendanceHealth />
-      </AccordionSection>
-
-      <AccordionSection
-        title="Operación diaria"
-        subtitle="Quién está trabajando, historial de checadas y correcciones."
-        open={openSections.operations}
-        onToggle={() => toggleSection('operations')}
-      >
+      )}
+      {tool === 'Registros' && <>
       <View
         style={[
           localStyles.summaryCard,
@@ -668,7 +600,7 @@ export function AdminAttendance() {
           </View>
         ) : null}
       </View>
-      </AccordionSection>
+      </>}
 
       <Modal
         visible={Boolean(editing)}

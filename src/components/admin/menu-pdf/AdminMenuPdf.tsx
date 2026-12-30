@@ -56,6 +56,8 @@ type BooleanMap = Record<string, boolean>;
 export function AdminMenuPdf() {
   const { business, theme } = useBusiness();
 
+  const [page, setPage] = useState('Diseño');
+  const [notice, setNotice] = useState('');
   const [action, setAction] = useState<Action>(null);
   const [settings, setSettings] = useState<MenuPdfSettings>(DEFAULT_SETTINGS);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -65,9 +67,10 @@ export function AdminMenuPdf() {
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
   const [previewVisible, setPreviewVisible] = useState(false);
   const [previewData, setPreviewData] = useState<MenuPdfPreviewData | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
-  const isBusy = action !== null || isLoading;
+  const isBusy = action !== null || isLoading || loadFailed;
 
   const selectedCategory = useMemo(
     () => categories.find(category => category.id === selectedCategoryId) ?? null,
@@ -81,6 +84,8 @@ export function AdminMenuPdf() {
   const load = useCallback(async (): Promise<void> => {
     try {
       setIsLoading(true);
+      setNotice('');
+      setLoadFailed(false);
 
       const [
         loadedSettings,
@@ -176,6 +181,8 @@ export function AdminMenuPdf() {
           : sortedCategories[0]?.id ?? null,
       );
     } catch (error) {
+      setLoadFailed(true);
+      setNotice(error instanceof Error ? error.message : 'No se pudo cargar Menú PDF');
       Alert.alert(
         'No se pudo cargar Menú PDF',
         error instanceof Error
@@ -255,12 +262,15 @@ export function AdminMenuPdf() {
 
     try {
       setAction('save');
+      setNotice('');
       await persistConfiguration();
+      setNotice('Configuración guardada.');
       Alert.alert(
         'Configuración guardada',
         'El siguiente PDF utilizará estos ajustes.',
       );
     } catch (error) {
+      setNotice(error instanceof Error ? error.message : 'No se pudo guardar');
       Alert.alert(
         'No se pudo guardar',
         error instanceof Error
@@ -276,6 +286,7 @@ export function AdminMenuPdf() {
     if (!business || isBusy) return;
 
     try {
+      setNotice('');
       setAction(nextAction);
       await persistConfiguration();
 
@@ -288,6 +299,7 @@ export function AdminMenuPdf() {
       }
     } catch (error) {
       console.error('Error generando menú PDF:', error);
+      setNotice(error instanceof Error ? error.message : 'No se pudo generar el menú');
       Alert.alert(
         'No se pudo generar el menú',
         error instanceof Error
@@ -324,7 +336,7 @@ export function AdminMenuPdf() {
           <Text
             style={{
               color: theme.textMuted,
-              fontSize: 9.5,
+              fontSize: 12,
               lineHeight: 14,
               marginTop: 2,
             }}
@@ -352,35 +364,33 @@ export function AdminMenuPdf() {
 
   return (
     <>
-      <ScrollView
-        style={{ flex: 1 }}
-        contentContainerStyle={{ gap: 14, paddingBottom: 40 }}
-        showsVerticalScrollIndicator
-        keyboardShouldPersistTaps="handled"
-      >
-        <View>
-          <Text style={{ color: theme.text, fontSize: 26, fontWeight: '900' }}>
-            Menú PDF
-          </Text>
-          <Text
-            style={{
-              color: theme.textMuted,
-              fontSize: 12,
-              marginTop: 5,
-              lineHeight: 18,
-            }}
-          >
-            Configura contenido, categorías, productos, imágenes y orden antes de generar el menú.
-          </Text>
+      <View style={{paddingVertical: 10, gap: 10}}>
+        <View style={{flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'}}>
+          <Text style={{color: theme.text, fontSize: 22, fontWeight: '900'}}>Menú PDF</Text>
+          <Text style={{color: theme.textMuted}}>{categories.filter(c => categoryVisibility[c.id] !== false).length} categorías visibles</Text>
         </View>
-
-        {isLoading ? (
+        <View style={{flexDirection: 'row', gap: 6, flexWrap: 'wrap'}}>
+          {['Diseño', 'Categorías', 'Productos'].map(label => (
+            <TouchableOpacity key={label} accessibilityRole="tab" accessibilityState={{selected: label === page}}
+              onPress={() => setPage(label)} style={{flexGrow: 1, alignItems: 'center', padding: 12, borderRadius: 12,
+                backgroundColor: page === label ? theme.primary : theme.surfaceAlt}}>
+              <Text style={{color: page === label ? theme.onPrimary : theme.text, fontWeight: '800'}}>{label}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      </View>
+      <ScrollView key={page} style={{flex: 1}} contentContainerStyle={{gap: 12, paddingBottom: 16}} keyboardShouldPersistTaps="handled">
+        {loadFailed ? (
+          <TouchableOpacity onPress={() => void load()} style={{padding: 16}}>
+            <Text style={{color: theme.primary}}>Reintentar carga</Text>
+          </TouchableOpacity>
+        ) : isLoading ? (
           <View style={{ padding: 28, alignItems: 'center' }}>
             <ActivityIndicator color={theme.primary} />
           </View>
         ) : (
           <>
-            <View style={panelStyle}>
+            {page === 'Diseño' && <View style={panelStyle}>
               <Text style={{ color: theme.text, fontSize: 15, fontWeight: '900', marginBottom: 8 }}>
                 Contenido general
               </Text>
@@ -445,13 +455,13 @@ export function AdminMenuPdf() {
                   ))}
                 </View>
               ) : null}
-            </View>
+            </View>}
 
-            <View style={{ ...panelStyle, gap: 10 }}>
+            {page === 'Categorías' && <View style={{ ...panelStyle, gap: 10 }}>
               <Text style={{ color: theme.text, fontSize: 15, fontWeight: '900' }}>
                 Categorías del PDF
               </Text>
-              <Text style={{ color: theme.textMuted, fontSize: 10, lineHeight: 15 }}>
+              <Text style={{ color: theme.textMuted, fontSize: 12, lineHeight: 15 }}>
                 Activa únicamente las categorías que quieres publicar y usa las flechas para definir su orden.
               </Text>
 
@@ -476,41 +486,16 @@ export function AdminMenuPdf() {
                     opacity: categoryVisibility[category.id] === false ? 0.58 : 1,
                   }}
                 >
-                  <Text style={{ width: 24, color: theme.textMuted, fontSize: 10, fontWeight: '800' }}>
+                  <Text style={{ width: 24, color: theme.textMuted, fontSize: 12, fontWeight: '800' }}>
                     {index + 1}
                   </Text>
                   <TouchableOpacity
                     style={{ flex: 1 }}
-                    onPress={() => setSelectedCategoryId(category.id)}
+                    onPress={() => { setSelectedCategoryId(category.id); setPage('Productos'); }}
                   >
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
-                      <Text style={{ color: theme.text, fontSize: 12, fontWeight: '900' }}>
-                        {category.name}
-                      </Text>
-                      {isSelected ? (
-                        <View
-                          style={{
-                            paddingHorizontal: 7,
-                            paddingVertical: 3,
-                            borderRadius: 999,
-                            backgroundColor: theme.primary,
-                          }}
-                        >
-                          <Text
-                            style={{
-                              color: theme.onPrimary,
-                              fontSize: 8,
-                              fontWeight: '900',
-                              letterSpacing: 0.4,
-                            }}
-                          >
-                            SELECCIONADA
-                          </Text>
-                        </View>
-                      ) : null}
-                    </View>
-                    <Text style={{ color: theme.textMuted, fontSize: 9, marginTop: 2 }}>
-                      {(productsByCategory[category.id] ?? []).length} productos
+                    <Text style={{color: theme.text, fontSize: 13, fontWeight: '800'}}>{category.name}</Text>
+                    <Text style={{ color: theme.textMuted, fontSize: 11, marginTop: 2 }}>
+                      {(productsByCategory[category.id] ?? []).length} productos · Editar
                     </Text>
                   </TouchableOpacity>
                   <Switch
@@ -553,18 +538,26 @@ export function AdminMenuPdf() {
                 </View>
                 );
               })}
-            </View>
+            </View>}
 
-            <View style={{ ...panelStyle, gap: 10 }}>
+            {page === 'Productos' && <View style={{ ...panelStyle, gap: 10 }}>
               <Text style={{ color: theme.text, fontSize: 15, fontWeight: '900' }}>
                 Productos {selectedCategory ? `· ${selectedCategory.name}` : ''}
               </Text>
-              <Text style={{ color: theme.textMuted, fontSize: 10, lineHeight: 15 }}>
+              <Text style={{ color: theme.textMuted, fontSize: 12, lineHeight: 15 }}>
                 {selectedCategory
                   ? `Editando ${selectedCategory.name}. Reordena sus productos y decide cuáles muestran fotografía.`
                   : 'Selecciona una categoría arriba para configurar sus productos.'}
               </Text>
 
+              <ScrollView horizontal contentContainerStyle={{gap: 8}} keyboardShouldPersistTaps="handled">
+                {categories.map(category => (
+                  <TouchableOpacity key={category.id} onPress={() => setSelectedCategoryId(category.id)}
+                    style={{borderWidth: 1, borderRadius: 14, padding: 12, borderColor: selectedCategoryId === category.id ? theme.primary : theme.border}}>
+                    <Text style={{color: selectedCategoryId === category.id ? theme.primary : theme.text}}>{category.name}</Text>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
               {selectedProducts.length === 0 ? (
                 <Text style={{ color: theme.textMuted, fontSize: 11, paddingVertical: 12 }}>
                   Esta categoría no tiene productos activos.
@@ -613,7 +606,7 @@ export function AdminMenuPdf() {
                         <Text numberOfLines={1} style={{ color: theme.text, fontSize: 12, fontWeight: '900' }}>
                           {index + 1}. {product.name}
                         </Text>
-                        <Text style={{ color: theme.textMuted, fontSize: 9, marginTop: 3 }}>
+                        <Text style={{ color: theme.textMuted, fontSize: 11, marginTop: 3 }}>
                           Imagen en PDF
                         </Text>
                       </View>
@@ -665,80 +658,25 @@ export function AdminMenuPdf() {
                   );
                 })
               )}
-            </View>
-
-            <View style={{ ...panelStyle, gap: 10 }}>
-              <TouchableOpacity
-                disabled={isBusy}
-                onPress={() => void handleSave()}
-                style={{
-                  minHeight: 46,
-                  borderRadius: 13,
-                  borderWidth: 1,
-                  borderColor: theme.border,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                {action === 'save' ? (
-                  <ActivityIndicator size="small" color={theme.primary} />
-                ) : (
-                  <Text style={{ color: theme.text, fontSize: 11, fontWeight: '900' }}>
-                    Guardar configuración
-                  </Text>
-                )}
-              </TouchableOpacity>
-
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-                <TouchableOpacity
-                  disabled={!business || isBusy}
-                  onPress={() => void runAction('preview')}
-                  style={{
-                    minHeight: 48,
-                    flexGrow: 1,
-                    minWidth: 150,
-                    borderRadius: 13,
-                    borderWidth: 1,
-                    borderColor: theme.primary,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  {action === 'preview' ? (
-                    <ActivityIndicator size="small" color={theme.primary} />
-                  ) : (
-                    <Text style={{ color: theme.primary, fontSize: 12, fontWeight: '900' }}>
-                      👁 Vista previa
-                    </Text>
-                  )}
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  disabled={!business || isBusy}
-                  onPress={() => void runAction('download')}
-                  style={{
-                    minHeight: 48,
-                    flexGrow: 1,
-                    minWidth: 150,
-                    borderRadius: 13,
-                    backgroundColor: theme.primary,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  {action === 'download' ? (
-                    <ActivityIndicator size="small" color={theme.onPrimary} />
-                  ) : (
-                    <Text style={{ color: theme.onPrimary, fontSize: 12, fontWeight: '900' }}>
-                      📄 Descargar PDF
-                    </Text>
-                  )}
-                </TouchableOpacity>
-              </View>
-            </View>
+            </View>}
           </>
         )}
       </ScrollView>
+      {!!notice && <Text accessibilityRole="alert" style={{color: theme.text, paddingVertical: 6}}>{notice}</Text>}
+      <Text style={{color: theme.textMuted, fontSize: 12}}>Vista previa y descarga guardan tus cambios.</Text>
+      <View style={{flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingVertical: 10}}>
+        {(['save', 'preview', 'download'] as const).map(key => (
+          <TouchableOpacity key={key} disabled={isBusy || !business}
+            onPress={() => key === 'save' ? void handleSave() : void runAction(key)}
+            style={{flexGrow: 1, minHeight: 46, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 10,
+              borderRadius: 14, backgroundColor: key === 'download' ? theme.primary : theme.surfaceAlt}}>
+            {action === key ? <ActivityIndicator color={key === 'download' ? theme.onPrimary : theme.primary} /> :
+              <Text style={{color: key === 'download' ? theme.onPrimary : theme.text, fontWeight: '800'}}>
+                {key === 'save' ? 'Guardar' : key === 'preview' ? 'Vista previa' : 'Descargar'}
+              </Text>}
+          </TouchableOpacity>
+        ))}
+      </View>
 
       <Modal
         visible={previewVisible}
@@ -764,7 +702,7 @@ export function AdminMenuPdf() {
               <Text style={{ color: theme.text, fontSize: 16, fontWeight: '900' }}>
                 Vista previa del menú PDF
               </Text>
-              <Text style={{ color: theme.textMuted, fontSize: 9.5, marginTop: 2 }}>
+              <Text style={{ color: theme.textMuted, fontSize: 12, marginTop: 2 }}>
                 Representación interna del contenido y orden que se generará.
               </Text>
             </View>
@@ -800,7 +738,7 @@ export function AdminMenuPdf() {
               <Text style={{ color: theme.primary, fontSize: 26, fontWeight: '900' }}>
                 {business?.identity.businessName ?? 'Menú'}
               </Text>
-              <Text style={{ color: '#B9B9B9', fontSize: 10, marginTop: 5 }}>
+              <Text style={{ color: '#B9B9B9', fontSize: 12, marginTop: 5 }}>
                 Vista previa del contenido del PDF
               </Text>
             </View>
@@ -824,7 +762,7 @@ export function AdminMenuPdf() {
                   {category.name.toUpperCase()}
                 </Text>
                 {category.description ? (
-                  <Text style={{ color: theme.textMuted, fontSize: 10, lineHeight: 15 }}>
+                  <Text style={{ color: theme.textMuted, fontSize: 12, lineHeight: 15 }}>
                     {category.description}
                   </Text>
                 ) : null}
@@ -860,7 +798,7 @@ export function AdminMenuPdf() {
                         </Text>
                       </View>
                       {product.description ? (
-                        <Text style={{ color: theme.textMuted, fontSize: 9.5, lineHeight: 14, marginTop: 4 }}>
+                        <Text style={{ color: theme.textMuted, fontSize: 12, lineHeight: 14, marginTop: 4 }}>
                           {product.description}
                         </Text>
                       ) : null}

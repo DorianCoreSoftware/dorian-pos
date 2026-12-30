@@ -197,17 +197,25 @@ function normalizeStatus(value: AttendanceStatusRpc | null): AttendanceStatus {
     scheduleReason: row.schedule_reason ?? null,
     scheduleSource: row.schedule_source ?? null,
     adjustedToBusinessHours: Boolean(row.adjusted_to_business_hours),
-    needsClockInReminder: Boolean(row.needs_clock_in_reminder),
+    needsClockInReminder: !row.has_open_attendance && !row.open_attendance_id && Boolean(row.needs_clock_in_reminder),
     needsClockOutReminder: Boolean(row.needs_clock_out_reminder),
     settings: normalizeSettings(row),
   };
 }
 
-export async function getAttendanceStatus(): Promise<AttendanceStatus> {
+export async function getAttendanceStatus(userId?: string): Promise<AttendanceStatus> {
   const { data, error } = await supabase.rpc('attendance_get_status');
   if (error) throw error;
   const row = Array.isArray(data) ? data[0] : data;
-  return normalizeStatus((row ?? null) as AttendanceStatusRpc | null);
+  const status = normalizeStatus((row ?? null) as AttendanceStatusRpc | null);
+  // The RPC only checks open shifts. A completed shift is also a valid check-in.
+  if (userId && status.needsClockInReminder && status.scheduleDate) {
+    const result = await supabase.from('attendance_records').select('id')
+      .eq('user_id', userId).eq('schedule_date', status.scheduleDate).limit(1);
+    if (result.error) throw result.error;
+    if (result.data?.length) status.needsClockInReminder = false;
+  }
+  return status;
 }
 
 export async function getMyOpenAttendance(userId: string): Promise<AttendanceRecord | null> {
@@ -1299,6 +1307,7 @@ async function invokeAttendancePush(body: Record<string, unknown>): Promise<void
   }
 }
 
+// Sync the inbox only. Scheduled shift reminders and event pushes have dedicated senders.
 export async function syncAttendanceNotifications(): Promise<void> {
   const { error: executionError } = await supabase.rpc(
     'attendance_sync_shift_execution_alerts',
@@ -1308,7 +1317,6 @@ export async function syncAttendanceNotifications(): Promise<void> {
   const { error } = await supabase.rpc('attendance_sync_notifications');
   if (error) throw error;
 
-  await invokeAttendancePush({ action: 'my_pending' });
 }
 
 export async function getMyAttendanceNotifications(
