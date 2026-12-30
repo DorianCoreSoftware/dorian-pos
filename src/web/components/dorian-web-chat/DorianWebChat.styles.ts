@@ -15,14 +15,14 @@ export const styles =
     },
 
     panel: {
-      width: 370,
+      width: 400,
       maxWidth:
         'calc(100vw - 28px)' as any,
-      height: 520,
+      height: 610,
       maxHeight:
-        'calc(100vh - 170px)' as any,
+        'calc(100dvh - 36px)' as any,
       borderWidth: 1,
-      borderRadius: 18,
+      borderRadius: 22,
       overflow:
         'hidden',
       marginBottom: 10,
@@ -125,9 +125,9 @@ export const styles =
     },
 
     closeButton: {
-      width: 36,
-      height: 36,
-      borderRadius: 18,
+      width: 44,
+      height: 44,
+      borderRadius: 22,
       alignItems:
         'center',
       justifyContent:
@@ -203,14 +203,14 @@ export const styles =
 
     bubble: {
       maxWidth: '84%',
-      borderRadius: 15,
+      borderRadius: 16,
       paddingHorizontal: 12,
       paddingVertical: 9,
     },
 
     messageText: {
-      fontSize: 12,
-      lineHeight: 18,
+      fontSize: 15,
+      lineHeight: 22,
     },
 
     typingBubble: {
@@ -243,22 +243,22 @@ export const styles =
 
     input: {
       flex: 1,
-      minHeight: 40,
+      minHeight: 48,
       maxHeight: 96,
       borderWidth: 1,
-      borderRadius: 13,
+      borderRadius: 14,
       paddingHorizontal: 11,
       paddingVertical: 9,
-      fontSize: 12,
-      lineHeight: 17,
+      fontSize: 16,
+      lineHeight: 22,
       outlineStyle:
         'none' as any,
     },
 
     sendButton: {
-      width: 42,
-      height: 42,
-      borderRadius: 13,
+      width: 44,
+      height: 44,
+      borderRadius: 22,
       alignItems:
         'center',
       justifyContent:

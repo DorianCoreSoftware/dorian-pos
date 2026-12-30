@@ -1,3 +1,4 @@
+import { SupportNotice } from '../../../components/SupportNotice';
 import React, { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
@@ -234,7 +235,10 @@ export default function WebEventRequestSection({
         <Text style={[styles.previewHint, { color: theme.textMuted }]}>Supabase recalculará el total con los precios vigentes al enviar.</Text>
       </View>
 
-      {error ? <Text style={[styles.errorText, { color: theme.danger }]}>{error}</Text> : null}
+      {error ? <>
+        <Text style={[styles.errorText, { color: theme.danger }]}>{error}</Text>
+        <SupportNotice topic="la solicitud de evento" />
+      </> : null}
 
       <Pressable
         disabled={!canSubmit}

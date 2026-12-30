@@ -1,3 +1,4 @@
+import { SupportNotice } from '../SupportNotice';
 import { withAlpha } from '../../theme/brandStyles';
 
 import { useBusiness } from '../../context/BusinessContext';
@@ -154,6 +155,7 @@ export const ProductConfiguratorModal:
       areProductGroupsLoading,
       setAreProductGroupsLoading,
     ] = useState(false);
+    const [optionsIncomplete, setOptionsIncomplete] = useState(false);
     const [
       productGroupsError,
       setProductGroupsError,
@@ -502,6 +504,7 @@ export const ProductConfiguratorModal:
       );
       let isMounted =
         true;
+      setOptionsIncomplete(false);
       const loadModifierPromotion =
         async () => {
           try {
@@ -524,6 +527,7 @@ export const ProductConfiguratorModal:
             if (
               isMounted
             ) {
+              setOptionsIncomplete(true);
               setModifierPromotion(
                 null,
               );
@@ -560,7 +564,10 @@ export const ProductConfiguratorModal:
             );
           } catch (checkError) {
             console.error('Error loading product checks:', checkError);
-            if (isMounted) setProductCheckGroups([]);
+            if (isMounted) {
+              setProductCheckGroups([]);
+              setOptionsIncomplete(true);
+            }
           }
         };
       const loadProductModifierGroups =
@@ -1102,19 +1109,26 @@ export const ProductConfiguratorModal:
                   </Text>
                 </View>
               )}
+            {Platform.OS === 'web' && optionsIncomplete && <>
+              <Text style={{ color: businessTheme.text }}>No se pudieron consultar todos los ingredientes o promociones.</Text>
+              <SupportNotice topic="los ingredientes de un producto" />
+            </>}
             {comboDetectionError && (
-              <Text
-                style={{
-                  color:
-                    '#FF5252',
-                  textAlign:
-                    'center',
-                  marginBottom:
-                    12,
-                }}
-              >
-                {comboDetectionError}
-              </Text>
+              <>
+                <Text
+                  style={{
+                    color:
+                      '#FF5252',
+                    textAlign:
+                      'center',
+                    marginBottom:
+                      12,
+                  }}
+                >
+                  {comboDetectionError}
+                </Text>
+                <SupportNotice topic="la configuración del producto" />
+              </>
             )}
             <Text
               style={[
@@ -1261,16 +1275,19 @@ export const ProductConfiguratorModal:
               {comboCheckedProductId === product.id && !isCombo &&
                 !areProductGroupsLoading &&
                 productGroupsError && (
-                  <Text
-                    style={
-                      styles
-                        .errorText
-                    }
-                  >
-                    {
-                      productGroupsError
-                    }
-                  </Text>
+                  <>
+                    <Text
+                      style={
+                        styles
+                          .errorText
+                      }
+                    >
+                      {
+                        productGroupsError
+                      }
+                    </Text>
+                    <SupportNotice topic="la configuración del producto" />
+                  </>
                 )}
                             {comboCheckedProductId === product.id && !isCombo &&
                 !areProductGroupsLoading &&

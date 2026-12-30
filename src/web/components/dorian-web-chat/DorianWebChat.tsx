@@ -1,3 +1,4 @@
+import { SupportNotice } from '../../../components/SupportNotice';
 import React, {
   useEffect,
   useMemo,
@@ -11,7 +12,7 @@ import {
   Pressable,
   ScrollView,
   Text,
-  TextInput,
+  TextInput, useWindowDimensions,
   View,
 } from 'react-native';
 
@@ -48,6 +49,7 @@ type ChatRole =
 interface ChatMessage {
   id: string;
   role: ChatRole;
+  needsHelp?: boolean;
   content: string;
   createdAt: string;
 }
@@ -392,6 +394,7 @@ export default function DorianWebChat() {
   } =
     useBusiness();
 
+  const { width } = useWindowDimensions();
   const [
     isOpen,
     setIsOpen,
@@ -935,6 +938,7 @@ export default function DorianWebChat() {
             .invoke(
               'ai-web-chat',
               {
+                timeout: 35000,
                 body: {
                   externalConversationId:
                     visitorId,
@@ -1009,6 +1013,9 @@ export default function DorianWebChat() {
                 'assistant',
               content:
                 assistantMessage,
+              needsHelp: !!response.blocked || !response.message?.trim() ||
+                /handoff|blocked|failed|human/i.test(response.conversationStatus ?? '') ||
+                /no (?:pude|puedo|logr[eé]|se pudo)|tokens?|cuota agotada|límite de (?:uso|mensajes)|intenta (?:de nuevo|más tarde)|contacta (?:al|con)/i.test(assistantMessage),
               createdAt:
                 new Date()
                   .toISOString(),
@@ -1030,7 +1037,8 @@ export default function DorianWebChat() {
               role:
                 'assistant',
               content:
-                'Tuve un problema para conectarme. Intenta de nuevo en unos momentos.',
+                'No pude completar tu solicitud. Si estabas confirmando un pedido, consulta su estado antes de repetirlo.',
+              needsHelp: true,
               createdAt:
                 new Date()
                   .toISOString(),
@@ -1053,7 +1061,7 @@ export default function DorianWebChat() {
     <View
       pointerEvents="box-none"
       style={
-        styles.host
+        [styles.host, isOpen && { bottom: 4, right: 14 }]
       }
     >
       {isOpen ? (
@@ -1162,7 +1170,7 @@ export default function DorianWebChat() {
                 </Text>
               </Pressable>
 
-              <Pressable
+              <Pressable accessibilityRole="button" accessibilityLabel="Cerrar asistente"
                 onPress={() =>
                   setIsOpen(
                     false,
@@ -1289,6 +1297,7 @@ export default function DorianWebChat() {
                           message.content
                         }
                       </Text>
+                      {message.needsHelp && <SupportNotice topic="mi conversación con el asistente" />}
                     </View>
 
                     {isUser ? (
@@ -1410,6 +1419,9 @@ export default function DorianWebChat() {
                 </View>
               </View>
             ) : null}
+            {!messages[messages.length - 1]?.needsHelp && !sending && (
+              <SupportNotice compact topic="mi consulta en el chat" />
+            )}
           </ScrollView>
 
           <View
@@ -1498,7 +1510,7 @@ export default function DorianWebChat() {
               ]}
             />
 
-            <Pressable
+            <Pressable accessibilityRole="button" accessibilityLabel="Enviar mensaje"
               disabled={
                 sending ||
                 !input.trim()
@@ -1535,42 +1547,18 @@ export default function DorianWebChat() {
         </View>
       ) : null}
 
-      <Pressable
+      {!isOpen && <Pressable
+        accessibilityRole="button" accessibilityLabel="Abrir asistente"
         onPress={() => {
-          setShowLauncherLabel(
-            false,
-          );
-          setIsOpen(
-            current =>
-              !current,
-          );
+          setShowLauncherLabel(false);
+          setIsOpen(true);
         }}
-        style={[
-          styles.launcher,
-          (
-            isOpen ||
-            !showLauncherLabel
-          ) &&
-          styles.launcherCompact,
-          {
-            backgroundColor:
-              theme.primary,
-          },
-        ]}
+        style={[styles.launcher, (!showLauncherLabel || width < 600) && styles.launcherCompact, {backgroundColor: theme.primary}]}
       >
-        {isOpen ? (
-          <Text
-            style={
-              styles.launcherIcon
-            }
-          >
-            ×
-          </Text>
-        ) : (
           <View
             style={[
               styles.launcherAvatar,
-              !showLauncherLabel &&
+              (!showLauncherLabel || width < 600) &&
               styles.launcherAvatarCompact,
             ]}
           >
@@ -1595,10 +1583,8 @@ export default function DorianWebChat() {
               </Text>
             )}
           </View>
-        )}
 
-        {!isOpen &&
-        showLauncherLabel ? (
+        {width >= 600 && showLauncherLabel ? (
           <Text
             style={[
               styles.launcherText,
@@ -1611,7 +1597,7 @@ export default function DorianWebChat() {
             Pregúntale a DORIAN
           </Text>
         ) : null}
-      </Pressable>
+      </Pressable>}
     </View>
   );
 }

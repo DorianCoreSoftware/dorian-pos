@@ -1,3 +1,5 @@
+import { ScrollView } from 'react-native';
+import { SupportNotice } from '../../../components/SupportNotice';
 import React, { useEffect, useState } from 'react';
 
 import {
@@ -17,6 +19,7 @@ import { openWhatsAppSupport } from '../../utils/whatsappSupport';
 
 interface WebOrderSuccessModalProps {
   visible: boolean;
+  addressSaveFailed?: boolean;
 
   orderId:
   | string
@@ -31,6 +34,7 @@ interface WebOrderSuccessModalProps {
 
 export default function WebOrderSuccessModal({
   visible,
+  addressSaveFailed,
   orderId,
   paymentMethod,
   onClose,
@@ -45,18 +49,22 @@ export default function WebOrderSuccessModal({
     theme.primary,
   );
 
+  const [transferFailed, setTransferFailed] = useState(false);
   const [transferSettings, setTransferSettings] = useState<BusinessTransferSettings | null>(null);
 
   useEffect(() => {
-    if (!visible || paymentMethod !== 'transfer') {
-      setTransferSettings(null);
-      return;
+    let active = true;
+    setTransferFailed(false);
+    setTransferSettings(null);
+    if (visible && paymentMethod === 'transfer') {
+      void getPublicBusinessTransferSettings().then(settings => {
+        if (!active) return;
+        setTransferSettings(settings);
+        setTransferFailed(!settings?.enabled);
+      }).catch(() => { if (active) setTransferFailed(true); });
     }
-
-    void getPublicBusinessTransferSettings()
-      .then(setTransferSettings)
-      .catch(() => setTransferSettings(null));
-  }, [visible, paymentMethod]);
+    return () => { active = false; };
+  }, [visible, paymentMethod, orderId]);
 
   const businessName =
     business?.identity.businessName ??
@@ -102,11 +110,8 @@ export default function WebOrderSuccessModal({
           styles.backdrop
         }
       >
-        <View
-          style={
-            styles.card
-          }
-        >
+        <ScrollView style={{ width: '100%', maxWidth: 430, maxHeight: '100%', flexGrow: 0, borderRadius: 22 }}
+          contentContainerStyle={styles.card}>
           <View
             style={
               styles.iconCircle
@@ -169,6 +174,9 @@ export default function WebOrderSuccessModal({
             Guarda este número para consultar el estado de tu pedido.
           </Text>
 
+          {addressSaveFailed && <Text style={styles.hint}>Tu pedido está confirmado. No se guardó la dirección para futuras compras.</Text>}
+          {transferFailed && <Text style={styles.hint}>No pudimos consultar los datos de transferencia. No repitas el pedido.</Text>}
+          {(transferFailed || addressSaveFailed) && <SupportNotice topic={`mi pedido ${shortId}`} />}
           {paymentMethod === 'transfer' && transferSettings?.enabled ? (
             <View style={styles.transferBox}>
               <Text style={styles.transferTitle}>DATOS PARA TRANSFERENCIA</Text>
@@ -202,7 +210,7 @@ export default function WebOrderSuccessModal({
             </Pressable>
           )}
 
-          {!!shortId && !!whatsapp ? (
+          {!!shortId && !!whatsapp && !transferFailed && !addressSaveFailed ? (
             <Pressable
               onPress={
                 handleWhatsAppSupport
@@ -254,7 +262,7 @@ export default function WebOrderSuccessModal({
               Volver al menú
             </Text>
           </Pressable>
-        </View>
+        </ScrollView>
       </View>
     </Modal>
   );

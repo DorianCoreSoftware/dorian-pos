@@ -17,7 +17,7 @@ export function buildWhatsAppSupportUrl(
       raw,
     );
 
-  if (!phone) {
+  if (!phone || !/^[1-9]\d{6,14}$/.test(phone)) {
     return null;
   }
 
@@ -93,9 +93,7 @@ function extractWhatsAppPhone(
       }
 
       if (
-        host.includes(
-          'whatsapp.com',
-        )
+        host === 'whatsapp.com' || host.endsWith('.whatsapp.com')
       ) {
         const queryPhone =
           url.searchParams.get(
@@ -111,9 +109,10 @@ function extractWhatsAppPhone(
 
         return digits || null;
       }
+      return null;
     }
   } catch {
-    // Si no es una URL válida, intentamos tratarlo como número.
+    return null;
   }
 
   const digits =

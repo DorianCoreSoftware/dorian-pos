@@ -14,11 +14,12 @@ export default StyleSheet.create({
   card: {
     width: '100%',
     maxWidth: 430,
-    borderRadius: 16,
+    borderRadius: 22,
     padding: 22,
     borderWidth: 1,
   },
   title: {
+      letterSpacing: -0.45,
     fontSize: 22,
     fontWeight: '900',
     textAlign: 'center',
@@ -30,8 +31,8 @@ export default StyleSheet.create({
     textAlign: 'center',
   },
   primaryButton: {
-    minHeight: 48,
-    borderRadius: 10,
+    minHeight: 52,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 20,
@@ -42,8 +43,8 @@ export default StyleSheet.create({
     fontWeight: '900',
   },
   secondaryButton: {
-    minHeight: 46,
-    borderRadius: 10,
+    minHeight: 52,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 10,

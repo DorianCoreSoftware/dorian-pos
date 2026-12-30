@@ -59,9 +59,7 @@ export default function WebHeader({
       ]}
     >
       <View
-        style={
-          styles.inner
-        }
+        style={[styles.inner, { paddingVertical: isMobile ? 10 : 14, flexWrap: 'wrap', rowGap: 8 }]}
       >
         {showLogo ? (
           <Image
@@ -69,9 +67,7 @@ export default function WebHeader({
               uri:
                 logoUrl,
             }}
-            style={
-              styles.logo
-            }
+            accessibilityLabel={businessName} style={[styles.logo, { width: isMobile ? 58 : 90, height: isMobile ? 44 : 56, marginRight: 8 }]}
             resizeMode="contain"
             onError={() =>
               setLogoFailed(true)
@@ -85,7 +81,7 @@ export default function WebHeader({
           >
             <Text
               style={[
-                styles.title,
+                styles.title, isMobile && { fontSize: 18 },
                 {
                   color:
                     theme.primary,
@@ -95,7 +91,7 @@ export default function WebHeader({
               {businessName}
             </Text>
 
-            <Text
+            {!isMobile && <Text
               style={[
                 styles.subtitle,
                 {
@@ -105,10 +101,14 @@ export default function WebHeader({
               ]}
             >
               Ordena en línea
-            </Text>
+            </Text>}
           </View>
         )}
 
+        {showLogo && !isMobile && <View style={styles.copy}>
+          <Text numberOfLines={1} style={{ color: theme.text, fontSize: 21, fontWeight: '900' }}>{businessName}</Text>
+          <Text style={{ color: theme.textMuted, fontSize: 14 }}>Pedidos en línea</Text>
+        </View>}
         <View
           style={
             styles.actions
@@ -141,7 +141,7 @@ export default function WebHeader({
                   },
                 ]}
               >
-                🎁 Recompensas
+                Recompensas
               </Text>
             </Pressable>
           ) : null}
@@ -172,7 +172,7 @@ export default function WebHeader({
                   },
                 ]}
               >
-                👤 Mi cuenta
+                Mi cuenta
               </Text>
             </Pressable>
           ) : null}

@@ -43,6 +43,7 @@ const styles =
     },
 
     title: {
+      letterSpacing: -0.45,
       fontSize: 15,
       fontWeight: '900',
       marginBottom: 4,

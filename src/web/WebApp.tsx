@@ -1,10 +1,11 @@
+import { SupportNotice, WebErrorBoundary } from '../components/SupportNotice';
 import React, {
   useEffect,
   useState,
 } from 'react';
 
 import {
-  StatusBar,
+  StatusBar, Pressable, Text,
   View,
 } from 'react-native';
 
@@ -90,8 +91,18 @@ function getEventQuoteToken(): string {
 
 export default function WebApp() {
   const {
-    theme,
+    theme, error: settingsError, refreshBusiness,
   } = useBusiness();
+  const [offline, setOffline] = useState(() => typeof navigator !== 'undefined' && navigator.onLine === false);
+  useEffect(() => {
+    const update = () => setOffline(!navigator.onLine);
+    window.addEventListener('online', update);
+    window.addEventListener('offline', update);
+    return () => {
+      window.removeEventListener('online', update);
+      window.removeEventListener('offline', update);
+    };
+  }, []);
   const [
     route,
     setRoute,
@@ -229,6 +240,18 @@ export default function WebApp() {
         }
       />
 
+      {(offline || settingsError) && (
+        <View style={{ backgroundColor: theme.surface, padding: 10, alignItems: 'center' }}>
+          <Text accessibilityRole="alert" style={{color: theme.text}}>
+            {offline ? 'Sin conexión. Revisa tu red antes de confirmar.' : 'No se pudieron cargar los datos del negocio.'}
+          </Text>
+          {settingsError && !offline && <Pressable onPress={() => void refreshBusiness()}>
+            <Text style={{color: theme.primary, padding: 10}}>Reintentar</Text>
+          </Pressable>}
+          <View style={{width: '100%', maxWidth: 460}}><SupportNotice topic="el acceso a la web" /></View>
+        </View>
+      )}
+      <WebErrorBoundary key={route}>
       <View
         style={[
           styles.container,
@@ -296,7 +319,8 @@ export default function WebApp() {
         }
       </View>
 
-      <DorianWebChat />
+      </WebErrorBoundary>
+      <WebErrorBoundary><DorianWebChat /></WebErrorBoundary>
 
       <WebCookieNotice />
     </View>

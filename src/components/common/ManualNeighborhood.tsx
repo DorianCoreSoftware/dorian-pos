@@ -1,3 +1,4 @@
+import { SupportNotice } from '../SupportNotice';
 import React, {useEffect, useState} from 'react';
 import { Text } from '../../context/AppZoom';
 import {ActivityIndicator, Pressable, StyleSheet, View} from 'react-native';
@@ -72,6 +73,7 @@ export function ManualNeighborhood({postalCode, value, onSelect}: Props) {
           ))}
         </View>
       )}
+      {ready && !!status && (failed || !!zones) && <SupportNotice topic="la cobertura de mi colonia" />}
     </View>
   );
 }

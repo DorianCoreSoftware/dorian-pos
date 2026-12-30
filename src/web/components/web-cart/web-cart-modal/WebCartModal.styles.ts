@@ -47,6 +47,7 @@ const createStyles = (
     },
 
     title: {
+      letterSpacing: -0.45,
       color: '#FFFFFF',
       fontSize: 24,
       fontWeight: '900',
@@ -59,9 +60,9 @@ const createStyles = (
     },
 
     closeButton: {
-      width: 38,
-      height: 38,
-      borderRadius: 19,
+      width: 44,
+      height: 44,
+      borderRadius: 22,
       backgroundColor:
         '#252525',
       alignItems: 'center',
@@ -122,7 +123,7 @@ const createStyles = (
       borderWidth: 1,
       borderColor:
         '#2C2C2C',
-      borderRadius: 14,
+      borderRadius: 16,
       padding: 15,
     },
 
@@ -206,9 +207,9 @@ const createStyles = (
     },
 
     quantityButton: {
-      width: 32,
-      height: 32,
-      borderRadius: 8,
+      width: 44,
+      height: 44,
+      borderRadius: 22,
       backgroundColor:
         '#303030',
       alignItems: 'center',
@@ -308,7 +309,7 @@ const createStyles = (
       marginBottom: 12,
       paddingHorizontal: 13,
       paddingVertical: 11,
-      borderRadius: 10,
+      borderRadius: 16,
       borderWidth: 1,
       borderColor: '#633333',
       backgroundColor:
@@ -331,7 +332,7 @@ const createStyles = (
     checkoutButton: {
       backgroundColor:
         primaryColor,
-      borderRadius: 12,
+      borderRadius: 16,
       alignItems: 'center',
       paddingVertical: 14,
     },

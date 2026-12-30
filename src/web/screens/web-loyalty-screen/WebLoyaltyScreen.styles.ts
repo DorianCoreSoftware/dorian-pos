@@ -54,6 +54,7 @@ const styles =
         },
 
         title: {
+      letterSpacing: -0.45,
             color: '#FFFFFF',
             fontSize: 36,
             fontWeight: '900',
@@ -107,6 +108,7 @@ const styles =
         },
 
         sectionTitle: {
+      letterSpacing: -0.45,
             color: '#FFFFFF',
             fontSize: 20,
             fontWeight: '900',
@@ -133,17 +135,17 @@ const styles =
             borderWidth: 1,
             borderColor:
                 '#3A3A3A',
-            borderRadius: 10,
+            borderRadius: 14,
             backgroundColor:
                 '#111111',
             color: '#FFFFFF',
             paddingHorizontal: 14,
-            fontSize: 15,
+            fontSize: 16,
         },
 
         primaryButton: {
             minHeight: 52,
-            borderRadius: 10,
+            borderRadius: 16,
             alignItems: 'center',
             justifyContent: 'center',
             marginTop: 22,

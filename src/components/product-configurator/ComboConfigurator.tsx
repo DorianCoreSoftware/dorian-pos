@@ -1,3 +1,4 @@
+import { SupportNotice } from '../SupportNotice';
 import { useBusiness } from '../../context/BusinessContext';
 
 import React, {
@@ -1549,14 +1550,17 @@ export const ComboConfigurator: React.FC<
           paddingVertical: 20,
         }}
       >
-        <Text
-          style={{
-            color: '#FF5252',
-            textAlign: 'center',
-          }}
-        >
-          {error}
-        </Text>
+        <>
+          <Text
+            style={{
+              color: '#FF5252',
+              textAlign: 'center',
+            }}
+          >
+            {error}
+          </Text>
+          <SupportNotice topic="un combo" />
+        </>
       </View>
     );
   }

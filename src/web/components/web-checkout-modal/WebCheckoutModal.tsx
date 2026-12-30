@@ -1,3 +1,4 @@
+import { SupportNotice } from '../../../components/SupportNotice';
 import { ManualNeighborhood } from '../../../components/common/ManualNeighborhood';
 import { DeliveryAddressMode } from '../../../components/common/DeliveryAddressMode';
 import { useDeliveryAddress } from '../../../hooks/useDeliveryAddress';
@@ -265,6 +266,14 @@ export default function WebCheckoutModal({
       false,
     );
 
+  const checkoutScroll = React.useRef<ScrollView>(null);
+  useEffect(() => {
+    if (!submitError || !visible) return;
+    const frame = requestAnimationFrame(() => checkoutScroll.current?.scrollToEnd({ animated: true }));
+    return () => cancelAnimationFrame(frame);
+  }, [submitError, visible]);
+  const [availabilityFailed, setAvailabilityFailed] = useState(false);
+  const [paymentFailed, setPaymentFailed] = React.useState(false);
   const [
     deliveryQuoteError,
     setDeliveryQuoteError,
@@ -316,9 +325,11 @@ export default function WebCheckoutModal({
         setPaymentMethod('cash');
         void (async () => {
           try {
+            setPaymentFailed(false);
             setTransferLoading(true);
             setTransferSettings(await getPublicBusinessTransferSettings());
           } catch (error) {
+            setPaymentFailed(true);
             console.warn('No se pudieron cargar los datos de transferencia:', error);
             setTransferSettings(null);
           } finally {
@@ -406,6 +417,7 @@ export default function WebCheckoutModal({
         return;
       }
 
+      setAvailabilityFailed(false);
       let cancelled =
         false;
 
@@ -462,6 +474,7 @@ export default function WebCheckoutModal({
           );
 
           if (!cancelled) {
+            setAvailabilityFailed(true);
             setFulfillmentAvailability(
               {
                 pickupAvailable:
@@ -1113,7 +1126,7 @@ export default function WebCheckoutModal({
                   styles.subtitle
                 }
               >
-                ¿Cómo quieres recibirlo?
+                Elige la entrega y revisa el total antes de confirmar.
               </Text>
             </View>
 
@@ -1138,7 +1151,7 @@ export default function WebCheckoutModal({
             </Pressable>
           </View>
 
-          <ScrollView
+          <ScrollView ref={checkoutScroll}
             style={
               styles.scroll
             }
@@ -1247,6 +1260,7 @@ export default function WebCheckoutModal({
                 </View>
               ) : null}
 
+            {availabilityFailed && <SupportNotice topic="las opciones de entrega" />}
             <SectionTitle>
               Tus datos
             </SectionTitle>
@@ -1335,14 +1349,14 @@ export default function WebCheckoutModal({
                   16,
               }}
             >
-              Si recibiste un código de una campaña, escríbelo aquí. No modifica el precio salvo que la promoción correspondiente lo indique por separado.
+              Solo los códigos con una promoción activa pueden cambiar el precio.
             </Text>
 
             {fulfillmentType ===
               'delivery' && (
                 <>
                   <SectionTitle>
-                    Dirección
+                    Dirección de entrega
                   </SectionTitle>
 
                   {canSaveAddress &&
@@ -1433,6 +1447,9 @@ export default function WebCheckoutModal({
                         onPlaceSelected={handleGooglePlaceSelected}
                       />
                     </DeliveryAddressMode>
+                    {(address.hasError || (address.failed && !address.quote && !deliveryQuoteError)) && (
+                      <SupportNotice topic="la dirección de entrega" />
+                    )}
                   </View>
 
                   {isQuotingDelivery && (
@@ -1653,13 +1670,16 @@ export default function WebCheckoutModal({
                             styles.deliveryErrorBox
                           }
                         >
-                          <Text
-                            style={
-                              styles.deliveryErrorText
-                            }
-                          >
-                            {deliveryQuoteError}
-                          </Text>
+                          <>
+                            <Text
+                              style={
+                                styles.deliveryErrorText
+                              }
+                            >
+                              {deliveryQuoteError}
+                            </Text>
+                            <SupportNotice topic="mi domicilio" />
+                          </>
                         </View>
                       )}
 
@@ -1777,7 +1797,7 @@ export default function WebCheckoutModal({
             ) : null}
 
             <SectionTitle>
-              Resumen
+              Resumen del pedido
             </SectionTitle>
 
             <View
@@ -1901,21 +1921,14 @@ export default function WebCheckoutModal({
               </Text>
             </View>
 
+            {paymentFailed && <>
+              <Text style={styles.errorBoxText}>No pudimos consultar los datos de transferencia.</Text>
+              <SupportNotice topic="el pago por transferencia" />
+            </>}
             {!!submitError && (
-              <View
-                style={
-                  styles.errorBox
-                }
-              >
-                <Text
-                  style={
-                    styles.errorBoxText
-                  }
-                >
-                  {
-                    submitError
-                  }
-                </Text>
+              <View style={styles.errorBox} accessibilityRole="alert">
+                <Text style={styles.errorBoxText}>{submitError}</Text>
+                <SupportNotice topic="la confirmación de mi pedido" />
               </View>
             )}
           </ScrollView>
@@ -2063,11 +2076,10 @@ function SectionTitle({
   children:
   React.ReactNode;
 }) {
+  const { theme } = useBusiness();
   return (
     <Text
-      style={
-        styles.sectionTitle
-      }
+      style={[styles.sectionTitle, { borderLeftWidth: 4, borderLeftColor: theme.primary, paddingLeft: 10 }]}
     >
       {
         children

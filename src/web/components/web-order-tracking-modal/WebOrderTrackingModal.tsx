@@ -1,3 +1,4 @@
+import { SupportNotice } from '../../../components/SupportNotice';
 import React, {
   useEffect,
   useMemo,
@@ -145,13 +146,10 @@ export function WebOrderTrackingModal({
           result,
         );
 
-        if (!silent) {
-          setErrorMessage(
-            null,
-          );
-        }
+        setErrorMessage(null);
       } catch (error) {
         if (silent) {
+          setErrorMessage('No pudimos actualizar el pedido. Se muestra el último estado disponible.');
           console.warn(
             'No se pudo actualizar automáticamente el estado del pedido:',
             error,
@@ -480,13 +478,16 @@ export function WebOrderTrackingModal({
                   styles.errorBox
                 }
               >
-                <Text
-                  style={
-                    styles.errorText
-                  }
-                >
-                  {errorMessage}
-                </Text>
+                <>
+                  <Text
+                    style={
+                      styles.errorText
+                    }
+                  >
+                    {errorMessage}
+                  </Text>
+                  <SupportNotice topic="el seguimiento de mi pedido" />
+                </>
               </View>
             ) : null}
 

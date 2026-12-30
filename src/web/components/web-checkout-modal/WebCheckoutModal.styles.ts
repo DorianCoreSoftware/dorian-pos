@@ -45,7 +45,7 @@ const createStyles = (
         '#151515',
 
       borderRadius:
-        18,
+        22,
 
       overflow:
         'hidden',
@@ -83,6 +83,7 @@ const createStyles = (
     },
 
     title: {
+      letterSpacing: -0.45,
       color:
         '#FFFFFF',
 
@@ -106,13 +107,13 @@ const createStyles = (
 
     closeButton: {
       width:
-        38,
+        44,
 
       height:
-        38,
+        44,
 
       borderRadius:
-        19,
+        22,
 
       alignItems:
         'center',
@@ -279,11 +280,12 @@ const createStyles = (
     },
 
     sectionTitle: {
+      letterSpacing: -0.45,
       color:
         '#FFFFFF',
 
       fontSize:
-        17,
+        19,
 
       fontWeight:
         '900',
@@ -324,7 +326,7 @@ const createStyles = (
         '100%',
 
       minHeight:
-        46,
+        48,
 
       backgroundColor:
         '#202020',
@@ -336,13 +338,13 @@ const createStyles = (
         '#343434',
 
       borderRadius:
-        10,
+        14,
 
       color:
         '#FFFFFF',
 
       fontSize:
-        15,
+        16,
 
       paddingHorizontal:
         13,
@@ -587,7 +589,7 @@ const createStyles = (
         '#2C2C2C',
 
       borderRadius:
-        14,
+        16,
 
       padding:
         15,
@@ -827,10 +829,10 @@ const createStyles = (
 
     confirmButton: {
       minHeight:
-        50,
+        52,
 
       borderRadius:
-        12,
+        16,
 
       backgroundColor:
         primaryColor,

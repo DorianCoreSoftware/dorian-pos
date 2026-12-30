@@ -49,6 +49,7 @@ const createStyles = (
     },
 
     title: {
+      letterSpacing: -0.45,
       color: '#FFFFFF',
       fontSize: 22,
       fontWeight: '900',

@@ -59,7 +59,7 @@ const styles =
 
     card: {
       borderWidth: 1,
-      borderRadius: 16,
+      borderRadius: 22,
       padding: 20,
       marginBottom: 18,
     },
@@ -104,16 +104,16 @@ const styles =
     },
 
     input: {
-      minHeight: 46,
+      minHeight: 48,
       borderWidth: 1,
-      borderRadius: 10,
+      borderRadius: 14,
       paddingHorizontal: 13,
-      fontSize: 15,
+      fontSize: 16,
     },
 
     primaryButton: {
-      minHeight: 48,
-      borderRadius: 11,
+      minHeight: 52,
+      borderRadius: 16,
       alignItems: 'center',
       justifyContent: 'center',
       marginTop: 20,
@@ -126,8 +126,8 @@ const styles =
     },
 
     secondaryButton: {
-      minHeight: 44,
-      borderRadius: 10,
+      minHeight: 52,
+      borderRadius: 16,
       borderWidth: 1,
       alignItems: 'center',
       justifyContent: 'center',
@@ -311,6 +311,7 @@ const styles =
     },
 
     sectionTitle: {
+      letterSpacing: -0.45,
       fontSize: 20,
       fontWeight: '900',
       marginBottom: 12,

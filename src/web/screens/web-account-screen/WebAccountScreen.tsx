@@ -1,3 +1,4 @@
+import { SupportNotice } from '../../../components/SupportNotice';
 import React, {
   useEffect,
   useState,
@@ -1145,16 +1146,19 @@ export default function WebAccountScreen({
             ) : null}
 
             {errorMessage ? (
-              <Text
-                style={[
-                  styles.error,
-                  {
-                    color: theme.danger,
-                  },
-                ]}
-              >
-                {errorMessage}
-              </Text>
+              <>
+                <Text
+                  style={[
+                    styles.error,
+                    {
+                      color: theme.danger,
+                    },
+                  ]}
+                >
+                  {errorMessage}
+                </Text>
+                <SupportNotice topic="mi cuenta" />
+              </>
             ) : null}
 
             <Pressable
@@ -1768,17 +1772,20 @@ export default function WebAccountScreen({
               ) : null}
 
               {errorMessage ? (
-                <Text
-                  style={[
-                    styles.error,
-                    {
-                      color:
-                        theme.danger,
-                    },
-                  ]}
-                >
-                  {errorMessage}
-                </Text>
+                <>
+                  <Text
+                    style={[
+                      styles.error,
+                      {
+                        color:
+                          theme.danger,
+                      },
+                    ]}
+                  >
+                    {errorMessage}
+                  </Text>
+                  <SupportNotice topic="mi cuenta" />
+                </>
               ) : null}
 
               {business?.features.loyaltyEnabled ? (
