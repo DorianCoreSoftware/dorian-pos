@@ -1,4 +1,5 @@
 import { withAlpha } from '../../../theme/brandStyles';
+import { ProductPersonalizationModal } from './ProductPersonalizationModal';
 
 import { useBusiness } from '../../../context/BusinessContext';
 
@@ -86,6 +87,11 @@ import {
 } from '../../../services/productPresentationService';
 
 interface ProductFormState {
+    menuNote: string;
+    allowsOilFryer: boolean;
+    allowsAirFryer: boolean;
+    airFryerExtraMinutes: string;
+    maxExtraItems: string;
     name: string;
     description: string;
     price: string;
@@ -108,6 +114,11 @@ interface AdminProductsProps {
 }
 
 const INITIAL_FORM: ProductFormState = {
+    menuNote: '',
+    allowsOilFryer: false,
+    allowsAirFryer: false,
+    airFryerExtraMinutes: '5',
+    maxExtraItems: '5',
     name: '',
     description: '',
     price: '',
@@ -115,9 +126,14 @@ const INITIAL_FORM: ProductFormState = {
     isAvailable: true,
 };
 
+const sections = ['Producto', 'Modificadores', 'Presentaciones', 'Combo'] as const;
+
 export function AdminProducts({
     onProductsChanged,
 }: AdminProductsProps) {
+    const [section, setSection] = useState<typeof sections[number]>('Producto');
+    const [showPersonalization, setShowPersonalization] = useState(false);
+
   const {
         business,
         theme: businessTheme,
@@ -204,10 +220,6 @@ export function AdminProducts({
         setComboRecipeExists,
     ] = useState(false);
 
-    const [
-        isLoadingComboRecipe,
-        setIsLoadingComboRecipe,
-    ] = useState(false);
 
     const [
         selectedProduct,
@@ -460,6 +472,7 @@ export function AdminProducts({
 
     const openCreateModal =
         (): void => {
+            setSection('Producto');
             setSelectedProduct(null);
 
             setPendingImage(null);
@@ -498,6 +511,7 @@ export function AdminProducts({
         async (
             product: Product,
         ): Promise<void> => {
+            setSection('Producto');
             setSelectedProduct(
                 product,
             );
@@ -507,6 +521,11 @@ export function AdminProducts({
             );
 
             setForm({
+                menuNote: product.menu_note ?? '',
+                allowsOilFryer: product.allows_oil_fryer ?? false,
+                allowsAirFryer: product.allows_air_fryer ?? false,
+                airFryerExtraMinutes: String(product.air_fryer_extra_minutes ?? 5),
+                maxExtraItems: String(product.max_extra_items ?? 5),
                 name:
                     product.name,
 
@@ -552,10 +571,6 @@ export function AdminProducts({
 
             try {
                 setIsLoadingProductGroups(
-                    true,
-                );
-
-                setIsLoadingComboRecipe(
                     true,
                 );
 
@@ -765,6 +780,8 @@ export function AdminProducts({
                         : INITIAL_COMBO_RECIPE_FORM,
                 );
             } catch (error) {
+                setIsModalVisible(false);
+                setErrorMessage(error instanceof Error ? error.message : 'No se pudo cargar el producto.');
                 Alert.alert(
                     'Error',
                     error instanceof Error
@@ -775,16 +792,12 @@ export function AdminProducts({
                 setIsLoadingProductGroups(
                     false,
                 );
-
-                setIsLoadingComboRecipe(
-                    false,
-                );
             }
         };
 
     const closeModal =
         (): void => {
-            if (isProcessing) {
+            if (isProcessing || isLoadingProductGroups) {
                 return;
             }
 
@@ -1527,7 +1540,7 @@ export function AdminProducts({
 
     const handleSave =
         async (): Promise<void> => {
-            if (isProcessing) {
+            if (isProcessing || isLoadingProductGroups) {
                 return;
             }
 
@@ -1592,10 +1605,32 @@ export function AdminProducts({
                 return;
             }
 
+            const maxExtraItems = Number(form.maxExtraItems);
+            const airFryerExtraMinutes = Number(form.airFryerExtraMinutes);
+            if (!form.maxExtraItems || maxExtraItems > 50) {
+                setSection('Modificadores');
+                Alert.alert('Extras', 'Indica un máximo de 0 a 50 extras.');
+                return;
+            }
+            if (form.allowsAirFryer && (!form.airFryerExtraMinutes || airFryerExtraMinutes > 120)) {
+                setSection('Producto');
+                Alert.alert('Freidora de aire', 'Indica entre 0 y 120 minutos adicionales.');
+                return;
+            }
+            const productSettings = {
+                menuNote: form.menuNote,
+                allowsOilFryer: form.allowsOilFryer,
+                allowsAirFryer: form.allowsAirFryer,
+                airFryerExtraMinutes,
+                maxExtraItems,
+            };
+
+
             const validatedGroups =
                 getValidatedModifierGroups();
 
             if (!validatedGroups) {
+                setSection('Modificadores');
                 return;
             }
 
@@ -1603,6 +1638,7 @@ export function AdminProducts({
                 getValidatedComboComponents();
 
             if (!validatedComboComponents) {
+                setSection('Combo');
                 return;
             }
 
@@ -1684,6 +1720,7 @@ export function AdminProducts({
                     await adminUpdateProduct(
                         selectedProduct.id,
                         {
+                            ...productSettings,
                             name:
                                 cleanName,
 
@@ -1733,6 +1770,7 @@ export function AdminProducts({
                 } else {
                     const createdProduct =
                         await createProduct({
+                            ...productSettings,
                             name:
                                 cleanName,
 
@@ -2197,12 +2235,7 @@ export function AdminProducts({
         );
     }
 
-    return (
-        <View
-            style={
-                styles.container
-            }
-        >
+    const optionSelector = (
             <Modal
                 visible={
                     optionSelectorGroupId !== null
@@ -2447,6 +2480,14 @@ export function AdminProducts({
                     </View>
                 </View>
             </Modal>
+    );
+
+    return (
+        <View
+            style={
+                styles.container
+            }
+        >
 
             <View
                 style={
@@ -2644,12 +2685,6 @@ export function AdminProducts({
                             },
                         ]}
                     >
-                        <ScrollView
-                            showsVerticalScrollIndicator={
-                                false
-                            }
-                            keyboardShouldPersistTaps="handled"
-                        >
                         <Text
                             style={
                                 styles.modalTitle
@@ -2659,6 +2694,32 @@ export function AdminProducts({
                                 ? 'Editar producto'
                                 : 'Nuevo producto'}
                         </Text>
+                        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 12 }}>
+                            {sections.map(tab => {
+                                const active = section === tab;
+                                return (
+                                    <TouchableOpacity
+                                        key={tab}
+                                        accessibilityRole="tab"
+                                        accessibilityState={{ selected: active }}
+                                        onPress={() => setSection(tab)}
+                                        style={{
+                                            paddingHorizontal: 10, paddingVertical: 10, borderRadius: 10,
+                                            borderWidth: 1, borderColor: active ? businessTheme.primary : '#444',
+                                            backgroundColor: active ? withAlpha(businessTheme.primary, 0.14) : '#252525',
+                                        }}
+                                    >
+                                        <Text style={{ color: active ? businessTheme.primary : '#EEE', fontWeight: '800', fontSize: 13 }}>
+                                            {tab}{tab === 'Modificadores' && productModifierGroups.length ? ' · ' + productModifierGroups.length : ''}
+                                        </Text>
+                                    </TouchableOpacity>
+                                );
+                            })}
+                        </View>
+                        <ScrollView key={section} style={{ flexShrink: 1 }} keyboardShouldPersistTaps="handled">
+                        {isLoadingProductGroups ? (
+                            <ActivityIndicator color={businessTheme.primary} />
+                        ) : section === 'Producto' ? <>
 
                         <Text
                             style={
@@ -2729,6 +2790,15 @@ export function AdminProducts({
                             editable={
                                 !isProcessing
                             }
+                        />
+
+                        <Text style={styles.inputLabel}>Nota para el menú</Text>
+                        <TextInput
+                            style={styles.input}
+                            value={form.menuNote}
+                            onChangeText={menuNote => setForm(current => ({ ...current, menuNote }))}
+                            placeholder="Opcional"
+                            placeholderTextColor="#999"
                         />
 
                         <Text
@@ -2919,52 +2989,71 @@ export function AdminProducts({
                             )}
                         </View>
 
-                        {isLoadingComboRecipe ? (
-                            <View
-                                style={{
-                                    marginTop:
-                                        16,
-
-                                    paddingVertical:
-                                        16,
-
-                                    alignItems:
-                                        'center',
-
-                                    borderRadius:
-                                        10,
-
-                                    borderWidth:
-                                        1,
-
-                                    borderColor:
-                                        '#3A3A3A',
-
-                                    backgroundColor:
-                                        '#202020',
-                                }}
-                            >
-                                <ActivityIndicator
-                                    size="small"
-                                    color={businessTheme.primary}
-                                />
-
-                                <Text
-                                    style={{
-                                        color:
-                                            '#888888',
-
-                                        fontSize:
-                                            10,
-
-                                        marginTop:
-                                            6,
-                                    }}
-                                >
-                                    Cargando configuración del combo...
+                        {(['allowsOilFryer', 'allowsAirFryer'] as const).map(field => (
+                            <View key={field} style={styles.availableRow}>
+                                <Text style={styles.availableTitle}>
+                                    {field === 'allowsOilFryer' ? 'Freidora de aceite' : 'Freidora de aire'}
                                 </Text>
+                                <Switch value={form[field]} onValueChange={value => setForm(current => ({ ...current, [field]: value }))} />
                             </View>
-                        ) : (
+                        ))}
+                        {form.allowsAirFryer && <>
+                            <Text style={styles.inputLabel}>Minutos extra en freidora de aire (0–120)</Text>
+                            <TextInput style={styles.input} keyboardType="number-pad" maxLength={3}
+                                value={form.airFryerExtraMinutes}
+                                onChangeText={value => setForm(current => ({ ...current, airFryerExtraMinutes: value.replace(/[^0-9]/g, '') }))}
+                            />
+                        </>}
+                        {selectedProduct ? (
+                            <View
+                                style={
+                                    styles.availableRow
+                                }
+                            >
+                                <View>
+                                    <Text
+                                        style={
+                                            styles.availableTitle
+                                        }
+                                    >
+                                        Disponible para
+                                        venta
+                                    </Text>
+
+                                    <Text
+                                        style={
+                                            styles.availableSubtitle
+                                        }
+                                    >
+                                        Puedes ocultarlo
+                                        temporalmente sin
+                                        desactivarlo.
+                                    </Text>
+                                </View>
+
+                                <Switch
+                                    value={
+                                        form.isAvailable
+                                    }
+                                    onValueChange={(
+                                        value,
+                                    ) =>
+                                        setForm(
+                                            (
+                                                current,
+                                            ) => ({
+                                                ...current,
+
+                                                isAvailable:
+                                                    value,
+                                            }),
+                                        )
+                                    }
+                                />
+                            </View>
+                        ) : null}
+
+                        </> : section === 'Combo' ? (
                             <ComboRecipeEditor
                                 value={
                                     comboRecipeForm
@@ -2987,7 +3076,7 @@ export function AdminProducts({
                                     isProcessing
                                 }
                             />
-                        )}
+                        ) : section === 'Presentaciones' ? (
 
                         <ProductPresentationsEditor
                             value={
@@ -3003,6 +3092,19 @@ export function AdminProducts({
                                 isProcessing
                             }
                         />
+                        ) : <>
+                            <Text style={styles.inputLabel}>Personalización de ingredientes</Text>
+                            {selectedProduct ? (
+                                <TouchableOpacity style={[styles.availableRow, { borderColor: businessTheme.primary, borderWidth: 1 }]}
+                                    onPress={() => setShowPersonalization(true)}>
+                                    <Text style={{ flex: 1, color: businessTheme.primary, fontWeight: '800' }}>Configurar ingredientes y grupos de categoría</Text>
+                                </TouchableOpacity>
+                            ) : <Text style={styles.availableSubtitle}>Guarda el producto para configurar sus ingredientes.</Text>}
+                            <Text style={styles.inputLabel}>Máximo total de extras (0–50)</Text>
+                            <TextInput style={styles.input} keyboardType="number-pad" maxLength={2}
+                                value={form.maxExtraItems}
+                                onChangeText={value => setForm(current => ({ ...current, maxExtraItems: value.replace(/[^0-9]/g, '') }))}
+                            />
 
                         <View
                             style={{
@@ -3102,23 +3204,7 @@ export function AdminProducts({
                                 ) : null}
                             </View>
 
-                            {isLoadingProductGroups ? (
-                                <View
-                                    style={{
-                                        paddingVertical:
-                                            12,
-
-                                        alignItems:
-                                            'center',
-                                    }}
-                                >
-                                    <ActivityIndicator
-                                        size="small"
-                                        color={businessTheme.primary}
-                                    />
-                                </View>
-                            ) : (
-                                orderedModifierGroupsForEditor.map(
+                            {orderedModifierGroupsForEditor.map(
                                     group => {
                                         const config =
                                             productModifierGroups.find(
@@ -3296,6 +3382,11 @@ export function AdminProducts({
                                                                 </Text>
                                                             ) : null}
                                                         </View>
+                                                        {group.is_active && (
+                                                            <Text style={{ color: selected ? '#DDD' : businessTheme.primary, fontWeight: '800' }}>
+                                                                {selected ? 'Quitar' : '+ Agregar'}
+                                                            </Text>
+                                                        )}
                                                     </View>
                                                 </TouchableOpacity>
 
@@ -3697,7 +3788,6 @@ export function AdminProducts({
                                             </View>
                                         );
                                     },
-                                )
                             )}
 
                             {visibleModifierGroups.length ===
@@ -3719,55 +3809,8 @@ export function AdminProducts({
                             ) : null}
                         </View>
 
-                        {selectedProduct ? (
-                            <View
-                                style={
-                                    styles.availableRow
-                                }
-                            >
-                                <View>
-                                    <Text
-                                        style={
-                                            styles.availableTitle
-                                        }
-                                    >
-                                        Disponible para
-                                        venta
-                                    </Text>
-
-                                    <Text
-                                        style={
-                                            styles.availableSubtitle
-                                        }
-                                    >
-                                        Puedes ocultarlo
-                                        temporalmente sin
-                                        desactivarlo.
-                                    </Text>
-                                </View>
-
-                                <Switch
-                                    value={
-                                        form.isAvailable
-                                    }
-                                    onValueChange={(
-                                        value,
-                                    ) =>
-                                        setForm(
-                                            (
-                                                current,
-                                            ) => ({
-                                                ...current,
-
-                                                isAvailable:
-                                                    value,
-                                            }),
-                                        )
-                                    }
-                                />
-                            </View>
-                        ) : null}
-
+                        </>}
+                        </ScrollView>
                         <View
                             style={
                                 styles.modalActions
@@ -3779,7 +3822,7 @@ export function AdminProducts({
                                     styles.cancelButton,
                                 ]}
                                 disabled={
-                                    isProcessing
+                                    isProcessing || isLoadingProductGroups
                                 }
                                 onPress={
                                     closeModal
@@ -3803,7 +3846,7 @@ export function AdminProducts({
                                     styles.buttonDisabled,
                                 ]}
                                 disabled={
-                                    isProcessing
+                                    isProcessing || isLoadingProductGroups
                                 }
                                 onPress={() => {
                                     void handleSave();
@@ -3827,8 +3870,11 @@ export function AdminProducts({
                                 )}
                             </TouchableOpacity>
                         </View>
-                        </ScrollView>
                     </View>
+                    <ProductPersonalizationModal visible={showPersonalization}
+                        product={selectedProduct} onClose={() => setShowPersonalization(false)} />
+                    {optionSelector}
+
                 </View>
             </Modal>
         </View>

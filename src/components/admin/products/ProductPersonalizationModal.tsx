@@ -35,6 +35,7 @@ import {
   getCategoryPersonalizationGroups,
   getProductPersonalizationContext,
   setProductCategoryPersonalizationInheritance,
+  setProductPersonalizationEnabled,
   setProductCheckOptionDefault,
 } from '../../../services/productCheckService';
 
@@ -104,6 +105,8 @@ export function ProductPersonalizationModal({
     setIsProcessing,
   ] = useState(false);
 
+  const [ownEnabled, setOwnEnabled] = useState(false);
+
   const load =
     useCallback(
       async (): Promise<void> => {
@@ -139,6 +142,7 @@ export function ProductPersonalizationModal({
           setCategoryId(context.categoryId);
           setCategoryName(context.categoryName);
           setInheritCategory(context.inheritCategory);
+          setOwnEnabled(context.ownEnabled);
         } catch (error) {
           Alert.alert(
             'Error',
@@ -484,6 +488,31 @@ export function ProductPersonalizationModal({
               >
                 Cada grupo aparece como un check principal en el producto. Si el cliente lo marca, incluye todas sus opciones. Puede desplegarlo y quitar o agregar elementos individualmente. “Incluido por defecto” define cómo aparece al abrir el producto.
               </Text>
+            </View>
+
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16 }}>
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: '#FFF', fontWeight: '800' }}>Activar grupos propios</Text>
+                <Text style={{ color: '#BBB', fontSize: 12 }}>
+                  Los cambios de ingredientes se guardan al instante. Los grupos de categoría se configuran por separado.
+                </Text>
+              </View>
+              <Switch
+                value={ownEnabled}
+                disabled={isProcessing || isLoading || !product}
+                onValueChange={async enabled => {
+                  if (!product) return;
+                  try {
+                    setIsProcessing(true);
+                    await setProductPersonalizationEnabled(product.id, enabled);
+                    setOwnEnabled(enabled);
+                  } catch (error) {
+                    Alert.alert('Error', error instanceof Error ? error.message : 'No se pudo actualizar el producto.');
+                  } finally {
+                    setIsProcessing(false);
+                  }
+                }}
+              />
             </View>
 
             {categoryName ? (
