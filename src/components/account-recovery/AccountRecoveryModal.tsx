@@ -1,9 +1,8 @@
+import { Text, TextInput } from '../../context/AppZoom';
 import {
   ActivityIndicator,
   Modal,
   Pressable,
-  Text,
-  TextInput,
   View,
 } from 'react-native';
 

@@ -7,13 +7,12 @@ import React, {
   useMemo,
   useState,
 } from 'react';
+import { Text, TextInput } from '../../context/AppZoom';
 import {
   ActivityIndicator,
   Modal,
   Platform,
   ScrollView,
-  Text,
-  TextInput,
   TouchableOpacity,
   useWindowDimensions,
   View,

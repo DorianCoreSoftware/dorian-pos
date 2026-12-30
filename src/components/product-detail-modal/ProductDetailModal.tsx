@@ -1,10 +1,10 @@
 import React from 'react';
 
+import { Text } from '../../context/AppZoom';
 import {
   Image,
   Modal,
   ScrollView,
-  Text,
   TouchableOpacity,
   useWindowDimensions,
   View,

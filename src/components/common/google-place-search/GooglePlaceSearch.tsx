@@ -7,11 +7,10 @@ import React, {
   useState,
 } from 'react';
 
+import { Text, TextInput } from '../../../context/AppZoom';
 import {
   ActivityIndicator,
   Keyboard,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';

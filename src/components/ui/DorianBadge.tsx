@@ -2,10 +2,10 @@ import React, {
   useMemo,
 } from 'react';
 
+import { Text } from '../../context/AppZoom';
 import {
   StyleProp,
   StyleSheet,
-  Text,
   View,
   ViewStyle,
 } from 'react-native';

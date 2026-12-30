@@ -1,11 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { Text, TextInput } from '../../../context/AppZoom';
 import {
   ActivityIndicator,
   Alert,
   Modal,
   ScrollView,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
   Share,

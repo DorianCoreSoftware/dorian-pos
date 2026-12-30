@@ -5,12 +5,12 @@ import React, {
   useState,
 } from 'react';
 
+import { Text } from '../../context/AppZoom';
 import {
   FlatList,
   Image,
   LayoutChangeEvent,
   ScrollView,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';

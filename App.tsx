@@ -1,13 +1,14 @@
+import 'expo-sqlite/localStorage/install';
 import React, {
   useEffect,
   useRef,
   useState,
 } from 'react';
 
+import { AppZoomProvider, Text } from './src/context/AppZoom';
 import {
   ActivityIndicator,
   Alert,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -1675,7 +1676,9 @@ export default function App() {
     <SafeAreaProvider>
       <BusinessProvider>
         <AuthProvider>
-          <NavigationGateway />
+          <AppZoomProvider>
+            <NavigationGateway />
+          </AppZoomProvider>
         </AuthProvider>
       </BusinessProvider>
     </SafeAreaProvider>

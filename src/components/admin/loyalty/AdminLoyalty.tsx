@@ -8,6 +8,7 @@ import React, {
   useState,
 } from 'react';
 
+import { Text, TextInput } from '../../../context/AppZoom';
 import {
   ActivityIndicator,
   Alert,
@@ -17,8 +18,6 @@ import {
   PanResponder,
   ScrollView,
   Switch,
-  Text,
-  TextInput,
   TouchableOpacity,
   useWindowDimensions,
   View,
