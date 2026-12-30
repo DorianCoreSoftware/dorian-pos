@@ -21,6 +21,7 @@ ${stubs.map(t=>'create table '+t+'(order_id uuid);').join('')}
 create function recalculate_order_quantity_promotions(uuid) returns numeric language sql as $$ select 0::numeric $$;
 create function recalculate_order_pricing_promotions(uuid) returns numeric language sql as $$ select 0::numeric $$;`)
 await db.exec(fs.readFileSync('supabase/migrations/20261230120000_split_kitchen_order.sql','utf8'))
+await db.exec(fs.readFileSync('supabase/migrations/20261230130000_kitchen_split_restriction.sql','utf8'))
 await db.exec(fs.readFileSync('supabase/tests/split_kitchen_order.sql','utf8'))
 console.log('PASS split tests')
 }catch(e){console.log(e.message,e.where);process.exitCode=1}

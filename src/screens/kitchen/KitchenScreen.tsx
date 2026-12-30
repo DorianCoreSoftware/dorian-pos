@@ -1,3 +1,4 @@
+import {SplitOrderButton} from './SplitOrderButton';
 import {SplitOrderModal} from './SplitOrderModal';
 import {useAuth} from '../../context/AuthContext';
 import { withAlpha } from '../../theme/brandStyles';
@@ -340,9 +341,8 @@ export function KitchenScreen({
     if (financial && (financial.paidTotal > 0 || financial.movements?.length)) {
       return 'Este pedido ya tiene movimientos de pago.';
     }
-    const units = order.order_items.reduce((sum, item) =>
-      sum + (isDeliveryProduct(item.products) ? 0 : item.quantity), 0);
-    return units < 2 ? 'Se necesitan al menos dos unidades para dividir.' : '';
+    if (order.order_items.some(line => line.reward_source)) return 'El pedido incluye un premio o canje.';
+    return '';
   }
 
   async function afterSplit(source: KitchenOrder, newId: string) {
@@ -2432,14 +2432,8 @@ export function KitchenScreen({
             </View>
           ) : null}
           {!combinePaymentMode && user && ['seller', 'operator', 'admin'].includes(user.role) && (
-            <TouchableOpacity accessibilityRole="button" style={styles.advancePaymentLink}
-              onPress={() => {
-                const reason = splitRestriction(item);
-                if (reason) Alert.alert('Dividir pedido', reason);
-                else setSplitOrder(item);
-              }}>
-              <Text style={{color: businessTheme.primary, fontSize: 14, fontWeight: '800'}}>Dividir pedido</Text>
-            </TouchableOpacity>
+            <SplitOrderButton order={item} localReason={splitRestriction(item)}
+              onPress={() => setSplitOrder(item)} />
           )}
           {(financialByOrderId[item.id]?.balanceDue ?? Number(item.total)) > 0 &&
           item.status !== 'ready' &&

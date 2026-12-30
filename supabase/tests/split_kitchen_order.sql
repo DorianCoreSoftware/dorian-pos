@@ -26,6 +26,16 @@ begin
     values(a,product,'Bebida',1,0) returning id into component;
   insert into order_item_component_modifiers(order_item_component_id,modifier_id,extra_price_applied)
     values(component,gen_random_uuid(),10);
+  assert kitchen_split_restriction(original) = '';
+  update orders set quantity_promotion_discount=10 where id=original;
+  assert kitchen_split_restriction(original) like '%descuento%';
+  update orders set quantity_promotion_discount=0 where id=original;
+  insert into order_modifier_promotion_discounts(order_id) values(original);
+  assert kitchen_split_restriction(original) like '%descuento%';
+  delete from order_modifier_promotion_discounts where order_id=original;
+  update order_items set reward_source='loyalty' where id=a;
+  assert kitchen_split_restriction(original) like '%premio%';
+  update order_items set reward_source=null where id=a;
   payload := jsonb_build_object(a::text,jsonb_build_object('quantity',3,'price',75,'move',1),
     b::text,jsonb_build_object('quantity',1,'price',25,'move',1));
   foreach invalid in array array[jsonb_set(payload,array[a::text,'move'],'3'),
@@ -38,6 +48,7 @@ begin
     end;
   end loop;
   insert into order_payment_movements(order_id) values(original);
+  assert kitchen_split_restriction(original) like '%pagos%';
   begin
     perform split_kitchen_order(original,250,'preparing',payload);
     assert false, 'Paid ticket accepted';
