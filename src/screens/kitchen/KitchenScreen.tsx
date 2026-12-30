@@ -1,3 +1,5 @@
+import {SplitOrderModal} from './SplitOrderModal';
+import {useAuth} from '../../context/AuthContext';
 import { withAlpha } from '../../theme/brandStyles';
 
 import { useBusiness } from '../../context/BusinessContext';
@@ -20,6 +22,7 @@ import {
 
 
 import {
+  getPendingOrders,
   cancelOrder,
   deliverOrder,
   markOrderReady,
@@ -326,6 +329,33 @@ export function KitchenScreen({
       }),
     );
   };
+
+  const {user} = useAuth();
+  const [splitOrder, setSplitOrder] = useState<KitchenOrder | null>(null);
+
+  function splitRestriction(order: KitchenOrder) {
+    if (editingOrderId === order.id) return 'Termina la edición antes de dividir.';
+    if (order.status === 'on_the_way') return 'El pedido ya está en camino.';
+    const financial = financialByOrderId[order.id];
+    if (financial && (financial.paidTotal > 0 || financial.movements?.length)) {
+      return 'Este pedido ya tiene movimientos de pago.';
+    }
+    const units = order.order_items.reduce((sum, item) =>
+      sum + (isDeliveryProduct(item.products) ? 0 : item.quantity), 0);
+    return units < 2 ? 'Se necesitan al menos dos unidades para dividir.' : '';
+  }
+
+  async function afterSplit(source: KitchenOrder, newId: string) {
+    setSplitOrder(null);
+    const message = 'Original #' + getOrderTrackingCode(source.id) + ' · Nuevo #' + getOrderTrackingCode(newId);
+    try {
+      const orders = await getPendingOrders();
+      setPendingOrders(orders);
+      Alert.alert('Pedido dividido', message);
+    } catch {
+      Alert.alert('Pedido dividido', message + '\nActualiza Cocina para ver ambos pedidos.');
+    }
+  }
 
   const isOrderEligibleForCombinedPayment = (
     order: KitchenOrder,
@@ -2401,6 +2431,16 @@ export function KitchenScreen({
               ) : null}
             </View>
           ) : null}
+          {!combinePaymentMode && user && ['seller', 'operator', 'admin'].includes(user.role) && (
+            <TouchableOpacity accessibilityRole="button" style={styles.advancePaymentLink}
+              onPress={() => {
+                const reason = splitRestriction(item);
+                if (reason) Alert.alert('Dividir pedido', reason);
+                else setSplitOrder(item);
+              }}>
+              <Text style={{color: businessTheme.primary, fontSize: 14, fontWeight: '800'}}>Dividir pedido</Text>
+            </TouchableOpacity>
+          )}
           {(financialByOrderId[item.id]?.balanceDue ?? Number(item.total)) > 0 &&
           item.status !== 'ready' &&
           item.status !== 'on_the_way' ? (
@@ -2621,6 +2661,11 @@ export function KitchenScreen({
           />
         )}
       </View>
+
+      {splitOrder && (
+        <SplitOrderModal order={splitOrder} onClose={() => setSplitOrder(null)}
+          onSplit={newId => {void afterSplit(splitOrder, newId);}} />
+      )}
 
       <Modal
         visible={
