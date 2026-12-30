@@ -1,7 +1,7 @@
+import {WebSkeleton} from '../../components/WebSkeleton';
 import { SupportNotice } from '../../../components/SupportNotice';
 import React, { useEffect, useState } from 'react';
 import {
-  ActivityIndicator,
   Alert,
   ScrollView,
   Text,
@@ -133,12 +133,7 @@ export default function WebEventQuoteScreen({
 
   if (loading) {
     return (
-      <View style={[styles.loading, { backgroundColor: theme.background }]}>
-        <ActivityIndicator color={theme.primary} />
-        <Text style={[styles.loadingText, { color: theme.textMuted }]}>
-          Cargando cotización...
-        </Text>
-      </View>
+      <WebSkeleton layout="quote" />
     );
   }
 

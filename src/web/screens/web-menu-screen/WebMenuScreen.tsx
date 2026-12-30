@@ -1,3 +1,4 @@
+import {WebSkeleton} from '../../components/WebSkeleton';
 import { buildWhatsAppSupportUrl } from '../../utils/whatsappSupport';
 import { SupportNotice } from '../../../components/SupportNotice';
 import { useBusiness } from '../../../context/BusinessContext';
@@ -9,7 +10,6 @@ import React, {
   useState,
 } from 'react';
 import {
-  ActivityIndicator,
   Alert,
   Pressable,
   RefreshControl,
@@ -2061,23 +2061,7 @@ export default function WebMenuScreen({
           }
         >
           {loading ? (
-            <View
-              style={
-                styles.centerState
-              }
-            >
-              <ActivityIndicator
-                size="large"
-                color={businessTheme.primary}
-              />
-              <Text
-                style={
-                  styles.stateText
-                }
-              >
-                Cargando menú...
-              </Text>
-            </View>
+            <WebSkeleton layout="menu" />
           ) : error ? (
             <View
               style={

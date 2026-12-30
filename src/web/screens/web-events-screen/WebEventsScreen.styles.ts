@@ -10,7 +10,7 @@ const styles =
 
     content: {
       width: '100%',
-      maxWidth: 980,
+      maxWidth: 760,
       alignSelf: 'center',
       paddingHorizontal: 18,
       paddingBottom: 70,

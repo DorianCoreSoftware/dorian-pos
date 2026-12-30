@@ -1,3 +1,4 @@
+import {WebSkeleton} from '../../components/WebSkeleton';
 import { withAlpha } from '../../../theme/brandStyles';
 import { SupportNotice } from '../../../components/SupportNotice';
 import React, {
@@ -803,21 +804,7 @@ export default function WebAccountScreen({
 
   if (loading) {
     return (
-      <View
-        style={[
-          styles.screen,
-          styles.loadingWrap,
-          {
-            backgroundColor:
-              theme.background,
-          },
-        ]}
-      >
-        <ActivityIndicator
-          size="large"
-          color={theme.primary}
-        />
-      </View>
+      <WebSkeleton layout="profile" />
     );
   }
 

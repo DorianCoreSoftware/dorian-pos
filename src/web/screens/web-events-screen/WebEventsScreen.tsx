@@ -1,3 +1,4 @@
+import {WebSkeleton} from '../../components/WebSkeleton';
 import { SupportNotice } from '../../../components/SupportNotice';
 import React, {
   useEffect,
@@ -6,7 +7,6 @@ import React, {
 } from 'react';
 
 import {
-  ActivityIndicator,
   Pressable,
   ScrollView,
   Text,
@@ -406,6 +406,7 @@ export default function WebEventsScreen({
     setEventTime('');
     setAvailableSlots([]);
     setSlotError(null);
+    setLoadingSlots(false);
 
     if (
       !selectedPackageId ||
@@ -585,38 +586,27 @@ export default function WebEventsScreen({
     );
   }
 
-  if (loading) {
-    return (
-      <View
-        style={[
-          styles.loadingContainer,
-          {
-            backgroundColor:
-              theme.background,
-          },
-        ]}
-      >
-        <ActivityIndicator
-          size="large"
-          color={theme.primary}
-        />
-        <Text
-          style={[
-            styles.loadingText,
-            {
-              color:
-                theme.textMuted,
-            },
-          ]}
-        >
-          Cargando cotizador de eventos...
-        </Text>
-      </View>
-    );
+
+  const [step, setStep] = useState(0);
+  const [locked, setLocked] = useState(false);
+  const scroll = React.useRef<ScrollView>(null);
+  const title = React.useRef<HTMLHeadingElement>(null);
+  const eventType = catalog?.types.find(type => type.id === selectedTypeId);
+  const steps = ['Paquete', 'Fecha', 'Solicitud'];
+  const ready = step === 0 ? !!selectedPackage :
+    !loadingSlots && !dateError && !!eventDate && availableSlots.some(slot => slot.time === eventTime);
+
+  function navigate(next: number) {
+    if (locked) return;
+    setStep(next);
+    scroll.current?.scrollTo({y: 0, animated: false});
+    title.current?.focus({preventScroll: true});
   }
 
+  if (loading) return <WebSkeleton layout="quote" />;
   return (
     <ScrollView
+      ref={scroll}
       style={[
         styles.container,
         {
@@ -649,45 +639,10 @@ export default function WebEventsScreen({
           </Text>
         </Pressable>
 
-        <Text
-          style={[
-            styles.brand,
-            {
-              color:
-                theme.primary,
-            },
-          ]}
-        >
-          {businessName}
-        </Text>
-
-        <Text
-          style={[
-            styles.title,
-            isPhone &&
-              styles.phoneTitle,
-            {
-              color:
-                theme.text,
-            },
-          ]}
-        >
-          Cotiza tu evento
-        </Text>
-
-        <Text
-          style={[
-            styles.subtitle,
-            {
-              color:
-                theme.textMuted,
-            },
-          ]}
-        >
-          Arma una cotización estimada con los paquetes y extras disponibles.
-        </Text>
+        <Text style={[styles.brand, {color:theme.primary}]}>{businessName}</Text>
+        <h1 ref={title} tabIndex={-1} style={{color:theme.text, fontSize:isPhone ? 28 : 36,
+          letterSpacing:-1, margin:'6px 0 0', outline:'none'}}>Cotiza tu evento</h1>
       </View>
-
       {error ? (
         <View
           style={[
@@ -767,6 +722,33 @@ export default function WebEventsScreen({
         </View>
       ) : (
         <>
+
+          <nav aria-label="Pasos de la cotización" style={{display:'flex',gap:8,marginBottom:18}}>
+            {steps.map((name, i) => (
+              <button key={name} disabled={i >= step || locked} aria-current={step === i ? 'step' : undefined}
+                onClick={() => navigate(i)} style={{flex:1, background:'transparent', padding:'12px 0',
+                  fontSize:isPhone ? 13 : 15, fontWeight:700, cursor:i < step && !locked ? 'pointer' : 'default',
+                  border:0, borderBottom:'4px solid '+(i <= step ? theme.primary : theme.border),
+                  color:step === i ? theme.primary : theme.textMuted}}>
+                {i < step ? '✓' : i+1} {name}
+              </button>
+            ))}
+          </nav>
+          <div key={step} className="dc-enter" style={{color:theme.text}}>
+          {step === 0 && <>
+            <label style={{display:'grid',gap:10,marginBottom:18,fontWeight:700}}>
+              Tipo de evento
+              <select value={selectedTypeId ?? ''} onChange={e => setSelectedTypeId(e.target.value)}
+                style={{width:'100%',minWidth:0,padding:'14px 12px',fontSize:16,fontWeight:600,
+                  background:theme.surface,color:theme.text,border:'1px solid '+theme.border,borderRadius:14}}>
+                {catalog.types.map(type => <option key={type.id} value={type.id}>{type.name}</option>)}
+              </select>
+            </label>
+            {eventType?.description && (
+              <Text style={{color:theme.textMuted,marginBottom:16}}>
+                {eventType?.description}
+              </Text>
+            )}
           <View
             style={[
               styles.card,
@@ -789,107 +771,7 @@ export default function WebEventsScreen({
                 },
               ]}
             >
-              1. Tipo de evento
-            </Text>
-            <Text
-              style={[
-                styles.sectionSubtitle,
-                {
-                  color:
-                    theme.textMuted,
-                },
-              ]}
-            >
-              Selecciona la opción que más se acerque a lo que estás planeando.
-            </Text>
-
-            <View
-              style={styles.optionGrid}
-            >
-              {catalog.types.map(
-                type => {
-                  const selected =
-                    selectedTypeId ===
-                    type.id;
-
-                  return (
-                    <Pressable
-                      key={type.id}
-                      style={[
-                        styles.typeOption,
-                        {
-                          backgroundColor:
-                            selected
-                              ? theme.surfaceAlt
-                              : theme.background,
-                          borderColor:
-                            selected
-                              ? theme.primary
-                              : theme.border,
-                        },
-                      ]}
-                      onPress={() =>
-                        setSelectedTypeId(
-                          type.id,
-                        )
-                      }
-                    >
-                      <Text
-                        style={[
-                          styles.typeName,
-                          {
-                            color:
-                              selected
-                                ? theme.primary
-                                : theme.text,
-                          },
-                        ]}
-                      >
-                        {type.name}
-                      </Text>
-                      {!!type.description && (
-                        <Text
-                          style={[
-                            styles.typeDescription,
-                            {
-                              color:
-                                theme.textMuted,
-                            },
-                          ]}
-                        >
-                          {type.description}
-                        </Text>
-                      )}
-                    </Pressable>
-                  );
-                },
-              )}
-            </View>
-          </View>
-
-          <View
-            style={[
-              styles.card,
-              isPhone &&
-                styles.phoneCard,
-              {
-                backgroundColor:
-                  theme.surface,
-                borderColor:
-                  theme.border,
-              },
-            ]}
-          >
-            <Text
-              style={[
-                styles.sectionTitle,
-                {
-                  color:
-                    theme.text,
-                },
-              ]}
-            >
-              2. Elige un paquete
+              Elige un paquete
             </Text>
             <Text
               style={[
@@ -1035,6 +917,8 @@ export default function WebEventsScreen({
             )}
           </View>
 
+          </>}
+          {step === 1 && <>
           <View
             style={[
               styles.card,
@@ -1057,7 +941,7 @@ export default function WebEventsScreen({
                 },
               ]}
             >
-              3. Fecha y personas
+              Fecha y personas
             </Text>
             <Text
               style={[
@@ -1149,20 +1033,7 @@ export default function WebEventsScreen({
             </Text>
 
             {loadingSlots ? (
-              <View style={styles.slotLoading}>
-                <ActivityIndicator
-                  size="small"
-                  color={theme.primary}
-                />
-                <Text
-                  style={[
-                    styles.helperText,
-                    { color: theme.textMuted },
-                  ]}
-                >
-                  Consultando horarios...
-                </Text>
-              </View>
+              <WebSkeleton layout="slots" />
             ) : slotError ? (
               <>
                 <Text
@@ -1350,6 +1221,9 @@ export default function WebEventsScreen({
             </Text>
           </View>
 
+          {availableExtras.length > 0 && (
+            <details style={{marginBottom:16}}>
+              <summary style={{color:theme.primary}}>Personalizar con extras · {extraBreakdown.length || 'Opcional'}</summary>
           <View
             style={[
               styles.card,
@@ -1372,7 +1246,7 @@ export default function WebEventsScreen({
                 },
               ]}
             >
-              4. Extras
+              Extras
             </Text>
             <Text
               style={[
@@ -1602,6 +1476,16 @@ export default function WebEventsScreen({
             )}
           </View>
 
+            </details>
+          )}
+          </>}
+          {step === 2 && <>
+            <View style={{gap:6, marginBottom:16}}>
+              <Text style={{fontSize:20,fontWeight:'800',color:theme.text}}>
+                {eventType?.name} · {selectedPackage?.name}
+              </Text>
+              <Text style={{color:theme.textMuted}}>{eventDate.split('-').reverse().join('/')} · {eventTime} · {guestCount} {guestCount === 1 ? 'persona' : 'personas'}</Text>
+            </View>
           <View
             style={[
               styles.card,
@@ -1786,6 +1670,7 @@ export default function WebEventsScreen({
             )}
 
             {!!catalog.settings.terms && (
+              <details><summary>Condiciones del evento</summary>
               <Text
                 style={[
                   styles.terms,
@@ -1797,10 +1682,35 @@ export default function WebEventsScreen({
               >
                 {catalog.settings.terms}
               </Text>
+              </details>
             )}
           </View>
 
+
+          </>}
+          </div>
+          {!locked && <View style={{gap:14,marginBottom:18}}>
+            {step < 2 && selectedPackage && (
+              <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center',flexWrap:'wrap',gap:8}}>
+                <Text style={{color:theme.textMuted}}>Total estimado</Text>
+                <Text style={{fontSize:22,fontWeight:'900',color:theme.text}}>{formatMoney(estimatedTotal,currencyCode)}</Text>
+              </View>
+            )}
+            {step === 1 && !ready && <Text style={{color:theme.textMuted}}>Elige una fecha y un horario disponible para continuar.</Text>}
+            <View style={{flexDirection:'row',gap:10}}>
+              {step > 0 && <Pressable accessibilityRole="button" onPress={() => navigate(step-1)}
+                style={{backgroundColor:theme.surfaceAlt,borderRadius:14,padding:16}}>
+                <Text style={{color:theme.text,fontWeight:'700'}}>{step === 2 ? '← Editar fecha o extras' : 'Atrás'}</Text>
+              </Pressable>}
+              {step < 2 && <Pressable accessibilityRole="button" disabled={!ready} onPress={() => navigate(step+1)}
+                style={{backgroundColor:theme.primary,opacity:ready ? 1 : .5,flex:1,alignItems:'center',borderRadius:14,padding:16}}>
+                <Text style={{color:theme.onPrimary,fontWeight:'800'}}>{step === 0 ? 'Elegir fecha →' : 'Revisar solicitud →'}</Text>
+              </Pressable>}
+            </View>
+          </View>}
+          <div hidden={step !== 2}>
           <WebEventRequestSection
+            onLock={setLocked}
             eventTypeId={selectedTypeId}
             packageId={selectedPackageId}
             eventDate={eventDate}
@@ -1815,6 +1725,7 @@ export default function WebEventsScreen({
               quantity: item.quantity,
             }))}
           />
+          </div>
         </>
       )}
     </ScrollView>
