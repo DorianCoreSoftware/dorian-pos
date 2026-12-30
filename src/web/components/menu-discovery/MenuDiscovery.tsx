@@ -113,14 +113,21 @@ function CampaignCarousel({ banners }: { banners: WebBanner[] }) {
   );
 }
 
+function randomProductId(items: Product[]) {
+  return items[Math.floor(Math.random() * items.length)]?.id;
+}
+
 export default function MenuDiscovery({ products, banners, firstName, onSelect, onEventsPress }: Props) {
   const { business, theme } = useBusiness();
   const { formatCurrency } = useCurrency();
   const { width } = useWindowDimensions();
-  const [choice, setChoice] = useState<string>();
   const [failedImage, setFailedImage] = useState<string>();
   const pool = useMemo(() => products.filter(p => p.is_available !== false && p.is_active !== false && Number(p.price) > 0), [products]);
-  const featured = pool.find(item => item.id === choice) ?? pool.find(item => item.image_url) ?? pool[0];
+  const [choice, setChoice] = useState<string | undefined>(() => randomProductId(pool));
+  const featured = pool.find(item => item.id === choice);
+  useEffect(() => {
+    if (!featured && pool.length) setChoice(randomProductId(pool));
+  }, [featured, pool]);
   const showPhoto = featured?.image_url && featured.image_url !== failedImage;
   const events = business?.features.eventsEnabled && onEventsPress;
   const wide = width >= 840;
@@ -128,8 +135,8 @@ export default function MenuDiscovery({ products, banners, firstName, onSelect, 
   if (!featured && !hasAside) return null;
 
   function surprise() {
-    const others = pool.filter(item => item.id !== featured.id);
-    setChoice(others[Math.floor(Math.random() * others.length)]?.id);
+    const others = pool.filter(item => item.id !== choice);
+    setChoice(randomProductId(others));
   }
 
   return (
