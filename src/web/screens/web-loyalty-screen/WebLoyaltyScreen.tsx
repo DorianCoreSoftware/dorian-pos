@@ -1,3 +1,4 @@
+import {WebSkeleton} from '../../components/WebSkeleton';
 import { SupportNotice } from '../../../components/SupportNotice';
 import React, {
 
@@ -13,7 +14,6 @@ import React, {
 
 import {
 
-  ActivityIndicator,
 
   Image,
 
@@ -1552,57 +1552,7 @@ export default function WebLoyaltyScreen({
 
     return (
 
-      <View
-
-        style={[
-
-          styles.loadingContainer,
-
-          {
-
-            backgroundColor:
-
-              theme.background,
-
-          },
-
-        ]}
-
-      >
-
-        <ActivityIndicator
-
-          size="large"
-
-          color={theme.primary}
-
-        />
-
-
-
-        <Text
-
-          style={[
-
-            styles.loadingText,
-
-            {
-
-              color:
-
-                theme.textMuted,
-
-            },
-
-          ]}
-
-        >
-
-          Cargando recompensas...
-
-        </Text>
-
-      </View>
+      <WebSkeleton layout="profile" />
 
     );
 

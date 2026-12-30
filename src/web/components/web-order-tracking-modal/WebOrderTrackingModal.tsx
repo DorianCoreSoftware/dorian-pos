@@ -1,3 +1,4 @@
+import {WebSkeleton} from '../WebSkeleton';
 import { SupportNotice } from '../../../components/SupportNotice';
 import React, {
   useEffect,
@@ -7,7 +8,6 @@ import React, {
 } from 'react';
 
 import {
-  ActivityIndicator,
   Modal,
   Pressable,
   ScrollView,
@@ -452,23 +452,7 @@ export function WebOrderTrackingModal({
             </View>
 
             {isLoading ? (
-              <View
-                style={
-                  styles.centerState
-                }
-              >
-                <ActivityIndicator
-                  size="large"
-                />
-
-                <Text
-                  style={
-                    styles.loadingText
-                  }
-                >
-                  Consultando pedido...
-                </Text>
-              </View>
+              <WebSkeleton layout="tracking" />
             ) : null}
 
             {errorMessage &&

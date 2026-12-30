@@ -43,8 +43,7 @@ import {
 } from '../../types';
 
 import {
-  styles,
-  setBrandPrimaryColor,
+  useScreenStyles,
 } from './CashClosingScreen.styles';
 
 import {
@@ -105,7 +104,7 @@ export function CashClosingScreen({
   pendingOrdersCount,
 }: CashClosingScreenProps) {
   const { business, theme: businessTheme } = useBusiness();
-    setBrandPrimaryColor(businessTheme.primary);
+  const styles = useScreenStyles();
 
   const formatCashDateTime =
     (dateValue: string): string =>
@@ -1190,13 +1189,13 @@ export function CashClosingScreen({
             value:
               'current',
             label:
-              'CAJA ACTUAL',
+              'Caja actual',
           },
           {
             value:
               'history',
             label:
-              'HISTORIAL',
+              'Historial',
           },
           ...(
             promotionPrograms.some(
@@ -1208,7 +1207,7 @@ export function CashClosingScreen({
                   value:
                     'promotions' as CashView,
                   label:
-                    'PROMOCIONES',
+                    'Promociones',
                 },
               ]
               : []
@@ -1237,6 +1236,7 @@ export function CashClosingScreen({
                   key={
                     tab.value
                   }
+                  accessibilityRole="tab" accessibilityState={{ selected: isActive }}
                   style={[
                     styles.cashTab,
 
@@ -2197,9 +2197,7 @@ export function CashClosingScreen({
   ) {
     return (
       <View
-        style={
-          styles.container
-        }
+        style={[styles.container, isPhone && styles.containerPhone]}
       >
         {renderNavigation()}
 
@@ -2217,9 +2215,7 @@ export function CashClosingScreen({
   if (!cashSession) {
     return (
       <View
-        style={
-          styles.container
-        }
+        style={[styles.container, isPhone && styles.containerPhone]}
       >
         {renderNavigation()}
 
@@ -2795,6 +2791,7 @@ function HistoryCashValue({
   value,
   formatValue,
 }: HistoryCashValueProps) {
+  const styles = useScreenStyles();
   return (
     <View
       style={
@@ -2831,6 +2828,7 @@ function HistoryMetric({
   label,
   value,
 }: HistoryMetricProps) {
+  const styles = useScreenStyles();
   return (
     <View
       style={
@@ -2866,6 +2864,7 @@ function DetailSection({
   title,
   children,
 }: DetailSectionProps) {
+  const styles = useScreenStyles();
   return (
     <View
       style={
@@ -2902,6 +2901,7 @@ function DetailRow({
   value,
   highlighted = false,
 }: DetailRowProps) {
+  const styles = useScreenStyles();
   return (
     <View
       style={

@@ -281,7 +281,7 @@ export function PromotionRedemptionPanel({
     <>
     <ScrollView
       style={{ flex: 1 }}
-      contentContainerStyle={{ padding: 18 }}
+      contentContainerStyle={{ paddingBottom: 28, width: '100%', maxWidth: 880, alignSelf: 'center' }}
       keyboardShouldPersistTaps="handled"
     >
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 16 }}>
@@ -293,8 +293,8 @@ export function PromotionRedemptionPanel({
               onPress={() => setSelectedProgramId(program.id)}
               style={{
                 paddingHorizontal: 12,
-                paddingVertical: 8,
-                borderRadius: 999,
+                minHeight: 44, justifyContent: 'center', paddingVertical: 10,
+                borderRadius: 14,
                 borderWidth: 1,
                 borderColor: active ? theme.primary : theme.border,
                 backgroundColor: active ? theme.primary : theme.surface,

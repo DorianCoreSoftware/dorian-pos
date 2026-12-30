@@ -1,3 +1,5 @@
+import {WebSkeleton} from '../../components/WebSkeleton';
+import { withAlpha } from '../../../theme/brandStyles';
 import { SupportNotice } from '../../../components/SupportNotice';
 import React, {
   useEffect,
@@ -9,6 +11,7 @@ import {
   Image,
   Pressable,
   ScrollView,
+  useWindowDimensions,
   Text,
   TextInput,
   View,
@@ -176,6 +179,20 @@ export default function WebAccountScreen({
     business,
     theme,
   } = useBusiness();
+
+  const { width } = useWindowDimensions();
+  const wide = width >= 900;
+  const [panel, setPanel] = useState<'Pedidos' | 'Códigos' | 'Dirección'>('Pedidos');
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [copyMessage, setCopyMessage] = useState<{code: string; text: string} | null>(null);
+  async function copyCode(code: string) {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopyMessage({code, text: 'Código copiado'});
+    } catch {
+      setCopyMessage({code, text: 'Selecciona el código para copiarlo manualmente.'});
+    }
+  }
 
   const [
     authMode,
@@ -492,6 +509,9 @@ export default function WebAccountScreen({
 
       clearSavedWebCustomerSessionToken();
       setSessionToken(null);
+      setPanel('Pedidos');
+      setCopyMessage(null);
+      setSettingsOpen(false);
       setProfile(null);
       setOrders([]);
       setPromotionCodes([]);
@@ -784,21 +804,7 @@ export default function WebAccountScreen({
 
   if (loading) {
     return (
-      <View
-        style={[
-          styles.screen,
-          styles.loadingWrap,
-          {
-            backgroundColor:
-              theme.background,
-          },
-        ]}
-      >
-        <ActivityIndicator
-          size="large"
-          color={theme.primary}
-        />
-      </View>
+      <WebSkeleton layout="profile" />
     );
   }
 
@@ -874,9 +880,7 @@ export default function WebAccountScreen({
 
       <ScrollView
         style={styles.scroll}
-        contentContainerStyle={
-          styles.content
-        }
+        contentContainerStyle={[styles.content, { maxWidth: profile ? 1160 : 540, padding: width < 520 ? 12 : 24, paddingBottom: 150 }]}
       >
         {!profile ? (
           <View
@@ -1202,11 +1206,13 @@ export default function WebAccountScreen({
             </Pressable>
           </View>
         ) : (
-          <>
+          <View style={{ flexDirection: wide ? 'row' : 'column', gap: 20, alignItems: 'flex-start' }}>
+            <View style={{ width: wide ? 350 : '100%', gap: 10 }}>
             <View
               style={[
                 styles.card,
                 styles.profileCard,
+                { marginBottom: 0, padding: 16, borderTopWidth: 4, borderTopColor: theme.primary },
                 {
                   backgroundColor:
                     theme.surface,
@@ -1215,6 +1221,11 @@ export default function WebAccountScreen({
                 },
               ]}
             >
+              <View pointerEvents="none" style={{position: 'absolute', width: 240, height: 240, borderRadius: 120, right: -85, top: -115,
+                borderWidth: 34, borderColor: withAlpha(theme.primary, 0.09)}} />
+              <Text style={{fontSize: 11, fontWeight: '900', letterSpacing: 1.6, color: theme.primary, marginBottom: 14}}>
+                {business?.identity.businessName.toUpperCase()}  /  MI PERFIL
+              </Text>
               <View
                 style={
                   styles.profileHero
@@ -1300,7 +1311,7 @@ export default function WebAccountScreen({
                       },
                     ]}
                   >
-                    📱 {profile.phone}
+                    {profile.phone}
                   </Text>
 
                   <Text
@@ -1312,7 +1323,7 @@ export default function WebAccountScreen({
                       },
                     ]}
                   >
-                    ✉️ {profile.email || 'Sin correo registrado'}
+                    {profile.email || 'Sin correo registrado'}
                   </Text>
 
                   {customerSince ? (
@@ -1331,6 +1342,21 @@ export default function WebAccountScreen({
                 </View>
               </View>
 
+              <View style={{flexDirection: 'row', gap: 8, marginTop: 14}}>
+                <Pressable accessibilityRole="button" accessibilityState={{expanded: settingsOpen}}
+                  onPress={() => setSettingsOpen(!settingsOpen)}
+                  style={{flex: 1, minHeight: 44, borderRadius: 13, backgroundColor: theme.surfaceAlt, alignItems: 'center', justifyContent: 'center'}}>
+                  <Text style={{color: theme.text, fontWeight: '700'}}>{settingsOpen ? 'Ocultar ajustes' : 'Ajustes'}</Text>
+                </Pressable>
+                {business?.features.loyaltyEnabled && <Pressable accessibilityRole="button" onPress={onRewardsPress}
+                  style={{flex: 1.4, borderRadius: 13, backgroundColor: theme.primary, alignItems: 'center', justifyContent: 'center'}}>
+                  <Text style={{color: theme.onPrimary, fontWeight: '800'}}>Recompensas</Text>
+                </Pressable>}
+              </View>
+              {business?.features.loyaltyEnabled && <Text style={{color: theme.textMuted, fontSize: 12, marginTop: 10}}>
+                {profile.rewardsActive ? 'Recompensas activas' : 'Recompensas sin activar'}
+              </Text>}
+              {settingsOpen && <>
               <View
                 style={
                   styles.avatarActions
@@ -1397,120 +1423,6 @@ export default function WebAccountScreen({
                 ) : null}
               </View>
 
-              <View
-                style={
-                  styles.statsRow
-                }
-              >
-                <View
-                  style={[
-                    styles.statCard,
-                    {
-                      borderColor:
-                        theme.border,
-                      backgroundColor:
-                        theme.background,
-                    },
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.statValue,
-                      {
-                        color:
-                          theme.primary,
-                      },
-                    ]}
-                  >
-                    {orders.length}
-                  </Text>
-                  <Text
-                    style={[
-                      styles.statLabel,
-                      {
-                        color:
-                          theme.textMuted,
-                      },
-                    ]}
-                  >
-                    Pedidos
-                  </Text>
-                </View>
-
-                <View
-                  style={[
-                    styles.statCard,
-                    {
-                      borderColor:
-                        theme.border,
-                      backgroundColor:
-                        theme.background,
-                    },
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.statValue,
-                      {
-                        color:
-                          theme.primary,
-                      },
-                    ]}
-                  >
-                    {availableCodesCount}
-                  </Text>
-                  <Text
-                    style={[
-                      styles.statLabel,
-                      {
-                        color:
-                          theme.textMuted,
-                      },
-                    ]}
-                  >
-                    Códigos
-                  </Text>
-                </View>
-
-                <View
-                  style={[
-                    styles.statCard,
-                    {
-                      borderColor:
-                        theme.border,
-                      backgroundColor:
-                        theme.background,
-                    },
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.statValue,
-                      {
-                        color:
-                          profile.rewardsActive
-                            ? theme.primary
-                            : theme.textMuted,
-                      },
-                    ]}
-                  >
-                    {profile.rewardsActive
-                      ? 'Sí'
-                      : 'No'}
-                  </Text>
-                  <Text
-                    style={[
-                      styles.statLabel,
-                      {
-                        color:
-                          theme.textMuted,
-                      },
-                    ]}
-                  >
-                    Recompensas
-                  </Text>
-                </View>
-              </View>
 
               {isEditingProfile ? (
                 <View
@@ -1752,10 +1664,35 @@ export default function WebAccountScreen({
                       },
                     ]}
                   >
-                    ✏️ Editar mis datos
+                    Editar mis datos
                   </Text>
                 </Pressable>
               )}
+              <Pressable
+                style={[
+                  styles.secondaryButton,
+                  {
+                    borderColor:
+                      theme.border,
+                  },
+                ]}
+                onPress={() =>
+                  void handleLogout()
+                }
+              >
+                <Text
+                  style={[
+                    styles.secondaryButtonText,
+                    {
+                      color:
+                        theme.text,
+                    },
+                  ]}
+                >
+                  Cerrar sesión
+                </Text>
+              </Pressable>
+              </>}
 
               {profileSaveMessage ? (
                 <Text
@@ -1788,59 +1725,28 @@ export default function WebAccountScreen({
                 </>
               ) : null}
 
-              {business?.features.loyaltyEnabled ? (
-                <Pressable
-                  style={[
-                    styles.primaryButton,
-                    {
-                      backgroundColor:
-                        theme.primary,
-                    },
-                  ]}
-                  onPress={
-                    onRewardsPress
-                  }
-                >
-                  <Text
-                    style={[
-                      styles.primaryButtonText,
-                      {
-                        color:
-                          theme.onPrimary,
-                      },
-                    ]}
-                  >
-                    🎁 Ver recompensas
-                  </Text>
-                </Pressable>
-              ) : null}
-
-              <Pressable
-                style={[
-                  styles.secondaryButton,
-                  {
-                    borderColor:
-                      theme.border,
-                  },
-                ]}
-                onPress={() =>
-                  void handleLogout()
-                }
-              >
-                <Text
-                  style={[
-                    styles.secondaryButtonText,
-                    {
-                      color:
-                        theme.text,
-                    },
-                  ]}
-                >
-                  Cerrar sesión
-                </Text>
+              </View>
+              <Pressable onPress={onBack} accessibilityRole="button"
+                style={{backgroundColor: withAlpha(theme.primary, 0.09), padding: 14, borderRadius: 14}}>
+                <Text style={{color: theme.primary, fontWeight: '800', textAlign: 'center'}}>Explorar el menú ›</Text>
               </Pressable>
             </View>
-
+            <View style={[{ minWidth: 0 }, wide ? {flex: 1} : {width: '100%'}]}>
+              <View style={{flexDirection: 'row', gap: 5, padding: 5, marginBottom: 18, borderRadius: 18, backgroundColor: theme.surface}}>
+                {(['Pedidos', 'Códigos', 'Dirección'] as const).map(tab => {
+                  const selected = panel === tab;
+                  const count = tab === 'Pedidos' ? orders.length : tab === 'Códigos' ? availableCodesCount : null;
+                  return (
+                    <Pressable key={tab} accessibilityRole="tab" accessibilityState={{selected}} onPress={() => setPanel(tab)}
+                      style={{flex: 1, minHeight: 46, justifyContent: 'center', borderRadius: 14,
+                        backgroundColor: selected ? theme.primary : theme.surface}}>
+                      <Text style={{textAlign: 'center', fontSize: width < 400 ? 12 : 14, fontWeight: '800',
+                        color: selected ? theme.onPrimary : theme.text}}>{tab}{count !== null ? ' · ' + count : ''}</Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+              {panel === 'Dirección' && (
             <View
               style={[
                 styles.card,
@@ -1871,7 +1777,7 @@ export default function WebAccountScreen({
                       },
                     ]}
                   >
-                    📍 Dirección principal
+                    Dirección principal
                   </Text>
 
                   <Text
@@ -1977,6 +1883,8 @@ export default function WebAccountScreen({
                 </Text>
               )}
             </View>
+              )}
+              {panel === 'Códigos' && <>
 
             <View
               style={
@@ -2068,7 +1976,7 @@ export default function WebAccountScreen({
                 </Text>
               </View>
             ) : (
-              promotionCodes.map(
+              [...promotionCodes].sort((a, b) => Number(b.status === 'available') - Number(a.status === 'available')).map(
                 promoCode => {
                   const statusColor =
                     getPromotionCodeStatusColor(
@@ -2181,22 +2089,14 @@ export default function WebAccountScreen({
                           {promoCode.code}
                         </Text>
                       </View>
-
-                      {promoCode.status ===
-                      'available' ? (
-                        <Text
-                          style={[
-                            styles.promoHint,
-                            {
-                              color:
-                                theme.textMuted,
-                            },
-                          ]}
-                        >
-                          Presenta este código o selecciónalo para copiarlo manualmente.
+                    {promoCode.status === 'available' && (
+                      <Pressable accessibilityRole="button" onPress={() => void copyCode(promoCode.code)}
+                        style={{marginTop: 8, alignItems: 'center', padding: 12, borderRadius: 14, backgroundColor: withAlpha(theme.primary, 0.12)}}>
+                        <Text accessibilityLiveRegion="polite" style={{color: theme.primary, fontWeight: '800'}}>
+                          {copyMessage?.code === promoCode.code ? copyMessage.text : 'Copiar código'}
                         </Text>
-                      ) : null}
-
+                      </Pressable>
+                    )}
                       {promoCode.redeemedAt ? (
                         <Text
                           style={[
@@ -2229,6 +2129,8 @@ export default function WebAccountScreen({
                 },
               )
             )}
+              </>}
+              {panel === 'Pedidos' && <>
 
             <Text
               style={[
@@ -2333,27 +2235,27 @@ export default function WebAccountScreen({
                             },
                           ]}
                         >
-                          {item.quantity} × {item.productName}
+                          {item.quantity} × {item.productName}{item.notes?.trim() ? ' · ' + item.notes.trim() : ''}
                         </Text>
                       ),
                     )}
 
-                    <Text
-                      style={[
-                        styles.orderTotal,
-                        {
-                          color:
-                            theme.primary,
-                        },
-                      ]}
-                    >
-                      Total: {formatMoney(order.total)}
-                    </Text>
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, alignItems: 'center', justifyContent: 'space-between',
+                      borderTopWidth: 1, borderColor: theme.border, paddingTop: 12, marginTop: 12 }}>
+                      <Text style={{color: theme.text, fontSize: 18, fontWeight: '900'}}>{formatMoney(order.total)}</Text>
+                      {!!order.trackingCode && <Pressable accessibilityRole="link"
+                        onPress={() => window.location.assign('/pedido/' + encodeURIComponent(order.trackingCode))}
+                        style={{backgroundColor: theme.surfaceAlt, padding: 13, borderRadius: 12}}>
+                        <Text style={{color: theme.primary, fontWeight: '800'}}>Ver seguimiento ›</Text>
+                      </Pressable>}
+                    </View>
                   </View>
                 ),
               )
             )}
-          </>
+              </>}
+            </View>
+          </View>
         )}
       </ScrollView>
     </View>
