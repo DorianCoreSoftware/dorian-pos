@@ -9,14 +9,13 @@ import React, {
   useState,
 } from 'react';
 
+import { Text, TextInput } from '../../context/AppZoom';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
   Modal,
   Platform,
   ScrollView,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';

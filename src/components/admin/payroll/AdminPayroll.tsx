@@ -1,8 +1,8 @@
 import React from 'react';
 
+import { Text } from '../../../context/AppZoom';
 import {
   ScrollView,
-  Text,
   View,
 } from 'react-native';
 

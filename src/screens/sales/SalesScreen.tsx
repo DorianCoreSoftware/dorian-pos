@@ -9,10 +9,10 @@ import React,
   useState,
   } from 'react';
 
+import { Text } from '../../context/AppZoom';
 import { Alert,
   ActivityIndicator,
   FlatList,
-  Text,
   TouchableOpacity,
   useWindowDimensions,
   View,

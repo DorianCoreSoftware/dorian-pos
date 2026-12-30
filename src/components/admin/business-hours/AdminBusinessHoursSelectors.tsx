@@ -5,10 +5,10 @@ import React, {
   useState,
 } from 'react';
 
+import { Text } from '../../../context/AppZoom';
 import {
   Modal,
   Pressable,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';

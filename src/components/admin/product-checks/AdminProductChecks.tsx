@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Text, TextInput } from '../../../context/AppZoom';
+import { ActivityIndicator, Alert, ScrollView, TouchableOpacity, View } from 'react-native';
 import { useBusiness } from '../../../context/BusinessContext';
 import { fetchAllProducts } from '../../../repositories/ProductRepository';
 import { Product, ProductCheckGroup, ProductCheckOption } from '../../../types';

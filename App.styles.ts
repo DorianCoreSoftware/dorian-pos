@@ -134,58 +134,6 @@ const createStyles = (
     fontWeight: '800',
     textAlign: 'center',
   },
-  orderCard: {
-    backgroundColor: '#1B1B1B',
-    width: 326,
-    borderRadius: 20,
-    padding: 14,
-    marginRight: 12,
-    borderWidth: 1,
-    borderColor: '#303030',
-    justifyContent: 'space-between',
-    height: '95%',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.18,
-    shadowRadius: 18,
-    elevation: 5,
-  },
-  cardHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    gap: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: '#2D2D2D',
-    paddingBottom: 11,
-    marginBottom: 7,
-  },
-  orderId: {
-    flex: 1,
-    color: primaryColor,
-    fontSize: 18,
-    lineHeight: 22,
-    fontWeight: '900',
-  },
-  orderTotal: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '900',
-    textAlign: 'right',
-  },
-
-  orderPaidText: {
-    color: '#81C784',
-    fontSize: 12,
-    fontWeight: '900',
-  },
-  timeText: {
-    color: '#777777',
-    fontSize: 12,
-    fontWeight: '700',
-    marginTop: 4,
-    marginBottom: 10,
-  },
   itemsContainer: {
     marginTop: 2,
     marginBottom: 12,
@@ -216,14 +164,6 @@ const createStyles = (
   // ==========================================
   // BOTONES DE ACCIÓN (ENTREGAR, EDITAR, CANCELAR)
   // ==========================================
-  actionBlock: {
-    flexShrink: 0,
-    gap: 8,
-    paddingTop: 11,
-    marginTop: 6,
-    borderTopWidth: 1,
-    borderTopColor: '#2D2D2D',
-  },
   actionButtonsRow: {
     flexDirection: 'row',
     width: '100%',

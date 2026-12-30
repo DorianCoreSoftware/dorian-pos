@@ -1,5 +1,6 @@
 import React from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { Text } from '../../context/AppZoom';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useBusiness } from '../../context/BusinessContext';
 import type { useDeliveryAddress } from '../../hooks/useDeliveryAddress';
 

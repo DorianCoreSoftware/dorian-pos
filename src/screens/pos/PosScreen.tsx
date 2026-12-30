@@ -4,11 +4,10 @@ import React, {
   useState,
   useRef,
 } from 'react';
+import { Text, TextInput } from '../../context/AppZoom';
 import {
   Alert,
   Modal,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';

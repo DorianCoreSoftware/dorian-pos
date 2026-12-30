@@ -1,8 +1,7 @@
 import React from 'react';
+import { Text, TextInput } from '../../../context/AppZoom';
 import {
   Switch,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';

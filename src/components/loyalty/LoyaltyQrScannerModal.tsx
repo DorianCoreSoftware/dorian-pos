@@ -3,10 +3,10 @@ import React, {
   useState,
 } from 'react';
 
+import { Text } from '../../context/AppZoom';
 import {
   ActivityIndicator,
   Modal,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';

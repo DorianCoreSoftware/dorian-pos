@@ -1,5 +1,6 @@
 import React, {useEffect, useState} from 'react';
-import {ActivityIndicator, Pressable, StyleSheet, Text, View} from 'react-native';
+import { Text } from '../../context/AppZoom';
+import {ActivityIndicator, Pressable, StyleSheet, View} from 'react-native';
 import {useBusiness} from '../../context/BusinessContext';
 import {supabase} from '../../services/supabase';
 import {neighborhoodsFor} from '../../services/manualAreas';

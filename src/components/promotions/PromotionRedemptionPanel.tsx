@@ -1,9 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { Text, TextInput } from '../../context/AppZoom';
 import {
   Alert,
   ScrollView,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';

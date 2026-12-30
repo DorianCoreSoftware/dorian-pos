@@ -1,7 +1,8 @@
 import { useBusiness } from '../../context/BusinessContext';
 
 import React, { useRef } from 'react';
-import { StyleSheet, ScrollView, TouchableOpacity, Text, View, LayoutChangeEvent } from 'react-native';
+import { Text } from '../../context/AppZoom';
+import { StyleSheet, ScrollView, TouchableOpacity, View, LayoutChangeEvent } from 'react-native';
 import { Category } from '../../types';
 import {
   styles,

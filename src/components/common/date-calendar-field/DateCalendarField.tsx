@@ -1,9 +1,9 @@
 import React, { useMemo, useState } from 'react';
+import { Text } from '../../../context/AppZoom';
 import {
   Modal,
   Pressable,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';

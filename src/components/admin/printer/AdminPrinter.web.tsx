@@ -1,7 +1,7 @@
 import React from 'react';
 
+import { Text } from '../../../context/AppZoom';
 import {
-  Text,
   View,
 } from 'react-native';
 

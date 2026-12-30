@@ -3,12 +3,12 @@ import React, {
   useState,
 } from 'react';
 
+import { Text } from '../../../context/AppZoom';
 import {
   Modal,
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   TouchableOpacity,
   useWindowDimensions,
   View,

@@ -6,13 +6,13 @@ import React, {
   useState,
 } from 'react';
 
+import { Text } from '../../context/AppZoom';
 import {
   ActivityIndicator,
   Alert,
   RefreshControl,
   ScrollView,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';

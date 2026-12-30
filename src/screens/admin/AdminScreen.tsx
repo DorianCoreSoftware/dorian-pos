@@ -4,11 +4,11 @@ import React, {
   useState,
 } from 'react';
 
+import { Text } from '../../context/AppZoom';
 import {
   Modal,
   ScrollView,
   StyleSheet,
-  Text,
   TouchableOpacity,
   useWindowDimensions,
   View,

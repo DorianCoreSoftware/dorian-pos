@@ -4,13 +4,12 @@ import React, {
   useState,
 } from 'react';
 
+import { Text, TextInput } from '../../../context/AppZoom';
 import {
   ActivityIndicator,
   Alert,
   Pressable,
   ScrollView,
-  Text,
-  TextInput,
   useWindowDimensions,
   View,
 } from 'react-native';

@@ -7,9 +7,9 @@ import React, {
   useState,
 } from 'react';
 
+import { Text } from '../../context/AppZoom';
 import {
   ScrollView,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';

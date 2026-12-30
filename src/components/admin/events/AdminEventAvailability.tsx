@@ -1,10 +1,9 @@
 import React, { useEffect, useState } from 'react';
+import { Text, TextInput } from '../../../context/AppZoom';
 import {
   ActivityIndicator,
   Alert,
   Switch,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Text, TextInput } from '../../../../context/AppZoom';
+import { ActivityIndicator, Alert, TouchableOpacity, View } from 'react-native';
 import { useBusiness } from '../../../../context/BusinessContext';
 import { AttendanceEmployeeRequest, getAdminAttendanceRequests, reviewAttendanceEmployeeRequest } from '../../../../services/attendanceService';
 

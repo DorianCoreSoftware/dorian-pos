@@ -4,13 +4,13 @@ import React, {
   useState,
 } from 'react';
 
+import { Text } from '../../context/AppZoom';
 import {
   ActivityIndicator,
   Alert,
   RefreshControl,
   SafeAreaView,
   ScrollView,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';
