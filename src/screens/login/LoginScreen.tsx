@@ -1,11 +1,10 @@
+import { Text, TextInput } from '../../context/AppZoom';
 import {
   ActivityIndicator,
   Image,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
-  Text,
-  TextInput,
   TouchableOpacity,
   useWindowDimensions,
   View,

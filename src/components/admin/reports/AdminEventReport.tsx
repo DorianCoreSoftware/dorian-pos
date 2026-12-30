@@ -3,11 +3,10 @@ import React, {
   useState,
 } from 'react';
 
+import { Text, TextInput } from '../../../context/AppZoom';
 import {
   Platform,
   StyleSheet,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';

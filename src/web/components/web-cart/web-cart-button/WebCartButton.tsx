@@ -1,7 +1,7 @@
 import React from 'react';
 
 import {
-  Pressable,
+  Pressable, useWindowDimensions,
   Text,
   View,
 } from 'react-native';
@@ -27,6 +27,7 @@ export default function WebCartButton({
     formatCurrency,
   } = useCurrency();
 
+  const { width } = useWindowDimensions();
   const {
     theme,
   } = useBusiness();
@@ -46,16 +47,17 @@ export default function WebCartButton({
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
+        width < 600 && { left: 12, right: 12, bottom: 12, minWidth: 0 },
         pressed &&
           styles.buttonPressed,
       ]}
     >
       <View>
-        <Text style={styles.title}>
+        <Text style={[styles.title, {color: theme.onPrimary}]}>
           Ver carrito
         </Text>
 
-        <Text style={styles.subtitle}>
+        <Text style={[styles.subtitle, {color: theme.onPrimary}]}>
           {totalItems}{' '}
           {totalItems === 1
             ? 'producto'
@@ -63,7 +65,7 @@ export default function WebCartButton({
         </Text>
       </View>
 
-      <Text style={styles.total}>
+      <Text style={[styles.total, {color: theme.onPrimary}]}>
         {formatCurrency(total)}
       </Text>
     </Pressable>

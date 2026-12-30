@@ -6,13 +6,13 @@ import React, {
   useState,
 } from 'react';
 
+import { Text } from '../../context/AppZoom';
 import {
   ActivityIndicator,
   Alert,
   RefreshControl,
   ScrollView,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -142,11 +142,13 @@ export type AttendanceFocusTarget =
 interface AttendanceScreenProps {
   focusTarget?: AttendanceFocusTarget | null;
   focusToken?: number;
+  onRegistered?: () => void;
 }
 
 export function AttendanceScreen({
   focusTarget = null,
   focusToken = 0,
+  onRegistered,
 }: AttendanceScreenProps) {
   const { user } = useAuth();
   const { theme } = useBusiness();
@@ -162,11 +164,9 @@ export function AttendanceScreen({
   const scrollRef =
     useRef<ScrollView | null>(null);
 
-  const [notificationSectionY, setNotificationSectionY] =
-    useState(0);
-
-  const [selfServiceSectionY, setSelfServiceSectionY] =
-    useState(0);
+  const [section, setSection] = useState('Jornada');
+  const revision = useRef(0);
+  const registering = useRef(false);
 
   const loadData = useCallback(async (): Promise<void> => {
     if (!user?.id) {
@@ -176,12 +176,14 @@ export function AttendanceScreen({
       return;
     }
 
+    const version = ++revision.current;
     const [open, recent, currentStatus] = await Promise.all([
       getMyOpenAttendance(user.id),
       getMyAttendanceHistory(user.id, 20),
       getAttendanceStatus(),
     ]);
 
+    if (revision.current !== version) return;
     setOpenAttendance(open);
     setHistory(recent);
     setStatus(currentStatus);
@@ -215,16 +217,16 @@ export function AttendanceScreen({
   }, [loadData]);
 
   const handleRegister = async (): Promise<void> => {
+    if (registering.current) return;
+    registering.current = true;
     try {
       setSaving(true);
-
-      if (openAttendance) {
-        await registerAttendanceExit();
-      } else {
-        await registerAttendanceEntry();
-      }
-
-      await loadData();
+      const record = openAttendance ? await registerAttendanceExit() : await registerAttendanceEntry();
+      revision.current++;
+      setOpenAttendance(openAttendance ? null : record);
+      setStatus(null);
+      onRegistered?.();
+      await onRefresh();
     } catch (error) {
       console.error('Error registrando asistencia:', error);
       Alert.alert(
@@ -234,6 +236,7 @@ export function AttendanceScreen({
           : 'Ocurrió un error al guardar el registro.',
       );
     } finally {
+      registering.current = false;
       setSaving(false);
     }
   };
@@ -243,34 +246,9 @@ export function AttendanceScreen({
       return;
     }
 
-    const timer = setTimeout(() => {
-      let y = 0;
-
-      if (focusTarget === 'notifications') {
-        y = notificationSectionY;
-      }
-
-      if (
-        focusTarget === 'requests' ||
-        focusTarget === 'receipts' ||
-        focusTarget === 'schedule'
-      ) {
-        y = selfServiceSectionY;
-      }
-
-      scrollRef.current?.scrollTo({
-        y: Math.max(0, y - 12),
-        animated: true,
-      });
-    }, 250);
-
-    return () => clearTimeout(timer);
-  }, [
-    focusTarget,
-    focusToken,
-    notificationSectionY,
-    selfServiceSectionY,
-  ]);
+    setSection(focusTarget === 'notifications' ? 'Avisos' : focusTarget === 'attendance' ? 'Jornada' : 'Gestiones');
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
+  }, [focusTarget, focusToken]);
 
   const currentStatus = useMemo(
     () =>
@@ -312,13 +290,18 @@ export function AttendanceScreen({
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }
     >
-      <View>
-        <Text style={[localStyles.title, { color: theme.text }]}>Asistencia</Text>
-        <Text style={[localStyles.subtitle, { color: theme.textMuted }]}> 
-          {user?.fullName ?? 'Usuario'}
-        </Text>
+      <Text style={[localStyles.title, {color: theme.text}]}>Asistencia · {user?.fullName}</Text>
+      <View style={{flexDirection: 'row', flexWrap: 'wrap', gap: 6}}>
+        {['Jornada', 'Historial', 'Avisos', 'Gestiones'].map(label => (
+          <TouchableOpacity key={label} accessibilityRole="tab" accessibilityState={{selected: section === label}}
+            onPress={() => setSection(label)}
+            style={{flexGrow: 1, alignItems: 'center', padding: 12, borderRadius: 14,
+              backgroundColor: section === label ? theme.primary : theme.surface}}>
+            <Text style={{fontWeight: '800', color: section === label ? theme.onPrimary : theme.text}}>{label}</Text>
+          </TouchableOpacity>
+        ))}
       </View>
-
+      {section === 'Jornada' && <>
       <View
         style={[
           localStyles.scheduleCard,
@@ -405,6 +388,8 @@ export function AttendanceScreen({
         ) : null}
       </View>
 
+      </>}
+      {section === 'Historial' && (
       <View>
         <Text style={[localStyles.sectionTitle, { color: theme.text }]}> 
           Historial reciente
@@ -465,23 +450,9 @@ export function AttendanceScreen({
         )}
       </View>
 
-      <View
-        onLayout={event =>
-          setNotificationSectionY(
-            event.nativeEvent.layout.y,
-          )
-        }
-      >
-        <AttendanceNotificationCenter />
-      </View>
-
-      <View
-        onLayout={event =>
-          setSelfServiceSectionY(
-            event.nativeEvent.layout.y,
-          )
-        }
-      >
+      )}
+      {section === 'Avisos' && <AttendanceNotificationCenter />}
+      {section === 'Gestiones' && (
         <AttendanceEmployeeSelfService
           initialSection={
             focusTarget === 'schedule'
@@ -494,7 +465,7 @@ export function AttendanceScreen({
           }
           focusToken={focusToken}
         />
-      </View>
+      )}
     </ScrollView>
   );
 }
@@ -512,14 +483,14 @@ const localStyles = StyleSheet.create({
     fontWeight: '600',
   },
   container: {
-    padding: 20,
-    gap: 18,
+    padding: 14,
+    gap: 10,
     maxWidth: 900,
     width: '100%',
     alignSelf: 'center',
   },
   title: {
-    fontSize: 28,
+    fontSize: 20,
     fontWeight: '900',
   },
   subtitle: {
@@ -530,7 +501,7 @@ const localStyles = StyleSheet.create({
   scheduleCard: {
     borderWidth: 1,
     borderRadius: 16,
-    padding: 18,
+    padding: 12,
   },
   scheduleValue: {
     marginTop: 6,
@@ -545,7 +516,7 @@ const localStyles = StyleSheet.create({
   statusCard: {
     borderWidth: 1,
     borderRadius: 16,
-    padding: 20,
+    padding: 14,
   },
   statusLabel: {
     fontSize: 11,
@@ -588,7 +559,7 @@ const localStyles = StyleSheet.create({
   emptyCard: {
     borderWidth: 1,
     borderRadius: 12,
-    padding: 18,
+    padding: 12,
   },
   historyCard: {
     borderWidth: 1,

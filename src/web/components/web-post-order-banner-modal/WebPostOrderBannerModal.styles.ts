@@ -51,15 +51,16 @@ const createStyles = (
     },
 
     title: {
+      letterSpacing: -0.45,
       fontSize: 22,
       fontWeight: '900',
     },
 
     closeButton: {
-      width: 40,
-      height: 40,
+      width: 44,
+      height: 44,
       borderWidth: 1,
-      borderRadius: 20,
+      borderRadius: 22,
       alignItems: 'center',
       justifyContent: 'center',
     },

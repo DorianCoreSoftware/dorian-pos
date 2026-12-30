@@ -55,6 +55,7 @@ const createStyles = (
     },
 
     title: {
+      letterSpacing: -0.45,
       color:
         '#FFFFFF',
       fontSize:
@@ -74,11 +75,11 @@ const createStyles = (
 
     closeButton: {
       width:
-        36,
+        44,
       height:
-        36,
+        44,
       borderRadius:
-        18,
+        22,
       alignItems:
         'center',
       justifyContent:
@@ -120,7 +121,7 @@ const createStyles = (
       minHeight:
         48,
       borderRadius:
-        10,
+        14,
       borderWidth:
         1,
       borderColor:

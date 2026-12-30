@@ -2,13 +2,13 @@ import React, {
   useMemo,
 } from 'react';
 
+import { Text } from '../../context/AppZoom';
 import {
   ActivityIndicator,
   Pressable,
   PressableProps,
   StyleProp,
   StyleSheet,
-  Text,
   TextStyle,
   ViewStyle,
 } from 'react-native';

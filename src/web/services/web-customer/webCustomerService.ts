@@ -38,8 +38,8 @@ export interface WebCustomerAddress {
   neighborhood: string;
   postalCode: string;
   deliveryReferences: string;
-  latitude: number;
-  longitude: number;
+  latitude: number | null;
+  longitude: number | null;
   isDefault: boolean;
   updatedAt: string;
 }
@@ -52,8 +52,8 @@ export interface SaveWebCustomerAddressInput {
   neighborhood: string;
   postalCode?: string | null;
   deliveryReferences?: string | null;
-  latitude: number;
-  longitude: number;
+  latitude: number | null;
+  longitude: number | null;
 }
 
 export interface WebCustomerOrderItem {
@@ -659,8 +659,8 @@ export async function saveMyDefaultWebCustomerAddress(
     !street ||
     !exteriorNumber ||
     !neighborhood ||
-    !Number.isFinite(input.latitude) ||
-    !Number.isFinite(input.longitude)
+    ((input.latitude !== null || input.longitude !== null) &&
+      (!Number.isFinite(input.latitude) || !Number.isFinite(input.longitude)))
   ) {
     throw new Error(
       'La dirección no contiene todos los datos necesarios para guardarse.',

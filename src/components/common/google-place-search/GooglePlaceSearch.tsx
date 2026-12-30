@@ -1,3 +1,4 @@
+import { withPlacesTimeout } from '../../../services/placesTimeout';
 import { useBusiness } from '../../../context/BusinessContext';
 
 import React, {
@@ -6,11 +7,10 @@ import React, {
   useState,
 } from 'react';
 
+import { Text, TextInput } from '../../../context/AppZoom';
 import {
   ActivityIndicator,
   Keyboard,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -23,6 +23,7 @@ import {
 } from '../../../services/googlePlacesService';
 
 interface GooglePlaceSearchProps {
+  onUnavailable?: () => void;
   disabled?: boolean;
 
   initialValue?: string;
@@ -47,6 +48,7 @@ export function GooglePlaceSearch({
   'Buscar dirección o negocio...',
   dropdownDirection =
   'down',
+  onUnavailable,
   onPlaceSelected,
 }: GooglePlaceSearchProps) {
   const { theme: businessTheme } = useBusiness();
@@ -109,6 +111,12 @@ export function GooglePlaceSearch({
     >(
       null,
     );
+
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
 
   const requestIdRef =
     useRef(
@@ -224,10 +232,10 @@ export function GooglePlaceSearch({
       );
 
       const result =
-        await searchGooglePlaces(
+        await withPlacesTimeout(searchGooglePlaces(
           input,
           sessionToken,
-        );
+        ));
 
       if (
         requestId !==
@@ -259,6 +267,7 @@ export function GooglePlaceSearch({
         return;
       }
 
+      if (mounted.current) onUnavailable?.();
       console.error(
         'Error buscando lugares:',
         error,
@@ -307,10 +316,10 @@ export function GooglePlaceSearch({
       );
 
       const place =
-        await getGooglePlaceDetails(
+        await withPlacesTimeout(getGooglePlaceDetails(
           suggestion.placeId,
           sessionToken,
-        );
+        ));
 
       /*
        * Primero quitamos el foco.
@@ -354,6 +363,7 @@ export function GooglePlaceSearch({
         },
       );
 
+      if (!mounted.current) return;
       onPlaceSelected(
         place,
       );
@@ -364,6 +374,7 @@ export function GooglePlaceSearch({
     } catch (
     error
     ) {
+      if (mounted.current) onUnavailable?.();
       console.error(
         'Error obteniendo lugar:',
         error,

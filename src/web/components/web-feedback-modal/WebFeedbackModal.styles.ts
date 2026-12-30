@@ -48,6 +48,7 @@ const createStyles = (
     },
 
     title: {
+      letterSpacing: -0.45,
       color: '#FFFFFF',
       fontSize: 18,
       fontWeight: '900',
@@ -60,9 +61,9 @@ const createStyles = (
     },
 
     closeButton: {
-      width: 34,
-      height: 34,
-      borderRadius: 17,
+      width: 44,
+      height: 44,
+      borderRadius: 22,
       backgroundColor: '#2A2A2A',
       alignItems: 'center',
       justifyContent: 'center',
@@ -121,14 +122,14 @@ const createStyles = (
 
     input: {
       width: '100%',
-      minHeight: 44,
-      borderRadius: 8,
+      minHeight: 48,
+      borderRadius: 14,
       borderWidth: 1,
       borderColor: '#444444',
       backgroundColor: '#242424',
       color: '#FFFFFF',
       paddingHorizontal: 12,
-      fontSize: 13,
+      fontSize: 16,
     },
 
     messageInput: {
@@ -153,8 +154,8 @@ const createStyles = (
     },
 
     primaryButton: {
-      minHeight: 46,
-      borderRadius: 9,
+      minHeight: 52,
+      borderRadius: 16,
       backgroundColor: primaryColor,
       alignItems: 'center',
       justifyContent: 'center',

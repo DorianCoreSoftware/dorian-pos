@@ -1,3 +1,4 @@
+import { SupportNotice } from '../../../components/SupportNotice';
 import React, {
   useState,
 } from 'react';
@@ -534,13 +535,16 @@ export function WebFeedbackModal({
                 </Text>
 
                 {!!error && (
-                  <Text
-                    style={
-                      styles.errorText
-                    }
-                  >
-                    {error}
-                  </Text>
+                  <>
+                    <Text
+                      style={
+                        styles.errorText
+                      }
+                    >
+                      {error}
+                    </Text>
+                    <SupportNotice topic="mis comentarios" />
+                  </>
                 )}
 
                 <TouchableOpacity

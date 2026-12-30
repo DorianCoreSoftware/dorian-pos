@@ -1,13 +1,15 @@
+import 'expo-sqlite/localStorage/install';
 import React, {
   useEffect,
   useRef,
   useState,
 } from 'react';
 
+import { AppZoomProvider, Text } from './src/context/AppZoom';
 import {
+  AppState,
   ActivityIndicator,
   Alert,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -284,6 +286,9 @@ function MainApp() {
   const lastAttendanceAlertAt =
     useRef(0);
 
+  const attendanceVersion = useRef(0);
+  const activeAttendanceUser = useRef(user?.id);
+  activeAttendanceUser.current = user?.id;
   const refreshAttendanceStatus =
     async (): Promise<void> => {
       if (!user?.id) {
@@ -292,8 +297,9 @@ function MainApp() {
       }
 
       try {
-        const status =
-          await getAttendanceStatus();
+        const version = ++attendanceVersion.current;
+        const status = await getAttendanceStatus(user.id);
+        if (version !== attendanceVersion.current) return;
         setAttendanceStatus(status);
 
         try {
@@ -443,23 +449,26 @@ function MainApp() {
   }, [user?.id, user?.role]);
 
   useEffect(() => {
-    void refreshAttendanceStatus();
-
-    if (!user?.id) {
-      return;
-    }
-
-    const interval = setInterval(() => {
-      void refreshAttendanceStatus();
-    }, 60000);
-
+    setAttendanceStatus(null);
+    lastAttendanceAlertAt.current = 0;
+    if (!user?.id) return;
+    const refresh = () => {
+      if (AppState.currentState !== 'background') void refreshAttendanceStatus();
+    };
+    refresh();
+    const interval = setInterval(refresh, 60000);
+    const listener = AppState.addEventListener('change', state => {
+      if (state === 'active') refresh();
+    });
     return () => {
+      attendanceVersion.current++;
       clearInterval(interval);
+      listener.remove();
     };
   }, [user?.id]);
 
   useEffect(() => {
-    void refreshAttendanceStatus();
+    if (activeTab !== 'attendance') setAttendanceFocus(null);
     void refreshDriverOrdersCount();
     void refreshAiHandoffPendingCount();
     void refreshFeedbackPendingCount();
@@ -514,7 +523,7 @@ function MainApp() {
         },
       ],
     );
-  }, [attendanceStatus, activeTab]);
+  }, [attendanceStatus]);
 
   /*
    * ==========================================================
@@ -1262,6 +1271,13 @@ function MainApp() {
       ) {
         return (
           <AttendanceScreen
+            onRegistered={() => {
+              if (activeAttendanceUser.current !== user?.id) return;
+              attendanceVersion.current++;
+              setAttendanceStatus(null);
+              lastAttendanceAlertAt.current = Date.now();
+              void refreshAttendanceStatus();
+            }}
             focusTarget={attendanceFocus}
             focusToken={attendanceFocusToken}
           />
@@ -1675,7 +1691,9 @@ export default function App() {
     <SafeAreaProvider>
       <BusinessProvider>
         <AuthProvider>
-          <NavigationGateway />
+          <AppZoomProvider>
+            <NavigationGateway />
+          </AppZoomProvider>
         </AuthProvider>
       </BusinessProvider>
     </SafeAreaProvider>

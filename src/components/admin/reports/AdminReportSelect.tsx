@@ -3,11 +3,11 @@ import React, {
   useState,
 } from 'react';
 
+import { Text } from '../../../context/AppZoom';
 import {
   Modal,
   Pressable,
   ScrollView,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';

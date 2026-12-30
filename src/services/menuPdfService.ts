@@ -1,3 +1,4 @@
+import { presentMenuPdf } from './menuPdfBrowser';
 import {
   File,
   Paths,
@@ -478,14 +479,8 @@ class PdfPageCanvas {
       background,
     );
 
-    this.strokeRect(
-      28,
-      28,
-      PAGE_WIDTH - 56,
-      PAGE_HEIGHT - 56,
-      primary,
-      2.5,
-    );
+    this.fillRect(0, PAGE_HEIGHT - 9, PAGE_WIDTH, 9, primary);
+    this.line(58, 70, 554, 70, MUTED, 0.45);
   }
 
   fillRect(
@@ -1124,130 +1119,50 @@ function estimateProductHeight(
   product: MenuPdfProduct,
   columnWidth: number,
 ): number {
-  const hasImage = !!product.imageName;
-  const textWidth = hasImage
-    ? Math.max(110, columnWidth - 72)
-    : columnWidth;
+  return productLayout(product, columnWidth).height;
+}
 
-  const descriptionLines = wrapText(
-    product.description,
-    textWidth,
-    9.5,
-  ).slice(0, 4).length;
-
-  const optionLines = product.shortOptionGroups.reduce(
-    (total, group) => {
-      const text = `${group.name}: ${group.options.join(', ')}`;
-      return total + Math.min(2, wrapText(text, textWidth, 8.5).length);
-    },
-    0,
-  );
-
-  const textHeight = 42 + descriptionLines * 12 + optionLines * 10;
-  return hasImage ? Math.max(textHeight, 96) : textHeight;
+function productLayout(product: MenuPdfProduct, width: number) {
+  const title = wrapText(product.name, width - 28, 13);
+  const bodyWidth = width - (product.imageName ? 92 : 24);
+  const description = wrapText(product.description, bodyWidth, 10).slice(0, 4);
+  const options = product.shortOptionGroups.flatMap(group =>
+    wrapText(group.name + ': ' + group.options.join(', '), bodyWidth, 9).slice(0, 2));
+  const bodyHeight = Math.max(product.imageName ? 62 : 0, description.length * 13 + options.length * 11);
+  const height = 56 + title.length * 16 + bodyHeight + (product.isAvailable ? 0 : 14);
+  return { title, description, options, height };
 }
 
 function renderProduct(
-  canvas: PdfPageCanvas,
-  product: MenuPdfProduct,
-  x: number,
-  y: number,
-  width: number,
-  primary: PdfColor,
-  currencyCode: string,
+  canvas: PdfPageCanvas, product: MenuPdfProduct, x: number, y: number,
+  width: number, primary: PdfColor, currencyCode: string,
 ): number {
-  const height = estimateProductHeight(product, width);
-
-  canvas.text(product.name, x, y, {
-    size: 12.5,
-    bold: true,
-    color: primary,
-  });
-
-  const price = formatCompactCurrency(product.price, currencyCode);
-  const approximatePriceWidth = price.length * 6.3;
-
-  canvas.text(
-    price,
-    x + width - approximatePriceWidth,
-    y,
-    {
-      size: 11.5,
-      bold: true,
-      color: primary,
-    },
-  );
-
-  canvas.line(
-    x,
-    y - 6,
-    x + width,
-    y - 6,
-    { r: 0.24, g: 0.24, b: 0.24 },
-    0.7,
-  );
-
-  const hasImage = !!product.imageName;
-  const imageBox = 58;
-  const contentX = hasImage ? x + 70 : x;
-  const contentWidth = hasImage ? width - 70 : width;
-
-  if (hasImage && product.imageName) {
-    const sourceWidth = product.imageWidth ?? imageBox;
-    const sourceHeight = product.imageHeight ?? imageBox;
-    const scale = Math.min(imageBox / sourceWidth, imageBox / sourceHeight);
-    const drawWidth = sourceWidth * scale;
-    const drawHeight = sourceHeight * scale;
-
-    canvas.image(
-      product.imageName,
-      x + (imageBox - drawWidth) / 2,
-      y - 22 - drawHeight,
-      drawWidth,
-      drawHeight,
-    );
+  const { title, description, options, height } = productLayout(product, width);
+  const bottom = y - height + 18;
+  canvas.fillRect(x, bottom, width, height - 8, {r: 0.105, g: 0.11, b: 0.13});
+  canvas.fillRect(x, y - 10, 3, 20, primary);
+  let cursor = y - 9;
+  for (const line of title) {
+    canvas.text(line, x + 12, cursor, {size: 13, bold: true, color: WHITE});
+    cursor -= 16;
   }
-
-  let cursorY = y - 20;
-
-  const descriptionLines = wrapText(
-    product.description,
-    contentWidth,
-    9.5,
-  ).slice(0, 4);
-
-  descriptionLines.forEach(line => {
-    canvas.text(line, contentX, cursorY, {
-      size: 9.5,
-      color: WHITE,
-    });
-    cursorY -= 12;
-  });
-
-  product.shortOptionGroups.forEach(group => {
-    const lines = wrapText(
-      `${group.name}: ${group.options.join(', ')}`,
-      contentWidth,
-      8.5,
-    ).slice(0, 2);
-
-    lines.forEach((line, lineIndex) => {
-      canvas.text(line, contentX, cursorY, {
-        size: 8.5,
-        bold: lineIndex === 0,
-        color: MUTED,
-      });
-      cursorY -= 10;
-    });
-  });
-
-  if (!product.isAvailable) {
-    canvas.text('Disponible según existencia', contentX, cursorY, {
-      size: 8,
-      color: MUTED,
-    });
+  const bodyX = x + (product.imageName ? 78 : 12);
+  if (product.imageName) {
+    const w = product.imageWidth || 60, h = product.imageHeight || 60;
+    const scale = 58 / Math.max(w, h);
+    canvas.image(product.imageName, x + 12 + (58 - w * scale) / 2, cursor + 6 - h * scale, w * scale, h * scale);
   }
-
+  for (const line of description) {
+    canvas.text(line, bodyX, cursor, { size: 10, color: WHITE });
+    cursor -= 13;
+  }
+  for (const line of options) {
+    canvas.text(line, bodyX, cursor, { size: 9, color: MUTED });
+    cursor -= 11;
+  }
+  if (!product.isAvailable) canvas.text('Disponible según existencia', x + 12, bottom + 29, {size: 9, color: MUTED});
+  canvas.text(formatCompactCurrency(product.price, currencyCode), x + 12, bottom + 11,
+    {size: 13, bold: true, color: primary});
   return height;
 }
 
@@ -1269,176 +1184,20 @@ function createCoverPage(
       background,
     );
 
-  canvas.fillRect(
-    48,
-    48,
-    PAGE_WIDTH - 96,
-    PAGE_HEIGHT - 96,
-    {
-      r: 0.015,
-      g: 0.015,
-      b: 0.015,
-    },
-  );
-
-  if (
-    settings.showLogo &&
-    logo
-  ) {
-    const maxWidth =
-      150;
-
-    const maxHeight =
-      110;
-
-    const scale =
-      Math.min(
-        maxWidth /
-          logo.width,
-        maxHeight /
-          logo.height,
-      );
-
-    const width =
-      logo.width *
-      scale;
-
-    const height =
-      logo.height *
-      scale;
-
-    canvas.image(
-      'Logo',
-      82,
-      628 -
-        height,
-      width,
-      height,
-    );
+  canvas.fillRect(0, 530, PAGE_WIDTH, 253, {r: 0.105, g: 0.11, b: 0.13});
+  canvas.text('MENÚ', 58, 599, {size: 78, bold: true, color: WHITE});
+  canvas.fillRect(60, 566, 90, 7, primary);
+  if (settings.showLogo && logo) {
+    const scale = Math.min(148 / logo.width, 136 / logo.height);
+    canvas.image('Logo', 554 - logo.width * scale, 654 - logo.height * scale / 2, logo.width * scale, logo.height * scale);
   }
-
-  const businessName =
-    business.identity
-      .businessName
-      .trim() ||
-    'Dorian POS';
-
-  const nameLines =
-    wrapText(
-      businessName.toUpperCase(),
-      430,
-      30,
-    ).slice(
-      0,
-      3,
-    );
-
-  let y =
-    settings.showLogo &&
-    logo
-      ? 492
-      : 560;
-
-  nameLines.forEach(
-    line => {
-      canvas.text(
-        line,
-        82,
-        y,
-        {
-          size:
-            30,
-          bold:
-            true,
-          color:
-            primary,
-        },
-      );
-
-      y -=
-        38;
-    },
-  );
-
-  canvas.text(
-    'MENÚ',
-    82,
-    y - 32,
-    {
-      size:
-        42,
-      bold:
-        true,
-      color:
-        WHITE,
-    },
-  );
-
-  canvas.line(
-    82,
-    y - 52,
-    300,
-    y - 52,
-    primary,
-    4,
-  );
-
-  if (
-    business.identity.phone
-      .trim()
-  ) {
-    canvas.text(
-      `Tel. ${business.identity.phone.trim()}`,
-      82,
-      130,
-      {
-        size:
-          11,
-        bold:
-          true,
-        color:
-          primary,
-      },
-    );
-  }
-
-  if (
-    business.identity.address
-      .trim()
-  ) {
-    const addressLines =
-      wrapText(
-        business.identity.address,
-        430,
-        9.5,
-      ).slice(
-        0,
-        3,
-      );
-
-    let addressY =
-      112;
-
-    addressLines.forEach(
-      line => {
-        canvas.text(
-          line,
-          82,
-          addressY,
-          {
-            size:
-              9.5,
-            color:
-              MUTED,
-          },
-        );
-
-        addressY -=
-          12;
-      },
-    );
-  }
-
+  const name = business.identity.businessName.trim() || 'Dorian POS';
+  wrapText(name.toUpperCase(), 450, 34).slice(0, 4).forEach((line, index) =>
+    canvas.text(line, 58, 462 - index * 42, { size: 34, bold: true, color: primary }));
+  canvas.text('CONTACTO', 58, 221, { size: 10, bold: true, color: MUTED });
+  canvas.text(business.identity.phone.trim(), 58, 192, {size: 17, bold: true, color: WHITE});
+  wrapText(business.identity.address, 310, 11).slice(0, 5).forEach((line, index) =>
+    canvas.text(line, 58, 163 - 15 * index, { size: 11, color: WHITE }));
   if (
     settings.qrEnabled &&
     settings.qrUrl.trim()
@@ -1449,8 +1208,8 @@ function createCoverPage(
     drawQrCode(
       canvas,
       settings.qrUrl.trim(),
-      416,
-      92,
+      432,
+      126,
       qrSize,
     );
 
@@ -1465,7 +1224,7 @@ function createCoverPage(
       );
 
     let qrLabelY =
-      82;
+      110;
 
     qrLabelLines.forEach(
       line => {
@@ -1486,36 +1245,9 @@ function createCoverPage(
     );
   }
 
-  if (
-    settings.showUpdatedDate
-  ) {
-    canvas.text(
-      `Actualizado: ${formatMenuUpdatedDate(
-        business.timezone,
-      )}`,
-      82,
-      88,
-      {
-        size:
-          8.5,
-        color:
-          MUTED,
-      },
-    );
+  if (settings.showUpdatedDate) {
+    canvas.text('Actualizado ' + formatMenuUpdatedDate(business.timezone), 58, 45, {size: 9, color: MUTED});
   }
-
-  canvas.text(
-    'Precios y productos actualizados desde Dorian POS',
-    82,
-    72,
-    {
-      size:
-        8.5,
-      color:
-        MUTED,
-    },
-  );
-
   return canvas.getContent();
 }
 
@@ -2622,8 +2354,9 @@ export async function generateMenuPdfBytes(
       ),
   );
 
-  await Promise.all(
-    imageCandidates.map(async (product, index) => {
+  for (let start = 0; start < imageCandidates.length; start += 4) {
+    await Promise.all(imageCandidates.slice(start, start + 4).map(async (product, offset) => {
+      const index = start + offset;
       const image = await fetchJpegImage(product.imageUrl);
       if (!image) return;
 
@@ -2632,22 +2365,28 @@ export async function generateMenuPdfBytes(
       product.imageWidth = image.width;
       product.imageHeight = image.height;
       productImages[imageName] = image;
-    }),
-  );
+    }));
+  }
 
-  const primary =
+  const accent =
     normalizeHexColor(
       business.identity
         .primaryColor,
       DEFAULT_PRIMARY,
     );
 
-  const background =
+  const secondary =
     normalizeHexColor(
       business.identity
         .secondaryColor,
       DEFAULT_BACKGROUND,
     );
+
+  // Keep white text and the business accent readable even with light secondary colors.
+  const background = { r: secondary.r * 0.1 + 0.025, g: secondary.g * 0.1 + 0.03, b: secondary.b * 0.1 + 0.045 };
+  const primary = accent.r * 0.3 + accent.g * 0.59 + accent.b * 0.11 < 0.45
+    ? { r: 0.5 + accent.r * 0.5, g: 0.5 + accent.g * 0.5, b: 0.5 + accent.b * 0.5 }
+    : accent;
 
   const pages:
     string[] = [
@@ -2698,126 +2437,9 @@ function bytesToBlobPart(
   return copy.buffer;
 }
 
-function downloadBytesOnWeb(
-  bytes:
-    Uint8Array,
-  fileName:
-    string,
-): void {
-  if (
-    typeof document ===
-      'undefined' ||
-    typeof URL ===
-      'undefined'
-  ) {
-    throw new Error(
-      'La descarga web no está disponible.',
-    );
-  }
-
-  const blob =
-    new Blob(
-      [
-        bytesToBlobPart(
-          bytes,
-        ),
-      ],
-      {
-        type:
-          'application/pdf',
-      },
-    );
-
-  const url =
-    URL.createObjectURL(
-      blob,
-    );
-
-  const anchor =
-    document.createElement(
-      'a',
-    );
-
-  anchor.href =
-    url;
-
-  anchor.download =
-    fileName;
-
-  document.body.appendChild(
-    anchor,
-  );
-
-  anchor.click();
-
-  anchor.remove();
-
-  setTimeout(
-    () =>
-      URL.revokeObjectURL(
-        url,
-      ),
-    1500,
-  );
-}
-
-function previewBytesOnWeb(
-  bytes:
-    Uint8Array,
-): void {
-  if (
-    typeof window ===
-      'undefined' ||
-    typeof URL ===
-      'undefined'
-  ) {
-    throw new Error(
-      'La vista previa web no está disponible.',
-    );
-  }
-
-  const blob =
-    new Blob(
-      [
-        bytesToBlobPart(
-          bytes,
-        ),
-      ],
-      {
-        type:
-          'application/pdf',
-      },
-    );
-
-  const url =
-    URL.createObjectURL(
-      blob,
-    );
-
-  const previewWindow =
-    window.open(
-      url,
-      '_blank',
-      'noopener,noreferrer',
-    );
-
-  if (!previewWindow) {
-    URL.revokeObjectURL(
-      url,
-    );
-
-    throw new Error(
-      'El navegador bloqueó la vista previa. Permite ventanas emergentes para este sitio.',
-    );
-  }
-
-  setTimeout(
-    () =>
-      URL.revokeObjectURL(
-        url,
-      ),
-    60000,
-  );
+function presentWebFile(bytes: Uint8Array, business: BusinessSettings, preview: boolean) {
+  const blob = new Blob([bytesToBlobPart(bytes)], { type: 'application/pdf' });
+  presentMenuPdf(blob, createPdfFileName(business), preview, business.identity.primaryColor || '#FFBF00');
 }
 
 async function writeNativePdf(
@@ -2859,10 +2481,7 @@ export async function downloadMenuPdf(
     Platform.OS ===
     'web'
   ) {
-    downloadBytesOnWeb(
-      bytes,
-      fileName,
-    );
+    presentWebFile(bytes, business, false);
 
     return;
   }
@@ -2908,9 +2527,7 @@ export async function previewMenuPdf(
     Platform.OS ===
     'web'
   ) {
-    previewBytesOnWeb(
-      bytes,
-    );
+    presentWebFile(bytes, business, true);
 
     return;
   }

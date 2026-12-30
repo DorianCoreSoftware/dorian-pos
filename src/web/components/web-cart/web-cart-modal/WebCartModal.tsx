@@ -1,3 +1,4 @@
+import { SupportNotice } from '../../../../components/SupportNotice';
 import React from 'react';
 
 import {
@@ -44,6 +45,7 @@ interface WebCartModalProps {
   total: number;
 
   canCheckout: boolean;
+  availabilityError?: boolean;
 
   checkoutDisabledMessage:
     | string
@@ -75,6 +77,7 @@ export default function WebCartModal({
   pricingPromotionLines,
   total,
   canCheckout,
+  availabilityError,
   checkoutDisabledMessage,
   onClose,
   onUpdateQuantity,
@@ -424,8 +427,6 @@ export default function WebCartModal({
                 </View>
               ),
             )}
-          </ScrollView>
-
           {cart.length > 0 ? (
           <View
             style={
@@ -549,31 +550,6 @@ export default function WebCartModal({
             )}
 
 
-            <View
-              style={[
-                styles.summaryRow,
-                styles.totalRow,
-              ]}
-            >
-              <Text
-                style={
-                  styles.totalLabel
-                }
-              >
-                Total
-              </Text>
-
-              <Text
-                style={
-                  styles.totalValue
-                }
-              >
-                {formatCurrency(
-                  total,
-                )}
-              </Text>
-            </View>
-
             <Pressable
               onPress={
                 onClearCart
@@ -591,6 +567,7 @@ export default function WebCartModal({
               </Text>
             </Pressable>
 
+            {availabilityError && <SupportNotice topic="la disponibilidad de mi pedido" />}
             {!canCheckout &&
               checkoutDisabledMessage && (
                 <View
@@ -617,6 +594,36 @@ export default function WebCartModal({
                   </Text>
                 </View>
               )}
+
+          </View>
+          ) : null}
+          </ScrollView>
+          {cart.length > 0 ? (
+          <View style={[styles.summary, { paddingVertical: 12 }]}>
+            <View
+              style={[
+                styles.summaryRow,
+                styles.totalRow,
+              ]}
+            >
+              <Text
+                style={
+                  styles.totalLabel
+                }
+              >
+                Total
+              </Text>
+
+              <Text
+                style={
+                  styles.totalValue
+                }
+              >
+                {formatCurrency(
+                  total,
+                )}
+              </Text>
+            </View>
 
             <Pressable
               disabled={
@@ -645,7 +652,7 @@ export default function WebCartModal({
                 ]}
               >
                 {canCheckout
-                  ? 'Continuar'
+                  ? 'Elegir entrega y pago'
                   : 'Pedidos no disponibles'}
               </Text>
             </Pressable>

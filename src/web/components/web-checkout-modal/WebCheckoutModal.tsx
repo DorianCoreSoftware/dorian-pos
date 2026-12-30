@@ -1,3 +1,7 @@
+import { SupportNotice } from '../../../components/SupportNotice';
+import { ManualNeighborhood } from '../../../components/common/ManualNeighborhood';
+import { DeliveryAddressMode } from '../../../components/common/DeliveryAddressMode';
+import { useDeliveryAddress } from '../../../hooks/useDeliveryAddress';
 
 
 import React, {
@@ -241,16 +245,18 @@ export default function WebCheckoutModal({
     useState(false);
 
   const [
-    deliveryQuote,
+    coordinateQuote,
     setDeliveryQuote,
   ] =
     useState<DeliveryQuote | null>(
       null,
     );
 
-  const hasSelectedGooglePlace =
-    delivery.latitude !== null &&
-    delivery.longitude !== null;
+  const address = useDeliveryAddress(visible && fulfillmentType === 'delivery', delivery);
+  const located = delivery.latitude !== null && delivery.longitude !== null;
+  const manual = address.editing && !located;
+  const deliveryQuote = located ? coordinateQuote : address.quote;
+  const hasSelectedGooglePlace = located || manual;
 
   const [
     isQuotingDelivery,
@@ -260,6 +266,14 @@ export default function WebCheckoutModal({
       false,
     );
 
+  const checkoutScroll = React.useRef<ScrollView>(null);
+  useEffect(() => {
+    if (!submitError || !visible) return;
+    const frame = requestAnimationFrame(() => checkoutScroll.current?.scrollToEnd({ animated: true }));
+    return () => cancelAnimationFrame(frame);
+  }, [submitError, visible]);
+  const [availabilityFailed, setAvailabilityFailed] = useState(false);
+  const [paymentFailed, setPaymentFailed] = React.useState(false);
   const [
     deliveryQuoteError,
     setDeliveryQuoteError,
@@ -311,9 +325,11 @@ export default function WebCheckoutModal({
         setPaymentMethod('cash');
         void (async () => {
           try {
+            setPaymentFailed(false);
             setTransferLoading(true);
             setTransferSettings(await getPublicBusinessTransferSettings());
           } catch (error) {
+            setPaymentFailed(true);
             console.warn('No se pudieron cargar los datos de transferencia:', error);
             setTransferSettings(null);
           } finally {
@@ -401,6 +417,7 @@ export default function WebCheckoutModal({
         return;
       }
 
+      setAvailabilityFailed(false);
       let cancelled =
         false;
 
@@ -457,6 +474,7 @@ export default function WebCheckoutModal({
           );
 
           if (!cancelled) {
+            setAvailabilityFailed(true);
             setFulfillmentAvailability(
               {
                 pickupAvailable:
@@ -776,11 +794,13 @@ export default function WebCheckoutModal({
       null,
     );
 
+    if (savedAddress.latitude === null || savedAddress.longitude === null) {
+      address.setManual(true);
+      return;
+    }
+    address.setManual(false);
     try {
-      setIsQuotingDelivery(
-        true,
-      );
-
+      setIsQuotingDelivery(true);
       const quote =
         await getDeliveryQuote(
           savedAddress.latitude,
@@ -853,7 +873,7 @@ export default function WebCheckoutModal({
           .trim()
       ) {
         next.street =
-          'Selecciona una dirección válida en Google Maps.';
+          'Ingresa una dirección válida.';
       }
 
       if (
@@ -906,14 +926,9 @@ export default function WebCheckoutModal({
       fulfillmentType ===
       'delivery'
     ) {
-      if (
-        delivery.latitude ===
-        null ||
-        delivery.longitude ===
-        null
-      ) {
+      if (!hasSelectedGooglePlace) {
         setDeliveryQuoteError(
-          'Selecciona una dirección válida en Google Maps.',
+          'Ingresa una dirección válida.',
         );
 
         return;
@@ -1111,7 +1126,7 @@ export default function WebCheckoutModal({
                   styles.subtitle
                 }
               >
-                ¿Cómo quieres recibirlo?
+                Elige la entrega y revisa el total antes de confirmar.
               </Text>
             </View>
 
@@ -1136,7 +1151,7 @@ export default function WebCheckoutModal({
             </Pressable>
           </View>
 
-          <ScrollView
+          <ScrollView ref={checkoutScroll}
             style={
               styles.scroll
             }
@@ -1245,6 +1260,7 @@ export default function WebCheckoutModal({
                 </View>
               ) : null}
 
+            {availabilityFailed && <SupportNotice topic="las opciones de entrega" />}
             <SectionTitle>
               Tus datos
             </SectionTitle>
@@ -1333,14 +1349,14 @@ export default function WebCheckoutModal({
                   16,
               }}
             >
-              Si recibiste un código de una campaña, escríbelo aquí. No modifica el precio salvo que la promoción correspondiente lo indique por separado.
+              Solo los códigos con una promoción activa pueden cambiar el precio.
             </Text>
 
             {fulfillmentType ===
               'delivery' && (
                 <>
                   <SectionTitle>
-                    Dirección
+                    Dirección de entrega
                   </SectionTitle>
 
                   {canSaveAddress &&
@@ -1414,15 +1430,26 @@ export default function WebCheckoutModal({
                         1000,
                     }}
                   >
-                    <GooglePlaceAutocomplete
-                      disabled={
-                        submitting ||
-                        isQuotingDelivery
-                      }
-                      onPlaceSelected={
-                        handleGooglePlaceSelected
-                      }
-                    />
+                    <DeliveryAddressMode
+                      address={address}
+                      manual={manual}
+                      disabled={submitting || isQuotingDelivery}
+                      onSwitch={() => {
+                        setDeliveryQuote(null);
+                        setDeliveryQuoteError(null);
+                        setDelivery(current => ({...current, latitude: null, longitude: null}));
+                        address.setManual(!manual);
+                      }}
+                    >
+                      <GooglePlaceAutocomplete
+                        disabled={submitting || isQuotingDelivery}
+                        onUnavailable={address.unavailable}
+                        onPlaceSelected={handleGooglePlaceSelected}
+                      />
+                    </DeliveryAddressMode>
+                    {(address.hasError || (address.failed && !address.quote && !deliveryQuoteError)) && (
+                      <SupportNotice topic="la dirección de entrega" />
+                    )}
                   </View>
 
                   {isQuotingDelivery && (
@@ -1453,7 +1480,8 @@ export default function WebCheckoutModal({
                         value={delivery.street}
                         maxLength={100}
                         error={errors.street}
-                        editable={false}
+                        editable={manual}
+                        onChangeText={value => updateDeliveryField('street', value)}
                       />
 
                       <View
@@ -1471,7 +1499,8 @@ export default function WebCheckoutModal({
                             error={
                               errors.exteriorNumber
                             }
-                            editable={false}
+                            editable={manual}
+                            onChangeText={value => updateDeliveryField('exteriorNumber', value)}
                           />
                         </View>
 
@@ -1497,25 +1526,29 @@ export default function WebCheckoutModal({
                       </View>
 
                       <FormInput
-                        label="Colonia"
-                        value={
-                          delivery.neighborhood
-                        }
-                        maxLength={100}
-                        error={
-                          errors.neighborhood
-                        }
-                        editable={false}
+                        label="Código postal"
+                        value={delivery.postalCode}
+                        maxLength={5}
+                        editable={manual}
+                        onChangeText={value => {
+                          const code = value.replace(/\D/g, '').slice(0, 5);
+                          if (code !== delivery.postalCode) {
+                            updateDeliveryField('postalCode', code);
+                            updateDeliveryField('neighborhood', '');
+                          }
+                        }}
                       />
 
-                      <FormInput
-                        label="Código postal"
-                        value={
-                          delivery.postalCode
-                        }
-                        maxLength={5}
-                        editable={false}
-                      />
+                      {manual ? (
+                        <ManualNeighborhood
+                          postalCode={delivery.postalCode}
+                          value={delivery.neighborhood}
+                          onSelect={name => updateDeliveryField('neighborhood', name)}
+                        />
+                      ) : (
+                        <FormInput label="Colonia" value={delivery.neighborhood} editable={false}
+                          error={errors.neighborhood} onChangeText={() => {}} />
+                      )}
 
                       {isQuotingDelivery && (
                         <View
@@ -1637,13 +1670,16 @@ export default function WebCheckoutModal({
                             styles.deliveryErrorBox
                           }
                         >
-                          <Text
-                            style={
-                              styles.deliveryErrorText
-                            }
-                          >
-                            {deliveryQuoteError}
-                          </Text>
+                          <>
+                            <Text
+                              style={
+                                styles.deliveryErrorText
+                              }
+                            >
+                              {deliveryQuoteError}
+                            </Text>
+                            <SupportNotice topic="mi domicilio" />
+                          </>
                         </View>
                       )}
 
@@ -1761,7 +1797,7 @@ export default function WebCheckoutModal({
             ) : null}
 
             <SectionTitle>
-              Resumen
+              Resumen del pedido
             </SectionTitle>
 
             <View
@@ -1885,21 +1921,14 @@ export default function WebCheckoutModal({
               </Text>
             </View>
 
+            {paymentFailed && <>
+              <Text style={styles.errorBoxText}>No pudimos consultar los datos de transferencia.</Text>
+              <SupportNotice topic="el pago por transferencia" />
+            </>}
             {!!submitError && (
-              <View
-                style={
-                  styles.errorBox
-                }
-              >
-                <Text
-                  style={
-                    styles.errorBoxText
-                  }
-                >
-                  {
-                    submitError
-                  }
-                </Text>
+              <View style={styles.errorBox} accessibilityRole="alert">
+                <Text style={styles.errorBoxText}>{submitError}</Text>
+                <SupportNotice topic="la confirmación de mi pedido" />
               </View>
             )}
           </ScrollView>
@@ -1939,8 +1968,9 @@ export default function WebCheckoutModal({
                     styles.confirmButtonText
                   }
                 >
-                  {fulfillmentType ===
-                    'delivery' &&
+                  {fulfillmentType === 'delivery' && manual && !deliveryQuote
+                    ? address.buttonLabel
+                    : fulfillmentType === 'delivery' &&
                     deliveryQuote &&
                     !deliveryQuote.available
                     ? 'Fuera de cobertura'
@@ -2046,11 +2076,10 @@ function SectionTitle({
   children:
   React.ReactNode;
 }) {
+  const { theme } = useBusiness();
   return (
     <Text
-      style={
-        styles.sectionTitle
-      }
+      style={[styles.sectionTitle, { borderLeftWidth: 4, borderLeftColor: theme.primary, paddingLeft: 10 }]}
     >
       {
         children

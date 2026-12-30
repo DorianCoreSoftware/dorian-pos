@@ -46,21 +46,21 @@ type PushDeviceType =
  * NOTIFICACIONES EN FOREGROUND
  * ============================================================
  */
+const recentAttendancePushes = new Map<string, number>();
 Notifications.setNotificationHandler({
-  handleNotification:
-    async () => ({
-      shouldPlaySound:
-        true,
-
-      shouldSetBadge:
-        false,
-
-      shouldShowBanner:
-        true,
-
-      shouldShowList:
-        true,
-    }),
+  handleNotification: async notification => {
+    const data = notification.request.content.data;
+    let show = true;
+    if (data?.type === 'attendance_notification' && typeof data.notificationId === 'string') {
+      const now = Date.now();
+      for (const [id, expires] of recentAttendancePushes) {
+        if (expires <= now) recentAttendancePushes.delete(id);
+      }
+      show = !recentAttendancePushes.has(data.notificationId);
+      recentAttendancePushes.set(data.notificationId, now + 30 * 60_000);
+    }
+    return { shouldPlaySound: show, shouldSetBadge: false, shouldShowBanner: show, shouldShowList: show };
+  },
 });
 
 /*

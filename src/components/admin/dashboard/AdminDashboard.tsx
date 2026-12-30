@@ -5,10 +5,10 @@ import React, {
   useState,
 } from 'react';
 
+import { Text } from '../../../context/AppZoom';
 import {
   ActivityIndicator,
   ScrollView,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -365,7 +365,7 @@ export function AdminDashboard() {
               },
             ]}
           >
-            Dashboard
+            Resumen del negocio
           </Text>
 
           <Text
@@ -377,7 +377,7 @@ export function AdminDashboard() {
               },
             ]}
           >
-            Vista ejecutiva del negocio. Los datos provienen de ventas, utilidad histórica, egresos, inventario, CRM y Marketing.
+            Compara ventas, utilidad y pedidos con el periodo anterior.
           </Text>
         </View>
       </View>
@@ -413,7 +413,7 @@ export function AdminDashboard() {
                         : theme.border,
                     backgroundColor:
                       selected
-                        ? theme.surfaceAlt
+                        ? theme.primary
                         : theme.surface,
                   },
                 ]}
@@ -424,7 +424,7 @@ export function AdminDashboard() {
                     {
                       color:
                         selected
-                          ? theme.primary
+                          ? theme.onPrimary
                           : theme.textMuted,
                     },
                   ]}
@@ -570,6 +570,8 @@ export function AdminDashboard() {
               }
             />
 
+          </View>
+          <View style={[styles.grid, { marginTop: 12 }]}>
             <KpiCard
               label="Pedidos"
               value={
@@ -637,7 +639,7 @@ export function AdminDashboard() {
             />
 
             <KpiCard
-              label="COGS"
+              label="Costo de ventas"
               value={
                 money.format(
                   snapshot.cogs,
@@ -1133,7 +1135,7 @@ export function AdminDashboard() {
               />
 
               <KpiCard
-                label="Revenue Marketing"
+                label="Ventas por campañas"
                 value={
                   money.format(
                     snapshot.marketingAttributedRevenue,
@@ -1290,8 +1292,8 @@ function KpiCard({
           ? styles.heroCard
           : styles.card,
         {
-          borderColor:
-            theme.border,
+          borderColor: hero ? theme.primary : theme.border,
+          borderTopWidth: hero ? 4 : 1,
           backgroundColor:
             theme.surface,
         },

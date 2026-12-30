@@ -90,9 +90,9 @@ const createStyles = (
     },
 
     topActionPrimary: {
-      minHeight: 38,
+      minHeight: 44,
       paddingHorizontal: 13,
-      borderRadius: 9,
+      borderRadius: 16,
       borderWidth: 1,
       borderColor: primaryColor,
       backgroundColor: '#151515',
@@ -101,9 +101,9 @@ const createStyles = (
     },
 
     topActionSecondary: {
-      minHeight: 38,
+      minHeight: 44,
       paddingHorizontal: 13,
-      borderRadius: 9,
+      borderRadius: 16,
       borderWidth: 1,
       borderColor: '#444444',
       backgroundColor: '#151515',
@@ -136,7 +136,7 @@ const createStyles = (
     businessStatusCard: {
       width: '100%',
       borderWidth: 1,
-      borderRadius: 12,
+      borderRadius: 16,
       paddingHorizontal: 14,
       paddingVertical: 12,
     },
@@ -226,6 +226,7 @@ const createStyles = (
     },
 
     sectionTitle: {
+      letterSpacing: -0.45,
       color: '#FFFFFF',
       fontSize: 28,
       fontWeight: '900',

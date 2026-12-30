@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Text, TextInput } from '../../../context/AppZoom';
 import {
   ActivityIndicator,
   Alert,
@@ -6,8 +7,6 @@ import {
   Modal,
   ScrollView,
   Switch,
-  Text,
-  TextInput,
   TouchableOpacity,
   useWindowDimensions,
   View,

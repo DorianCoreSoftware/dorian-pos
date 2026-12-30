@@ -1,5 +1,6 @@
 import React from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Text } from '../../context/AppZoom';
+import { ScrollView, View } from 'react-native';
 
 import { useBusiness } from '../../context/BusinessContext';
 import AdminEventRequests from '../../components/admin/events/AdminEventRequests';

@@ -4,11 +4,10 @@ import React, {
   useState,
 } from 'react';
 
+import { Text, TextInput } from '../../context/AppZoom';
 import {
   StyleProp,
   StyleSheet,
-  Text,
-  TextInput,
   TextInputProps,
   TextStyle,
   View,

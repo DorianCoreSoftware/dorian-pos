@@ -48,6 +48,7 @@ const styles =
     },
 
     title: {
+      letterSpacing: -0.45,
       fontSize:
         28,
 
@@ -72,13 +73,13 @@ const styles =
 
     rewardsButton: {
       minHeight:
-        42,
+        44,
 
       paddingHorizontal:
         15,
 
       borderRadius:
-        10,
+        16,
 
       alignItems:
         'center',
@@ -103,13 +104,13 @@ const styles =
 
     accountButton: {
       minHeight:
-        42,
+        44,
 
       paddingHorizontal:
         15,
 
       borderRadius:
-        10,
+        16,
 
       alignItems:
         'center',
@@ -130,9 +131,9 @@ const styles =
     },
 
     mobileButton: {
-      minHeight: 38,
+      minHeight: 44,
       paddingHorizontal: 10,
-      borderRadius: 8,
+      borderRadius: 16,
     },
 
     mobileButtonText: {

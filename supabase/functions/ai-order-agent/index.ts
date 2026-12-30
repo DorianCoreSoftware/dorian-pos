@@ -1357,21 +1357,19 @@ async function getDeliveryBaseProduct() {
   };
 }
 
+function validDeliveryLocation(delivery: any) {
+  return (delivery?.latitude === null && delivery?.longitude === null &&
+          !!delivery?.postalCode && !!delivery?.neighborhood) ||
+    (Number.isFinite(delivery?.latitude) && Number.isFinite(delivery?.longitude));
+}
+
 async function getDeliveryQuoteByCoordinates(
-  latitude: number,
-  longitude: number,
+  latitude: number | null,
+  longitude: number | null,
+  manualAddress?: Record<string, unknown>,
 ) {
-  if (
-    !Number.isFinite(latitude) ||
-    latitude < -90 ||
-    latitude > 90 ||
-    !Number.isFinite(longitude) ||
-    longitude < -180 ||
-    longitude > 180
-  ) {
-    throw new Error(
-      'Las coordenadas de entrega no son válidas.',
-    );
+  if (!manualAddress && (!Number.isFinite(latitude) || !Number.isFinite(longitude))) {
+    throw new Error('Las coordenadas de entrega no son válidas.');
   }
 
   const { data: serviceEnabled, error: serviceError } =
@@ -1393,8 +1391,8 @@ async function getDeliveryQuoteByCoordinates(
   }
 
   const { data, error } = await admin.rpc(
-    'get_delivery_quote',
-    {
+    manualAddress ? 'quote_delivery_address' : 'get_delivery_quote',
+    manualAddress ? {p_delivery: manualAddress} : {
       p_latitude: latitude,
       p_longitude: longitude,
     },
@@ -1466,6 +1464,10 @@ async function quoteDeliveryAddress(
   address: string,
   postalCode?: string | null,
 ) {
+  const maps = await admin.rpc('google_places_enabled');
+  if (maps.error || !maps.data) {
+    throw new Error('Usa captura manual con colonia y código postal en update_draft.');
+  }
   if (!GOOGLE_MAPS_SERVER_API_KEY) {
     throw new Error(
       'GOOGLE_MAPS_SERVER_API_KEY no está configurada en Supabase Secrets.',
@@ -1527,7 +1529,7 @@ async function quoteDeliveryAddress(
 
   const response =
     await fetch(
-      url.toString(),
+      url.toString(), {signal: AbortSignal.timeout(9000)},
     );
 
   const payload =
@@ -1661,30 +1663,17 @@ async function validateDeliveryForDraft(
     };
   }
 
-  const latitude =
-    Number(
-      delivery?.latitude,
-    );
-
-  const longitude =
-    Number(
-      delivery?.longitude,
-    );
-
-  if (
-    !Number.isFinite(latitude) ||
-    !Number.isFinite(longitude)
-  ) {
-    throw new Error(
-      'El domicilio todavía no tiene una ubicación validada. Usa quote_delivery antes de actualizar el borrador.',
-    );
+  if (!validDeliveryLocation(delivery)) {
+    throw new Error('Faltan coordenadas o datos de cobertura manual.');
   }
-
-  const quote =
-    await getDeliveryQuoteByCoordinates(
-      latitude,
-      longitude,
-    );
+  const {latitude, longitude} = delivery;
+  const quote = await getDeliveryQuoteByCoordinates(latitude, longitude,
+    latitude === null ? {
+      street: delivery.street,
+      exteriorNumber: delivery.exteriorNumber,
+      neighborhood: delivery.neighborhood,
+      postalCode: delivery.postalCode,
+    } : undefined);
 
   if (!quote.available) {
     throw new Error(
@@ -4223,18 +4212,7 @@ async function evaluateDraftReadiness(
             ?.totalFee,
         ),
       ) &&
-      Number.isFinite(
-        Number(
-          draft?.delivery
-            ?.latitude,
-        ),
-      ) &&
-      Number.isFinite(
-        Number(
-          draft?.delivery
-            ?.longitude,
-        ),
-      );
+      validDeliveryLocation(draft?.delivery);
 
     if (
       !hasValidQuote
@@ -4640,6 +4618,7 @@ function readFirstNumber(
   keys: string[],
 ): number | null {
   for (const key of keys) {
+    if (source?.[key] == null || source[key] === '') continue;
     const value =
       Number(
         source?.[key],
@@ -5067,7 +5046,7 @@ async function lookupCustomerAddresses(
           .delivery_references ??
         null,
       latitude:
-        Number.isFinite(
+        recentDelivery.latitude != null && Number.isFinite(
           Number(
             recentDelivery
               .latitude,
@@ -5079,7 +5058,7 @@ async function lookupCustomerAddresses(
           )
           : null,
       longitude:
-        Number.isFinite(
+        recentDelivery.longitude != null && Number.isFinite(
           Number(
             recentDelivery
               .longitude,
@@ -8599,13 +8578,9 @@ function buildWebOrderDelivery(
         '',
       ).trim(),
     latitude:
-      Number(
-        delivery.latitude,
-      ),
+      delivery.latitude,
     longitude:
-      Number(
-        delivery.longitude,
-      ),
+      delivery.longitude,
   };
 }
 
@@ -8829,18 +8804,7 @@ async function confirmOrder(
             ?.totalFee,
         ),
       ) ||
-      !Number.isFinite(
-        Number(
-          draft.delivery
-            ?.latitude,
-        ),
-      ) ||
-      !Number.isFinite(
-        Number(
-          draft.delivery
-            ?.longitude,
-        ),
-      )
+      !validDeliveryLocation(draft.delivery)
     ) {
       return {
         ok:
@@ -9307,7 +9271,7 @@ const tools = [
   },
   {
     type: 'function', name: 'quote_delivery',
-    description: 'Valida una dirección con Google Maps y calcula cobertura y costo real de reparto usando DorianCore. Úsala antes de guardar cualquier pedido a domicilio.',
+    description: 'Valida una dirección con Google Maps y calcula cobertura y costo real de reparto usando DorianCore. Para captura manual usa directamente update_draft.',
     parameters: {
       type: 'object',
       properties: {
@@ -9700,8 +9664,8 @@ REGLAS OBLIGATORIAS:
 - PRESENTACIONES / TAMAÑOS: cualquier modifierGroup cuyo code empiece con 'product_presentation_' representa la presentación del producto. Trátalo como "Presentación" y no muestres el código interno. Si el cliente pide una presentación concreta (por ejemplo Regular, Grande o Jumbo), envía su modifier.id dentro de modifier_ids. Si no especifica tamaño, el backend selecciona automáticamente la primera presentación disponible como predeterminada; no preguntes por el tamaño salvo que el cliente quiera cambiarlo o exista ambigüedad explícita.
 - Los grupos con kind='extra' son adicionales cobrables. Si el cliente pide 2x/3x del mismo extra y el grupo permite duplicados, repite el mismo modifier.id esa cantidad de veces dentro de modifier_ids. No conviertas cantidades repetidas en notas. Respeta minSelections, maxSelections y allowDuplicates.
 - En update_draft envía combo_components estructurados con slot_id, product_id, modifier_ids, notes y cooking_method. Si el cliente cambia un componente, reconstruye el combo completo conservando los demás componentes confirmados.
-- Si el cliente pide domicilio, solicita una dirección suficientemente completa y usa quote_delivery antes de guardar el domicilio.
-- Nunca inventes coordenadas, cobertura ni costo de envío. Usa exactamente el resultado de quote_delivery.
+- Si el cliente pide domicilio, solicita una dirección suficientemente completa y usa quote_delivery salvo en captura manual.
+- Nunca inventes coordenadas, cobertura ni costo de envío. Si Google falla o el cliente prefiere captura manual, evita repetir la búsqueda. Pide calle, número exterior, colonia y código postal de 5 dígitos, con interior y referencias opcionales. Envía estos datos a update_draft con latitude y longitude en null. Usa solo la tarifa validada por el servidor. Si no hay cobertura, no confirmes.
 - Después de quote_delivery, copia sus campos address al objeto delivery de update_draft.
 - El total estimado de update_draft ya incluye la tarifa real de entrega cuando el domicilio fue validado; no sumes nada por tu cuenta.
 - Conserva notas como "sin tocino" como notes cuando no exista un modificador estructurado apropiado.
@@ -9718,7 +9682,7 @@ REGLAS OBLIGATORIAS:
 - Si el cliente proporciona una dirección nueva en el mensaje actual, esa dirección tiene prioridad y NO debes ofrecer primero una dirección histórica.
 - Nunca copies una dirección recuperada al borrador hasta que el cliente la acepte explícitamente.
 - Una vez aceptada una dirección recuperada que ya tiene latitude y longitude, vuelve a cotizarla mediante quote_delivery o mediante la validación de delivery del borrador antes de confirmar. Nunca reutilices un costo de envío histórico.
-- Si la dirección guardada carece de coordenadas o la cotización actual falla, valida nuevamente la dirección con quote_delivery.
+- Si la dirección guardada carece de coordenadas, valida la colonia y el código postal mediante update_draft. Si no hay cobertura pide otra dirección.
 - No muestres customerId ni IDs internos de domicilios al cliente.
 - FASE 3 / HISTORIAL: si el cliente pregunta qué pidió antes, dice "lo mismo de la vez pasada", "mi pedido anterior", "repite mi último pedido" o equivalente, usa lookup_recent_orders con su teléfono válido.
 - Si lookup_recent_orders devuelve latestOrder, puedes resumirlo brevemente usando nombres, cantidades, notas y modificadores relevantes. No muestres orderId interno; si necesitas identificarlo usa trackingCode con formato #XXXXXXXX.

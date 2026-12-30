@@ -3,11 +3,12 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   card: {
     borderWidth: 1,
-    borderRadius: 18,
+    borderRadius: 22,
     padding: 20,
     marginBottom: 16,
   },
   title: {
+      letterSpacing: -0.45,
     fontSize: 20,
     fontWeight: '900',
   },
@@ -25,9 +26,9 @@ const styles = StyleSheet.create({
   input: {
     minHeight: 48,
     borderWidth: 1,
-    borderRadius: 10,
+    borderRadius: 14,
     paddingHorizontal: 14,
-    fontSize: 15,
+    fontSize: 16,
     marginBottom: 14,
   },
   notesInput: {

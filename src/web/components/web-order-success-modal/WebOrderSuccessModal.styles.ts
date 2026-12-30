@@ -27,7 +27,7 @@ const createStyles = (
       borderWidth: 1,
       borderColor:
         '#303030',
-      borderRadius: 20,
+      borderRadius: 22,
       padding: 28,
       alignItems: 'center',
     },
@@ -51,6 +51,7 @@ const createStyles = (
     },
 
     title: {
+      letterSpacing: -0.45,
       color: '#FFFFFF',
       fontSize: 25,
       fontWeight: '900',

@@ -1,3 +1,4 @@
+import { SupportNotice } from '../../../components/SupportNotice';
 import React, {
 
   useEffect,
@@ -1915,27 +1916,30 @@ export default function WebLoyaltyScreen({
 
 
 
-          <Text
+          <>
+            <Text
 
-            style={[
+              style={[
 
-              styles.errorText,
+                styles.errorText,
 
-              {
+                {
 
-                color:
+                  color:
 
-                  theme.danger,
+                    theme.danger,
 
-              },
+                },
 
-            ]}
+              ]}
 
-          >
+            >
 
-            {errorMessage}
+              {errorMessage}
 
-          </Text>
+            </Text>
+            <SupportNotice topic="mis recompensas" />
+          </>
 
         </View>
 

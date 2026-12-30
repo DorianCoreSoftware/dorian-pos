@@ -1,3 +1,4 @@
+import { SupportNotice } from '../../../components/SupportNotice';
 import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -76,6 +77,7 @@ export default function WebEventQuoteScreen({
   const [portal, setPortal] = useState<PublicEventQuotePortal | null>(null);
   const [loading, setLoading] = useState(true);
   const [processing, setProcessing] = useState(false);
+  const [actionError, setActionError] = useState('');
   const [error, setError] = useState<string | null>(null);
 
   const load = async (): Promise<void> => {
@@ -102,6 +104,7 @@ export default function WebEventQuoteScreen({
     response: 'accepted' | 'rejected',
   ): Promise<void> => {
     try {
+      setActionError('');
       setProcessing(true);
       setPortal(await respondPublicEventQuote(token, response));
       Alert.alert(
@@ -110,13 +113,8 @@ export default function WebEventQuoteScreen({
           ? 'Tu respuesta fue registrada. El negocio dará seguimiento al anticipo y confirmación del evento.'
           : 'Tu respuesta fue registrada.',
       );
-    } catch (responseError) {
-      Alert.alert(
-        'No se pudo registrar la respuesta',
-        responseError instanceof Error
-          ? responseError.message
-          : 'Inténtalo nuevamente.',
-      );
+    } catch {
+      setActionError('No se pudo guardar la respuesta.');
       await load();
     } finally {
       setProcessing(false);
@@ -126,14 +124,10 @@ export default function WebEventQuoteScreen({
   const openPdf = async (): Promise<void> => {
     if (!portal?.quote) return;
     try {
+      setActionError('');
       await shareEventQuotePdf(portal.quote);
-    } catch (pdfError) {
-      Alert.alert(
-        'PDF',
-        pdfError instanceof Error
-          ? pdfError.message
-          : 'No se pudo abrir el documento.',
-      );
+    } catch {
+      setActionError('No se pudo abrir el PDF.');
     }
   };
 
@@ -155,6 +149,7 @@ export default function WebEventQuoteScreen({
         <Text style={[styles.loadingText, { color: theme.textMuted }]}>
           {error ?? portalUnavailableMessage(portal?.reason ?? 'invalid')}
         </Text>
+        <SupportNotice topic="el enlace de mi cotización" />
         <TouchableOpacity
           style={[styles.secondaryButton, { borderColor: theme.border, marginTop: 18 }]}
           onPress={onBack}
@@ -184,6 +179,10 @@ export default function WebEventQuoteScreen({
         <Text style={[styles.backButtonText, { color: theme.primary }]}>← VOLVER AL MENÚ</Text>
       </TouchableOpacity>
 
+      {actionError && <>
+        <Text style={{color: theme.danger}}>{actionError}</Text>
+        <SupportNotice topic="mi cotización" />
+      </>}
       <Text style={[styles.brand, { color: theme.primary }]}>{quote.businessName}</Text>
       <Text style={[styles.title, { color: theme.text }]}>
         Cotización #{quote.folio}

@@ -14,7 +14,7 @@ export const styles =
       justifyContent: 'space-between',
       alignItems: 'flex-start',
       gap: 14,
-      marginBottom: 18,
+      marginBottom: 12,
     },
 
     title: {
@@ -34,11 +34,11 @@ export const styles =
       flexDirection: 'row',
       flexWrap: 'wrap',
       gap: 8,
-      marginBottom: 18,
+      marginBottom: 12,
     },
 
     periodButton: {
-      minHeight: 38,
+      minHeight: 44,
       borderWidth: 1,
       borderRadius: 12,
       paddingHorizontal: 13,
@@ -47,7 +47,7 @@ export const styles =
     },
 
     periodText: {
-      fontSize: 10,
+      fontSize: 12,
       fontWeight: '900',
     },
 
@@ -62,7 +62,7 @@ export const styles =
       flexBasis: 230,
       minWidth: 180,
       borderWidth: 1,
-      borderRadius: 18,
+      borderRadius: 20,
       padding: 16,
     },
 
@@ -76,7 +76,7 @@ export const styles =
     },
 
     cardLabel: {
-      fontSize: 9,
+      fontSize: 11,
       fontWeight: '900',
       letterSpacing: 0.6,
       textTransform: 'uppercase',
@@ -98,13 +98,13 @@ export const styles =
 
     comparison: {
       marginTop: 6,
-      fontSize: 10,
+      fontSize: 12,
       fontWeight: '800',
     },
 
     helper: {
       marginTop: 6,
-      fontSize: 9,
+      fontSize: 11,
       lineHeight: 15,
     },
 
@@ -144,7 +144,7 @@ export const styles =
 
     alertText: {
       marginTop: 3,
-      fontSize: 9,
+      fontSize: 11,
       lineHeight: 14,
     },
 
@@ -165,7 +165,7 @@ export const styles =
 
     chartCard: {
       borderWidth: 1,
-      borderRadius: 18,
+      borderRadius: 20,
       padding: 16,
     },
 
@@ -269,7 +269,7 @@ export const styles =
 
     productRank: {
       width: 26,
-      fontSize: 10,
+      fontSize: 12,
       fontWeight: '900',
       textAlign: 'center',
     },
@@ -280,7 +280,7 @@ export const styles =
     },
 
     productName: {
-      fontSize: 10,
+      fontSize: 12,
       fontWeight: '900',
     },
 
@@ -290,7 +290,7 @@ export const styles =
     },
 
     productRevenue: {
-      fontSize: 10,
+      fontSize: 12,
       fontWeight: '900',
     },
 
@@ -300,7 +300,7 @@ export const styles =
     },
 
     emptyText: {
-      fontSize: 9,
+      fontSize: 11,
       textAlign: 'center',
       lineHeight: 14,
     },
@@ -327,14 +327,14 @@ export const styles =
     },
 
     errorText: {
-      fontSize: 10,
+      fontSize: 12,
       lineHeight: 16,
     },
 
     refreshButton: {
       marginTop: 10,
       alignSelf: 'flex-start',
-      minHeight: 38,
+      minHeight: 44,
       paddingHorizontal: 13,
       borderRadius: 9,
       alignItems: 'center',
@@ -342,7 +342,7 @@ export const styles =
     },
 
     refreshText: {
-      fontSize: 9,
+      fontSize: 11,
       fontWeight: '900',
     },
   });

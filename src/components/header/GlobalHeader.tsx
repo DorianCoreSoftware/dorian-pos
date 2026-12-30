@@ -1,14 +1,15 @@
+import {ZoomControl} from './ZoomControl';
 import React, {
   useMemo,
   useState,
 } from 'react';
 
+import { Text } from '../../context/AppZoom';
 import {
   Image,
   Modal,
   ScrollView,
   StyleSheet,
-  Text,
   TouchableOpacity,
   useWindowDimensions,
   View,
@@ -485,6 +486,8 @@ export function GlobalHeader({
           localStyles.header,
 
           {
+            paddingHorizontal: compactHeader ? 10 : 18,
+            gap: compactHeader ? 6 : 12,
             minHeight:
               66 +
               topInset,
@@ -649,6 +652,7 @@ export function GlobalHeader({
           }
         />
 
+        <ZoomControl />
         <View
           style={
             localStyles.brandBlock
@@ -1290,6 +1294,7 @@ const localStyles =
     },
 
     activeModule: {
+      flexShrink: 1,
       minWidth:
         0,
 
@@ -1379,6 +1384,7 @@ const localStyles =
     },
 
     brandBlock: {
+      flexShrink: 1,
       minWidth:
         66,
 

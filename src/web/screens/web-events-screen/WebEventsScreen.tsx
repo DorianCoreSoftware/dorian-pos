@@ -1,3 +1,4 @@
+import { SupportNotice } from '../../../components/SupportNotice';
 import React, {
   useEffect,
   useMemo,
@@ -712,17 +713,20 @@ export default function WebEventsScreen({
           >
             Eventos no disponibles
           </Text>
-          <Text
-            style={[
-              styles.errorText,
-              {
-                color:
-                  theme.danger,
-              },
-            ]}
-          >
-            {error}
-          </Text>
+          <>
+            <Text
+              style={[
+                styles.errorText,
+                {
+                  color:
+                    theme.danger,
+                },
+              ]}
+            >
+              {error}
+            </Text>
+            <SupportNotice topic="un evento" />
+          </>
         </View>
       ) : !catalog?.enabled ? (
         <View
@@ -1160,14 +1164,17 @@ export default function WebEventsScreen({
                 </Text>
               </View>
             ) : slotError ? (
-              <Text
-                style={[
-                  styles.errorText,
-                  { color: theme.danger },
-                ]}
-              >
-                {slotError}
-              </Text>
+              <>
+                <Text
+                  style={[
+                    styles.errorText,
+                    { color: theme.danger },
+                  ]}
+                >
+                  {slotError}
+                </Text>
+                <SupportNotice topic="un evento" />
+              </>
             ) : !eventDate || dateError ? (
               <Text
                 style={[

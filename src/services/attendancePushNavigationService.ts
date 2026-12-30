@@ -57,6 +57,7 @@ export function getAttendanceNotificationTarget(
     case 'shift_execution_alert':
       return 'notifications';
 
+    case 'shift_start_soon':
     case 'clock_in_pending':
     case 'clock_out_pending':
       return 'attendance';

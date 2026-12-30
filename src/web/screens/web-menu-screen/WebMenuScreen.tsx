@@ -1,3 +1,5 @@
+import { buildWhatsAppSupportUrl } from '../../utils/whatsappSupport';
+import { SupportNotice } from '../../../components/SupportNotice';
 import { useBusiness } from '../../../context/BusinessContext';
 
 import React, {
@@ -12,7 +14,7 @@ import {
   Pressable,
   RefreshControl,
   ScrollView,
-  Text,
+  Text, TextInput,
   useWindowDimensions,
   View,
 } from 'react-native';
@@ -317,6 +319,7 @@ function getBusinessAvailabilityText(
       'Los pedidos web están pausados temporalmente.'
     );
   }
+  if (status.isOpen && !status.todayIsOpen) return 'Servicio activo';
   if (
     status.todayIsException &&
     !status.todayIsOpen
@@ -335,6 +338,7 @@ function getBusinessAvailabilityText(
     )} - ${formatBusinessTime(
       status.todayCloseTime,
     )}`;
+  if (status.isOpen && !status.todayIsOpen) return 'Servicio activo';
   if (
     status.todayIsException &&
     status.exceptionReason?.trim()
@@ -821,7 +825,7 @@ export default function WebMenuScreen({
             key: 'whatsapp',
             label: 'WhatsApp',
             icon: '◉',
-            url: links.whatsapp,
+            url: buildWhatsAppSupportUrl(links.whatsapp, 'Hola, tengo una consulta.') ?? '',
           },
           {
             key: 'website',
@@ -961,6 +965,11 @@ export default function WebMenuScreen({
         setLoading(true);
       }
       setError(null);
+      let extrasUnavailable = false;
+      const optional = <T,>(fallback: T) => () => {
+        extrasUnavailable = true;
+        return fallback;
+      };
       const [
         loadedCategories,
         loadedProducts,
@@ -974,18 +983,9 @@ export default function WebMenuScreen({
         await Promise.all([
           getActiveCategories(),
           getActiveProducts(),
-          getActiveModifierPromotion()
-            .catch(
-              () => null,
-            ),
-          getActiveQuantityPromotions()
-            .catch(
-              () => [],
-            ),
-          getActivePricingPromotions()
-            .catch(
-              () => [],
-            ),
+          getActiveModifierPromotion().catch(optional(null)),
+          getActiveQuantityPromotions().catch(optional([])),
+          getActivePricingPromotions().catch(optional([])),
           getPublicBusinessStatus()
             .catch(
               () => null,
@@ -994,11 +994,9 @@ export default function WebMenuScreen({
             .catch(
               () => null,
             ),
-          getPublicWebBanners()
-            .catch(
-              () => [],
-            ),
+          getPublicWebBanners().catch(optional([])),
         ]);
+      setExtrasFailed(extrasUnavailable);
       setCategories(
         loadedCategories,
       );
@@ -1166,15 +1164,24 @@ export default function WebMenuScreen({
       );
     };
   }, []);
+  const [search, setSearch] = useState('');
+  const wideNavigation = windowWidth >= 960;
+  const [addressSaveFailed, setAddressSaveFailed] = useState(false);
+  const [extrasFailed, setExtrasFailed] = useState(false);
+  const [pdfFailed, setPdfFailed] = useState(false);
+  const query = normalizeText(search);
+  const stickyHeight = useRef(0);
   const visibleProducts =
     useMemo(
       () =>
-        selectedCategoryId
+        selectedCategoryId || query
           ? products
             .filter(
               (product) =>
-                product.category_id ===
-                selectedCategoryId &&
+                (query
+                  ? visibleCategories.some(category => category.id === product.category_id) &&
+                    normalizeText([product.name, product.description].join(' ')).includes(query)
+                  : product.category_id === selectedCategoryId) &&
                 !isDeliveryProduct(
                   product,
                 ),
@@ -1209,7 +1216,8 @@ export default function WebMenuScreen({
             )
           : [],
       [
-        products,
+        query, visibleCategories,
+      products,
         selectedCategoryId,
       ],
     );
@@ -1256,8 +1264,7 @@ export default function WebMenuScreen({
       true;
 
   const canCheckout =
-    businessStatus?.isOpen ===
-      true &&
+    businessStatus?.isOpen === true && businessStatus.webOrdersEnabled &&
     hasFulfillmentAvailable;
 
   const businessScheduleText =
@@ -1277,6 +1284,7 @@ export default function WebMenuScreen({
   function handleCategorySelect(
     categoryId: string,
   ): void {
+    setSearch('');
     setSelectedCategoryId(
       categoryId,
     );
@@ -1284,7 +1292,7 @@ export default function WebMenuScreen({
       () => {
         menuScrollRef.current?.scrollTo({
           y:
-            productSectionTopRef.current,
+            Math.max(0, productSectionTopRef.current - stickyHeight.current),
           animated:
             true,
         });
@@ -1422,8 +1430,7 @@ export default function WebMenuScreen({
     const latestBusinessStatus =
       await loadBusinessStatus();
     if (
-      !latestBusinessStatus
-        ?.isOpen
+      !latestBusinessStatus?.isOpen || !latestBusinessStatus.webOrdersEnabled
     ) {
       setSubmitError(
         latestBusinessStatus
@@ -1515,6 +1522,7 @@ export default function WebMenuScreen({
       setIsSubmittingOrder(
         true,
       );
+      setAddressSaveFailed(false);
       const result =
         await createWebOrder({
           cart,
@@ -1545,9 +1553,7 @@ export default function WebMenuScreen({
           getSavedWebCustomerSessionToken();
 
         if (
-          token &&
-          data.deliveryDetails.latitude !== null &&
-          data.deliveryDetails.longitude !== null
+          token
         ) {
           try {
             const savedAddress =
@@ -1579,6 +1585,7 @@ export default function WebMenuScreen({
           } catch (
             addressError
           ) {
+            setAddressSaveFailed(true);
             console.warn(
               'Pedido creado, pero no se pudo guardar la dirección:',
               addressError,
@@ -1698,6 +1705,7 @@ export default function WebMenuScreen({
     }
 
     try {
+      setPdfFailed(false);
       setIsMenuPdfDownloading(
         true,
       );
@@ -1713,12 +1721,7 @@ export default function WebMenuScreen({
         error,
       );
 
-      Alert.alert(
-        'No se pudo descargar el menú',
-        error instanceof Error
-          ? error.message
-          : 'Ocurrió un error al generar el PDF.',
-      );
+      setPdfFailed(true);
     } finally {
       setIsMenuPdfDownloading(
         false,
@@ -1865,7 +1868,7 @@ export default function WebMenuScreen({
               style={({
                 pressed,
               }) => [
-                  styles.topActionPrimary,
+                  styles.topActionPrimary, windowWidth < 600 && { flexGrow: 1, paddingHorizontal: 6 },
                   pressed &&
                   styles.topActionPressed,
                 ]}
@@ -1875,7 +1878,7 @@ export default function WebMenuScreen({
                   styles.topActionPrimaryText
                 }
               >
-                Seguir pedido
+                {windowWidth < 400 ? 'Rastrear' : 'Seguir pedido'}
               </Text>
             </Pressable>
             <Pressable
@@ -1887,7 +1890,7 @@ export default function WebMenuScreen({
               style={({
                 pressed,
               }) => [
-                  styles.topActionSecondary,
+                  styles.topActionSecondary, windowWidth < 600 && { flexGrow: 1, paddingHorizontal: 6 },
                   pressed &&
                   styles.topActionPressed,
                 ]}
@@ -1897,7 +1900,7 @@ export default function WebMenuScreen({
                   styles.topActionSecondaryText
                 }
               >
-                💬 Sugerencias
+                Sugerencias
               </Text>
             </Pressable>
             <Pressable
@@ -1910,7 +1913,7 @@ export default function WebMenuScreen({
               style={({
                 pressed,
               }) => [
-                  styles.topActionSecondary,
+                  styles.topActionSecondary, windowWidth < 600 && { flexGrow: 1, paddingHorizontal: 6 },
                   pressed &&
                   styles.topActionPressed,
                   isMenuPdfDownloading && {
@@ -1925,7 +1928,7 @@ export default function WebMenuScreen({
               >
                 {isMenuPdfDownloading
                   ? '⏳ Generando menú'
-                  : '📄 Descargar menú'}
+                  : 'Menú PDF'}
               </Text>
             </Pressable>
           </View>
@@ -1948,17 +1951,8 @@ export default function WebMenuScreen({
                 styles.businessStatusMain
               }
             >
-              <Text
-                style={
-                  styles.businessStatusIcon
-                }
-              >
-                {isBusinessStatusLoading
-                  ? '⏳'
-                  : canCheckout
-                    ? '🟢'
-                    : '🔴'}
-              </Text>
+              <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor:
+                isBusinessStatusLoading ? businessTheme.textMuted : canCheckout ? businessTheme.success : businessTheme.danger }} />
               <View
                 style={
                   styles.businessStatusTextBox
@@ -1975,7 +1969,7 @@ export default function WebMenuScreen({
                   {isBusinessStatusLoading
                     ? 'Verificando horario'
                     : canCheckout
-                      ? 'Abierto · Estamos recibiendo pedidos'
+                      ? 'Abierto · Pide ahora'
                       : businessStatus?.webOrdersEnabled === false
                         ? 'Pedidos web pausados'
                         : businessStatus?.isOpen === true &&
@@ -2008,30 +2002,56 @@ export default function WebMenuScreen({
                 </Text>
               )}
           </View>
+          {extrasFailed && <>
+            <Text style={styles.stateText}>No se pudieron cargar todos los avisos y promociones.</Text>
+            <SupportNotice topic="las promociones del menú" />
+          </>}
+          {pdfFailed && <>
+            <Text style={styles.errorTitle}>No pudimos descargar el menú.</Text>
+            <SupportNotice topic="el menú en PDF" />
+          </>}
+          {(businessStatusError || fulfillmentAvailabilityError) && <SupportNotice topic="los horarios de entrega" />}
         </View>
         <WebBannerCarousel
           banners={
             carouselBanners
           }
         />
-        <View
-          style={
-            styles.categorySticky
-          }
-        >
+        <View style={[styles.categorySticky, { backgroundColor: businessTheme.background },
+          wideNavigation && { flexDirection: 'row', alignItems: 'center' }]}
+          onLayout={event => { stickyHeight.current = event.nativeEvent.layout.height; }}>
+          {!loading && !error && (
+            <View style={{ flexDirection: 'row', alignItems: 'center', marginLeft: 20, marginRight: wideNavigation ? 0 : 20, marginTop: wideNavigation ? 0 : 10,
+              width: wideNavigation ? 300 : undefined,
+              borderRadius: 16, backgroundColor: businessTheme.surfaceAlt, borderWidth: 1, borderColor: businessTheme.border }}>
+              <TextInput
+                accessibilityLabel="Buscar en todo el menú"
+                placeholder="Buscar en todo el menú"
+                placeholderTextColor={businessTheme.textMuted}
+                value={search} onChangeText={setSearch}
+                onFocus={() => menuScrollRef.current?.scrollTo({ y: Math.max(0, productSectionTopRef.current - stickyHeight.current), animated: true })}
+                style={{ flex: 1, minWidth: 0, paddingHorizontal: 16, minHeight: 46, color: businessTheme.text, fontSize: 16 }}
+              />
+              {search.length > 0 && <Pressable accessibilityRole="button" onPress={() => setSearch('')}>
+                <Text style={{ color: businessTheme.primary, fontWeight: '800', padding: 12 }}>Limpiar</Text>
+              </Pressable>}
+            </View>
+          )}
           {visibleCategories.length >
             0 && (
+              <View style={wideNavigation && { flex: 1, minWidth: 0 }}>
               <WebCategoryTabs
                 categories={
                   visibleCategories
                 }
                 selectedCategoryId={
-                  selectedCategoryId
+                  query ? '' : selectedCategoryId
                 }
                 onSelectCategory={
                   handleCategorySelect
                 }
               />
+              </View>
             )}
         </View>
         <View
@@ -2076,13 +2096,11 @@ export default function WebMenuScreen({
               >
                 Algo salió mal
               </Text>
-              <Text
-                style={
-                  styles.stateText
-                }
-              >
-                {error}
-              </Text>
+              <Text style={styles.stateText}>{error}</Text>
+              <SupportNotice topic="el menú" />
+              <Pressable onPress={() => void loadMenu(true)} accessibilityRole="button">
+                <Text style={{ color: businessTheme.primary, fontWeight: '800', padding: 14 }}>Volver a cargar</Text>
+              </Pressable>
             </View>
           ) : (
             <>
@@ -2092,12 +2110,10 @@ export default function WebMenuScreen({
                 }
               >
                 <Text
-                  style={
-                    styles.sectionTitle
-                  }
+                  style={[styles.sectionTitle, { flexShrink: 1 }, windowWidth < 420 && { fontSize: 22 }]}
                 >
                   {
-                    visibleCategories.find(
+                    query ? 'Resultados' : visibleCategories.find(
                       (category) =>
                         category.id ===
                         selectedCategoryId,
@@ -2106,9 +2122,7 @@ export default function WebMenuScreen({
                   }
                 </Text>
                 <Text
-                  style={
-                    styles.productCount
-                  }
+                  style={[styles.productCount, { flexShrink: 0 }]}
                 >
                   {
                     visibleProducts.length
@@ -2134,7 +2148,7 @@ export default function WebMenuScreen({
                       styles.stateText
                     }
                   >
-                    No hay productos disponibles en esta categoría.
+                    {query ? 'Sin coincidencias. Prueba con otro nombre o elige una categoría.' : 'No hay productos disponibles en esta categoría.'}
                   </Text>
                 </View>
               ) : (
@@ -2288,6 +2302,7 @@ export default function WebMenuScreen({
         }
       />
       <WebCartModal
+        availabilityError={!!businessStatusError || !!fulfillmentAvailabilityError}
         canCheckout={
           canCheckout
         }
@@ -2459,6 +2474,7 @@ export default function WebMenuScreen({
         }}
       />
       <WebOrderSuccessModal
+        addressSaveFailed={addressSaveFailed}
         visible={
           !!successfulOrderId
         }

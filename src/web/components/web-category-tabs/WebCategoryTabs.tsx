@@ -39,9 +39,7 @@ export default function WebCategoryTabs({
 
   return (
     <View
-      style={
-        styles.wrapper
-      }
+      style={[styles.wrapper, { backgroundColor: theme.background, borderBottomColor: theme.border }]}
     >
       <ScrollView
         horizontal
@@ -62,7 +60,7 @@ export default function WebCategoryTabs({
               selectedCategoryId;
 
             return (
-              <Pressable
+              <Pressable accessibilityRole="tab" accessibilityState={{ selected }}
                 key={
                   category.id
                 }
@@ -72,7 +70,7 @@ export default function WebCategoryTabs({
                   )
                 }
                 style={({ pressed }) => [
-                  styles.tab,
+                  styles.tab, { minHeight: 44, justifyContent: 'center', backgroundColor: theme.surface, borderColor: theme.border },
 
                   selected &&
                     styles.tabSelected,
@@ -85,8 +83,7 @@ export default function WebCategoryTabs({
                   style={[
                     styles.tabText,
 
-                    selected &&
-                      styles.tabTextSelected,
+                    { color: selected ? theme.onPrimary : theme.text },
                   ]}
                 >
                   {category.name}

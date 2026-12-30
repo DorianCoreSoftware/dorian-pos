@@ -38,6 +38,7 @@ const styles =
     },
 
     title: {
+      letterSpacing: -0.45,
       fontSize: 36,
       fontWeight: '900',
       marginTop: 4,
@@ -64,12 +65,13 @@ const styles =
 
     card: {
       borderWidth: 1,
-      borderRadius: 18,
+      borderRadius: 22,
       padding: 20,
       marginBottom: 16,
     },
 
     sectionTitle: {
+      letterSpacing: -0.45,
       fontSize: 20,
       fontWeight: '900',
     },
@@ -156,9 +158,9 @@ const styles =
     input: {
       minHeight: 48,
       borderWidth: 1,
-      borderRadius: 10,
+      borderRadius: 14,
       paddingHorizontal: 14,
-      fontSize: 15,
+      fontSize: 16,
     },
 
     helperText: {

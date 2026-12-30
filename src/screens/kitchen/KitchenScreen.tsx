@@ -1,20 +1,21 @@
+import {SplitOrderButton} from './SplitOrderButton';
+import {SplitOrderModal} from './SplitOrderModal';
+import {useAuth} from '../../context/AuthContext';
 import { withAlpha } from '../../theme/brandStyles';
 
 import { useBusiness } from '../../context/BusinessContext';
-
-import 'expo-sqlite/localStorage/install';
 
 import React, {
   useEffect,
   useState,
 } from 'react';
 
+import { Text, useAppZoom } from '../../context/AppZoom';
 import {
   Alert,
   FlatList,
   Modal,
   ScrollView,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -22,6 +23,7 @@ import {
 
 
 import {
+  getPendingOrders,
   cancelOrder,
   deliverOrder,
   markOrderReady,
@@ -74,16 +76,9 @@ import { getModifierDisplayText } from '../../Utils/modifierGroup';
 import { useCurrency } from '../../hooks/useCurrency';
 import { PaymentModal } from '../../components/payment-modal/PaymentModal';
 
-const KITCHEN_ZOOM_STORAGE_KEY =
-  'dorian:kitchen:zoom';
+import {KitchenCard} from './KitchenCard';
 
-const KITCHEN_ZOOM_LEVELS = [
-  1,
-  1.15,
-  1.3,
-  1.45,
-  1.6,
-] as const;
+const CardGap = () => <View style={{width: 12}} />;
 
 interface KitchenProps {
   pendingOrders:
@@ -229,116 +224,12 @@ export function KitchenScreen({
     setCombinedVerificationIndex,
   ] = useState<number | null>(null);
 
-  const [
-    kitchenZoom,
-    setKitchenZoom,
-  ] = useState(1);
-
-  const [
-    kitchenZoomLoaded,
-    setKitchenZoomLoaded,
-  ] = useState(false);
-
-  const zoomFont = (
-    size: number,
-  ): number =>
-    Math.round(size * kitchenZoom);
-
-  const kitchenZoomIndex =
-    KITCHEN_ZOOM_LEVELS.findIndex(
-      level =>
-        Math.abs(level - kitchenZoom) <
-        0.001,
-    );
-
-  const changeKitchenZoom = (
-    direction: -1 | 1,
-  ): void => {
-    const currentIndex =
-      kitchenZoomIndex >= 0
-        ? kitchenZoomIndex
-        : 0;
-
-    const nextIndex =
-      Math.max(
-        0,
-        Math.min(
-          KITCHEN_ZOOM_LEVELS.length - 1,
-          currentIndex + direction,
-        ),
-      );
-
-    setKitchenZoom(
-      KITCHEN_ZOOM_LEVELS[nextIndex],
-    );
-  };
-
-  useEffect(() => {
-    let active = true;
-
-    const restoreKitchenZoom =
-      async (): Promise<void> => {
-        try {
-          const storedZoom =
-            globalThis.localStorage
-              ?.getItem(
-                KITCHEN_ZOOM_STORAGE_KEY,
-              );
-
-          const parsedZoom =
-            Number(storedZoom);
-
-          if (
-            active &&
-            KITCHEN_ZOOM_LEVELS.some(
-              level =>
-                Math.abs(
-                  level - parsedZoom,
-                ) < 0.001,
-            )
-          ) {
-            setKitchenZoom(parsedZoom);
-          }
-        } catch (error) {
-          console.warn(
-            'No se pudo restaurar el zoom de Cocina:',
-            error,
-          );
-        } finally {
-          if (active) {
-            setKitchenZoomLoaded(true);
-          }
-        }
-      };
-
-    void restoreKitchenZoom();
-
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!kitchenZoomLoaded) {
-      return;
-    }
-
-    try {
-      globalThis.localStorage
-        ?.setItem(
-          KITCHEN_ZOOM_STORAGE_KEY,
-          String(kitchenZoom),
-        );
-    } catch (error) {
-      console.warn(
-        'No se pudo guardar el zoom de Cocina:',
-        error,
-      );
-    }
-  }, [
-    kitchenZoom,
-    kitchenZoomLoaded,
-  ]);
+  const {scale} = useAppZoom();
+  const [board, setBoard] = useState({width: 0, height: 0});
+  const columns = Math.max(1, Math.floor((board.width + 12) / (330 * Math.max(1, scale))));
+  // Leave the edge of the next ticket visible when the queue overflows.
+  const peek = pendingOrders.length > columns ? 24 : 0;
+  const cardWidth = Math.floor((board.width + 12 - peek) / columns) - 12;
 
   useEffect(() => {
     let active = true;
@@ -439,6 +330,32 @@ export function KitchenScreen({
       }),
     );
   };
+
+  const {user} = useAuth();
+  const [splitOrder, setSplitOrder] = useState<KitchenOrder | null>(null);
+
+  function splitRestriction(order: KitchenOrder) {
+    if (editingOrderId === order.id) return 'Termina la edición antes de dividir.';
+    if (order.status === 'on_the_way') return 'El pedido ya está en camino.';
+    const financial = financialByOrderId[order.id];
+    if (financial && (financial.paidTotal > 0 || financial.movements?.length)) {
+      return 'Este pedido ya tiene movimientos de pago.';
+    }
+    if (order.order_items.some(line => line.reward_source)) return 'El pedido incluye un premio o canje.';
+    return '';
+  }
+
+  async function afterSplit(source: KitchenOrder, newId: string) {
+    setSplitOrder(null);
+    const message = 'Original #' + getOrderTrackingCode(source.id) + ' · Nuevo #' + getOrderTrackingCode(newId);
+    try {
+      const orders = await getPendingOrders();
+      setPendingOrders(orders);
+      Alert.alert('Pedido dividido', message);
+    } catch {
+      Alert.alert('Pedido dividido', message + '\nActualiza Cocina para ver ambos pedidos.');
+    }
+  }
 
   const isOrderEligibleForCombinedPayment = (
     order: KitchenOrder,
@@ -1813,7 +1730,7 @@ export function KitchenScreen({
               color:
                 '#FFFFFF',
 
-              fontSize: zoomFont(13),
+              fontSize: 13,
 
               fontWeight:
                 '600',
@@ -1841,7 +1758,7 @@ export function KitchenScreen({
                 component.cooking_method === 'air_fryer'
                   ? businessTheme.primary
                   : '#BBBBBB',
-              fontSize: zoomFont(12),
+              fontSize: 12,
               fontWeight: '700',
               paddingLeft: 12,
               marginTop: 3,
@@ -1863,7 +1780,7 @@ export function KitchenScreen({
                 color:
                   businessTheme.primary,
 
-                fontSize: zoomFont(12),
+                fontSize: 12,
 
                 fontWeight:
                   '600',
@@ -1885,7 +1802,7 @@ export function KitchenScreen({
           <Text
             style={{
               ...styles.notesText,
-              fontSize: zoomFont(13),
+              fontSize: 13,
 
               paddingLeft:
                 12,
@@ -1961,7 +1878,7 @@ export function KitchenScreen({
               style={[
                 styles.itemText,
                 {
-                  fontSize: zoomFont(15),
+                  fontSize: 15,
                   textDecorationLine:
                     'underline',
 
@@ -1989,10 +1906,10 @@ export function KitchenScreen({
                 line.cooking_method === 'air_fryer'
                   ? businessTheme.primary
                   : '#BBBBBB',
-              fontSize: zoomFont(12),
+              fontSize: 12,
               fontWeight: '800',
               marginTop: 4,
-              paddingLeft: 44,
+              paddingLeft: 12,
             }}
           >
             {line.cooking_method === 'air_fryer'
@@ -2024,7 +1941,7 @@ export function KitchenScreen({
                       color:
                         businessTheme.primary,
 
-                      fontSize: zoomFont(13),
+                      fontSize: 13,
 
                       fontWeight:
                         '600',
@@ -2048,7 +1965,7 @@ export function KitchenScreen({
             <Text
               style={{
                 color: '#AFAFAF',
-                fontSize: zoomFont(11),
+                fontSize: 11,
                 fontWeight: '800',
                 marginBottom: 3,
               }}
@@ -2063,7 +1980,7 @@ export function KitchenScreen({
                   color: check.isSelected
                     ? '#A5D6A7'
                     : '#FF9B9B',
-                  fontSize: zoomFont(13),
+                  fontSize: 13,
                   fontWeight: '700',
                 }}
               >
@@ -2089,7 +2006,7 @@ export function KitchenScreen({
                   color:
                     '#AFAFAF',
 
-                  fontSize: zoomFont(12),
+                  fontSize: 12,
 
                   fontWeight:
                     '700',
@@ -2114,7 +2031,7 @@ export function KitchenScreen({
           <Text
             style={[
               styles.notesText,
-              { fontSize: zoomFont(13) },
+              { fontSize: 13 },
             ]}
           >
             ⚠️{' '}
@@ -2164,7 +2081,7 @@ export function KitchenScreen({
               businessTheme.primary,
             fontWeight:
               'bold',
-            fontSize: zoomFont(13),
+            fontSize: 13,
             marginBottom:
               6,
           }}
@@ -2177,7 +2094,7 @@ export function KitchenScreen({
             style={{
               color:
                 '#FFF',
-              fontSize: zoomFont(14),
+              fontSize: 14,
               marginBottom:
                 2,
             }}
@@ -2194,7 +2111,7 @@ export function KitchenScreen({
             style={{
               color:
                 '#FFF',
-              fontSize: zoomFont(14),
+              fontSize: 14,
             }}
           >
             📞{' '}
@@ -2249,7 +2166,7 @@ export function KitchenScreen({
               fontWeight:
                 'bold',
 
-              fontSize: zoomFont(16),
+              fontSize: 16,
 
               marginBottom:
                 8,
@@ -2278,7 +2195,7 @@ export function KitchenScreen({
             style={{
               color:
                 '#FFF',
-              fontSize: zoomFont(14),
+              fontSize: 14,
 
               marginBottom:
                 8,
@@ -2292,7 +2209,7 @@ export function KitchenScreen({
             style={{
               color:
                 '#FFF',
-              fontSize: zoomFont(14),
+              fontSize: 14,
             }}
           >
             📍{' '}
@@ -2311,7 +2228,7 @@ export function KitchenScreen({
             style={{
               color:
                 '#FFF',
-              fontSize: zoomFont(14),
+              fontSize: 14,
 
               marginBottom:
                 8,
@@ -2331,7 +2248,7 @@ export function KitchenScreen({
               style={{
                 color:
                   '#FFD54F',
-                fontSize: zoomFont(14),
+                fontSize: 14,
               }}
             >
               🚩{' '}
@@ -2395,7 +2312,7 @@ export function KitchenScreen({
               color:
                 '#81C784',
 
-              fontSize: zoomFont(11),
+              fontSize: 11,
 
               fontWeight:
                 '800',
@@ -2409,7 +2326,7 @@ export function KitchenScreen({
               color:
                 '#FFFFFF',
 
-              fontSize: zoomFont(13),
+              fontSize: 13,
 
               fontWeight:
                 '700',
@@ -2429,19 +2346,175 @@ export function KitchenScreen({
   }: {
     item: KitchenOrder;
   }) => (
-    <View
-      style={[
-        styles.orderCard,
-        {
-          minWidth: 0,
-        },
-        combinePaymentMode && selectedCombinedOrderIds.has(item.id)
-          ? {
-              borderWidth: 2,
-              borderColor: businessTheme.primary,
+    <KitchenCard
+      width={cardWidth}
+      height={board.height}
+      selected={combinePaymentMode && selectedCombinedOrderIds.has(item.id)}
+      code={getOrderTrackingCode(item.id)}
+      status={getOrderStatusLabel(item)}
+      order={item}
+      total={formatCurrency(Number(item.total))}
+      payment={financialByOrderId[item.id]?.status}
+      action={(
+        <TouchableOpacity
+          style={[
+            styles.deliverButton,
+            styles.primaryStatusButton,
+            {minHeight: 44, paddingVertical: 8},
+          ]}
+
+          onPress={() => {
+            if (
+              item.status ===
+              'ready' ||
+              item.status ===
+              'on_the_way'
+            ) {
+              handleRequestFinalization(
+                item,
+              );
+
+              return;
             }
-          : null,
-      ]}
+
+            void handleAdvanceOrderStatus(
+              item,
+            );
+          }}
+        >
+          <Text
+            style={[styles.deliverButtonText, { color: businessTheme.onPrimary, fontSize: 14 }]}
+          >
+            {getPrimaryActionLabel(
+              item,
+            )}
+          </Text>
+        </TouchableOpacity>
+      )}
+      renderDetails={() => (
+        <>
+          {renderCustomerDetails(item)}
+          {renderDeliveryDetails(item)}
+          {renderDriverDetails(item)}
+          {financialByOrderId[item.id] ? (
+            <View
+              style={{
+                marginTop: 8,
+                padding: 11,
+                borderRadius: 13,
+                borderWidth: 1,
+                borderColor: '#363636',
+                backgroundColor: '#222222',
+              }}
+            >
+              <Text style={{ color: '#D0D0D0', fontSize: 12, fontWeight: '700' }}>
+                Total {formatCurrency(financialByOrderId[item.id].orderTotal)} · Pagado {formatCurrency(financialByOrderId[item.id].paidTotal)}
+              </Text>
+              {financialByOrderId[item.id].balanceDue > 0 ? (
+                <Text style={{ color: '#FFB74D', fontSize: 13, fontWeight: '900', marginTop: 3 }}>
+                  Saldo pendiente {formatCurrency(financialByOrderId[item.id].balanceDue)}
+                </Text>
+              ) : null}
+              {financialByOrderId[item.id].creditDue > 0 ? (
+                <TouchableOpacity
+                  onPress={() =>
+                    handleResolveCredit(
+                      item,
+                      financialByOrderId[item.id],
+                    )
+                  }
+                >
+                  <Text style={{ color: '#EF9A9A', fontSize: 13, fontWeight: '900', marginTop: 3, textDecorationLine: 'underline' }}>
+                    Saldo a favor {formatCurrency(financialByOrderId[item.id].creditDue)} · Resolver
+                  </Text>
+                </TouchableOpacity>
+              ) : null}
+            </View>
+          ) : null}
+          {!combinePaymentMode && user && ['seller', 'operator', 'admin'].includes(user.role) && (
+            <SplitOrderButton order={item} localReason={splitRestriction(item)}
+              onPress={() => setSplitOrder(item)} />
+          )}
+          {(financialByOrderId[item.id]?.balanceDue ?? Number(item.total)) > 0 &&
+          item.status !== 'ready' &&
+          item.status !== 'on_the_way' ? (
+            <TouchableOpacity
+              style={
+                styles.advancePaymentLink
+              }
+              onPress={() => {
+                void handleOpenPayment(
+                  item,
+                  'advance',
+                );
+              }}
+            >
+              <Text
+                style={[styles.advancePaymentLinkText, { fontSize: 13 }]}
+              >
+                ¿Pago anticipado?
+              </Text>
+            </TouchableOpacity>
+          ) : null}
+          <View style={[styles.secondaryActionsRow,
+            (scale >= 1.3 || cardWidth < 320) && {flexDirection: 'column'}]}>
+            <TouchableOpacity
+              style={[styles.editOrderButton, (scale >= 1.3 || cardWidth < 320) && {flex: 0}]}
+              onPress={() =>
+                handleEditOrder(
+                  item,
+                )
+              }
+            >
+              <Text
+                style={[styles.editOrderButtonText, { fontSize: 13 }]}
+              >
+                Editar
+              </Text>
+            </TouchableOpacity>
+
+            {item.fulfillmentType ===
+              'delivery' &&
+            (
+              item.status ===
+                'ready' ||
+              item.status ===
+                'on_the_way'
+            ) ? (
+              <TouchableOpacity
+                style={[styles.editOrderButton, (scale >= 1.3 || cardWidth < 320) && {flex: 0}]}
+                onPress={() => {
+                  void handlePrintDeliveryDispatchTicket(
+                    item,
+                    true,
+                  );
+                }}
+              >
+                <Text
+                  style={[styles.editOrderButtonText, { fontSize: 13 }]}
+                >
+                  Reimprimir reparto
+                </Text>
+              </TouchableOpacity>
+            ) : null}
+
+            <TouchableOpacity
+              style={[styles.cancelOrderButton, (scale >= 1.3 || cardWidth < 320) && {flex: 0}]}
+              onPress={() =>
+                handleCancelOrderPrompt(
+                  item.id,
+                )
+              }
+            >
+              <Text
+                style={[styles.cancelOrderButtonText, { fontSize: 13 }]}
+              >
+                Cancelar pedido
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </>
+      )}
     >
       {combinePaymentMode ? (
         <TouchableOpacity
@@ -2470,7 +2543,7 @@ export function KitchenScreen({
               color: selectedCombinedOrderIds.has(item.id)
                 ? businessTheme.primary
                 : '#D0D0D0',
-              fontSize: zoomFont(13),
+              fontSize: 13,
               fontWeight: '900',
             }}
           >
@@ -2478,351 +2551,10 @@ export function KitchenScreen({
           </Text>
         </TouchableOpacity>
       ) : null}
-
-      <View style={styles.cardHeader}>
-        <Text style={[styles.orderId, { fontSize: zoomFont(18) }]}>
-          Pedido #
-          {getOrderTrackingCode(
-            item.id,
-          )}
-        </Text>
-
-        <Text style={[styles.orderTotal, { fontSize: zoomFont(16) }]}>
-          {formatCurrency(
-            Number(
-              item.total,
-            ),
-          )}
-          {financialByOrderId[item.id]?.status === 'paid' ? (
-            <Text style={[styles.orderPaidText, { fontSize: zoomFont(13) }]}>
-              {' '}(Pagado)
-            </Text>
-          ) : financialByOrderId[item.id]?.status === 'partial' ? (
-            <Text style={{ color: '#FFB74D', fontSize: zoomFont(12), fontWeight: '800' }}>
-              {' '}(Saldo {formatCurrency(financialByOrderId[item.id].balanceDue)})
-            </Text>
-          ) : financialByOrderId[item.id]?.status === 'credit' ? (
-            <Text style={{ color: '#EF9A9A', fontSize: zoomFont(12), fontWeight: '800' }}>
-              {' '}(A favor {formatCurrency(financialByOrderId[item.id].creditDue)})
-            </Text>
-          ) : null}
-        </Text>
+      <View style={styles.itemsContainer}>
+        {item.order_items.map(renderOrderItem)}
       </View>
-
-      <View
-        style={{
-          alignSelf: 'flex-start',
-
-          backgroundColor:
-            item.orderSource ===
-              'web'
-              ? withAlpha(businessTheme.primary, 0.12)
-              : '#262626',
-
-          borderWidth: 1,
-
-          borderColor:
-            item.orderSource ===
-              'web'
-              ? businessTheme.primary
-              : '#454545',
-
-          borderRadius: 999,
-
-          paddingHorizontal: 10,
-          paddingVertical: 5,
-
-          marginTop: 8,
-          marginBottom: 4,
-        }}
-      >
-        <Text
-          style={{
-            color:
-              item.orderSource ===
-                'web'
-                ? businessTheme.primary
-                : '#D0D0D0',
-
-            fontSize: zoomFont(12),
-            fontWeight: '800',
-          }}
-        >
-          {item.orderSource ===
-            'web'
-            ? '🌐 WEB'
-            : '🧾 POS'}
-          {' · '}
-          {item.fulfillmentType ===
-            'delivery'
-            ? 'DOMICILIO'
-            : 'RECOGER'}
-        </Text>
-      </View>
-
-      {item.orderSource === 'web' && item.requestedPaymentMethod ? (
-        <View
-          style={{
-            alignSelf: 'flex-start',
-            backgroundColor: item.requestedPaymentMethod === 'transfer' ? '#182C20' : '#202020',
-            borderWidth: 1,
-            borderColor: item.requestedPaymentMethod === 'transfer' ? '#4CAF50' : '#666',
-            borderRadius: 999,
-            paddingHorizontal: 10,
-            paddingVertical: 5,
-            marginTop: 4,
-            marginBottom: 2,
-          }}
-        >
-          <Text style={{ color: item.requestedPaymentMethod === 'transfer' ? '#81C784' : '#D0D0D0', fontSize: zoomFont(11), fontWeight: '900' }}>
-            PAGO SOLICITADO · {item.requestedPaymentMethod === 'transfer' ? 'TRANSFERENCIA' : 'AL RECIBIR'}
-          </Text>
-        </View>
-      ) : null}
-
-      <View
-        style={{
-          alignSelf: 'flex-start',
-          backgroundColor: '#202020',
-          borderWidth: 1,
-          borderColor: '#666',
-          borderRadius: 999,
-          paddingHorizontal: 10,
-          paddingVertical: 5,
-          marginTop: 4,
-          marginBottom: 6,
-        }}
-      >
-        <Text
-          style={{
-            color: '#FFFFFF',
-            fontSize: zoomFont(12),
-            fontWeight: '800',
-          }}
-        >
-          ESTADO ·{' '}
-          {getOrderStatusLabel(
-            item,
-          )}
-        </Text>
-      </View>
-
-      {renderDriverDetails(
-        item,
-      )}
-
-      <Text style={[styles.timeText, { fontSize: zoomFont(13) }]}>
-        Ingresó:{' '}
-        {new Date(
-          item.created_at,
-        ).toLocaleTimeString(
-          [],
-          {
-            hour: '2-digit',
-            minute: '2-digit',
-          },
-        )}
-      </Text>
-
-      <ScrollView
-        style={{
-          flex: 1,
-          minHeight: 0,
-          flexShrink: 1,
-        }}
-        contentContainerStyle={{
-          paddingBottom: 12,
-          flexGrow: 0,
-        }}
-        showsVerticalScrollIndicator
-        nestedScrollEnabled
-        keyboardShouldPersistTaps="handled"
-      >
-        {renderCustomerDetails(
-          item,
-        )}
-
-        {renderDeliveryDetails(
-          item,
-        )}
-
-        <View
-          style={
-            styles.itemsContainer
-          }
-        >
-          {item.order_items.map(
-            renderOrderItem,
-          )}
-        </View>
-      </ScrollView>
-
-      {financialByOrderId[item.id] ? (
-        <View
-          style={{
-            marginTop: 8,
-            padding: 11,
-            borderRadius: 13,
-            borderWidth: 1,
-            borderColor: '#363636',
-            backgroundColor: '#222222',
-          }}
-        >
-          <Text style={{ color: '#D0D0D0', fontSize: zoomFont(12), fontWeight: '700' }}>
-            Total {formatCurrency(financialByOrderId[item.id].orderTotal)} · Pagado {formatCurrency(financialByOrderId[item.id].paidTotal)}
-          </Text>
-          {financialByOrderId[item.id].balanceDue > 0 ? (
-            <Text style={{ color: '#FFB74D', fontSize: zoomFont(13), fontWeight: '900', marginTop: 3 }}>
-              Saldo pendiente {formatCurrency(financialByOrderId[item.id].balanceDue)}
-            </Text>
-          ) : null}
-          {financialByOrderId[item.id].creditDue > 0 ? (
-            <TouchableOpacity
-              onPress={() =>
-                handleResolveCredit(
-                  item,
-                  financialByOrderId[item.id],
-                )
-              }
-            >
-              <Text style={{ color: '#EF9A9A', fontSize: zoomFont(13), fontWeight: '900', marginTop: 3, textDecorationLine: 'underline' }}>
-                Saldo a favor {formatCurrency(financialByOrderId[item.id].creditDue)} · Resolver
-              </Text>
-            </TouchableOpacity>
-          ) : null}
-        </View>
-      ) : null}
-
-      <View
-        style={
-          styles.actionBlock
-        }
-      >
-        {(financialByOrderId[item.id]?.balanceDue ?? Number(item.total)) > 0 &&
-        item.status !== 'ready' &&
-        item.status !== 'on_the_way' ? (
-          <TouchableOpacity
-            style={
-              styles.advancePaymentLink
-            }
-            onPress={() => {
-              void handleOpenPayment(
-                item,
-                'advance',
-              );
-            }}
-          >
-            <Text
-              style={[styles.advancePaymentLinkText, { fontSize: zoomFont(13) }]}
-            >
-              ¿Pago anticipado?
-            </Text>
-          </TouchableOpacity>
-        ) : null}
-
-        <TouchableOpacity
-          style={[
-            styles.deliverButton,
-            styles.primaryStatusButton,
-
-          ]}
-
-          onPress={() => {
-            if (
-              item.status ===
-              'ready' ||
-              item.status ===
-              'on_the_way'
-            ) {
-              handleRequestFinalization(
-                item,
-              );
-
-              return;
-            }
-
-            void handleAdvanceOrderStatus(
-              item,
-            );
-          }}
-        >
-          <Text
-            style={[styles.deliverButtonText, { fontSize: zoomFont(14) }]}
-          >
-            {getPrimaryActionLabel(
-              item,
-            )}
-          </Text>
-        </TouchableOpacity>
-
-        <View
-          style={
-            styles.secondaryActionsRow
-          }
-        >
-          <TouchableOpacity
-            style={
-              styles.editOrderButton
-            }
-            onPress={() =>
-              handleEditOrder(
-                item,
-              )
-            }
-          >
-            <Text
-              style={[styles.editOrderButtonText, { fontSize: zoomFont(13) }]}
-            >
-              Editar
-            </Text>
-          </TouchableOpacity>
-
-          {item.fulfillmentType ===
-            'delivery' &&
-          (
-            item.status ===
-              'ready' ||
-            item.status ===
-              'on_the_way'
-          ) ? (
-            <TouchableOpacity
-              style={
-                styles.editOrderButton
-              }
-              onPress={() => {
-                void handlePrintDeliveryDispatchTicket(
-                  item,
-                  true,
-                );
-              }}
-            >
-              <Text
-                style={[styles.editOrderButtonText, { fontSize: zoomFont(13) }]}
-              >
-                Reimprimir reparto
-              </Text>
-            </TouchableOpacity>
-          ) : null}
-
-          <TouchableOpacity
-            style={
-              styles.cancelOrderButton
-            }
-            onPress={() =>
-              handleCancelOrderPrompt(
-                item.id,
-              )
-            }
-          >
-            <Text
-              style={[styles.cancelOrderButtonText, { fontSize: zoomFont(13) }]}
-            >
-              Cancelar pedido
-            </Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-    </View>
+    </KitchenCard>
   );
 
   if (
@@ -2853,107 +2585,27 @@ export function KitchenScreen({
         styles.kitchenContainer
       }
     >
-      <View
-        style={{
-          marginTop: 10,
-          marginHorizontal: 4,
-          paddingHorizontal: 14,
-          paddingTop: 13,
-          paddingBottom: combinePaymentMode ? 10 : 12,
-          gap: 10,
-          borderWidth: 1,
-          borderColor: '#2D2D2D',
-          borderRadius: 18,
-          backgroundColor: '#181818',
-        }}
-      >
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: 10,
-          }}
-        >
-          <View>
-            <Text
-              style={{
-                color: '#FFFFFF',
-                fontSize: 14,
-                fontWeight: '900',
-                letterSpacing: 0.2,
-              }}
-            >
-              Vista de Cocina
+      <View style={{paddingVertical: 6}}>
+        {!combinePaymentMode ? (
+          <View style={{flexDirection: 'row', alignItems: 'center', gap: 8}}>
+            <Text style={{flex: 1, color: '#DDD', fontSize: 14, fontWeight: '800'}}>
+              {pendingOrders.length} {pendingOrders.length === 1 ? 'pedido' : 'pedidos'}
             </Text>
-            <Text
-              style={{
-                color: '#777777',
-                fontSize: 10,
-                fontWeight: '700',
-                marginTop: 3,
-              }}
-            >
-              Tamaño de órdenes y textos
-            </Text>
-          </View>
-
-          <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              borderWidth: 1,
-              borderColor: '#3B3B3B',
-              borderRadius: 13,
-              overflow: 'hidden',
-              backgroundColor: '#232323',
-            }}
-          >
             <TouchableOpacity
-              accessibilityRole="button"
-              accessibilityLabel="Reducir tamaño de Cocina"
-              disabled={kitchenZoomIndex <= 0}
-              onPress={() =>
-                changeKitchenZoom(-1)
-              }
-              style={{
-                minWidth: 46,
-                minHeight: 42,
-                alignItems: 'center',
-                justifyContent: 'center',
-                opacity:
-                  kitchenZoomIndex <= 0
-                    ? 0.35
-                    : 1,
+              onPress={() => {
+                setCombinePaymentMode(true);
+                setSelectedCombinedOrderIds(new Set());
               }}
-            >
-              <Text
-                style={{
-                  color: '#FFFFFF',
-                  fontSize: 17,
-                  fontWeight: '900',
-                }}
-              >
-                A−
-              </Text>
-            </TouchableOpacity>
-
-            <View
               style={{
-                minWidth: 68,
+                alignSelf: 'flex-start',
                 minHeight: 42,
-                paddingHorizontal: 8,
+                paddingHorizontal: 15,
+                borderRadius: 12,
+                borderWidth: 1,
+                borderColor: businessTheme.primary,
+                backgroundColor: withAlpha(businessTheme.primary, 0.08),
                 alignItems: 'center',
                 justifyContent: 'center',
-                borderLeftWidth: 1,
-                borderRightWidth: 1,
-                borderColor: '#555555',
-                backgroundColor:
-                  withAlpha(
-                    businessTheme.primary,
-                    0.12,
-                  ),
               }}
             >
               <Text
@@ -2963,195 +2615,51 @@ export function KitchenScreen({
                   fontWeight: '900',
                 }}
               >
-                {Math.round(kitchenZoom * 100)}%
-              </Text>
-            </View>
-
-            <TouchableOpacity
-              accessibilityRole="button"
-              accessibilityLabel="Aumentar tamaño de Cocina"
-              disabled={
-                kitchenZoomIndex >=
-                KITCHEN_ZOOM_LEVELS.length - 1
-              }
-              onPress={() =>
-                changeKitchenZoom(1)
-              }
-              style={{
-                minWidth: 46,
-                minHeight: 42,
-                alignItems: 'center',
-                justifyContent: 'center',
-                opacity:
-                  kitchenZoomIndex >=
-                  KITCHEN_ZOOM_LEVELS.length - 1
-                    ? 0.35
-                    : 1,
-              }}
-            >
-              <Text
-                style={{
-                  color: '#FFFFFF',
-                  fontSize: 17,
-                  fontWeight: '900',
-                }}
-              >
-                A+
+                🔗 Combinar cobro
               </Text>
             </TouchableOpacity>
           </View>
-        </View>
-
-        {!combinePaymentMode ? (
-          <TouchableOpacity
-            onPress={() => {
-              setCombinePaymentMode(true);
-              setSelectedCombinedOrderIds(new Set());
-            }}
-            style={{
-              alignSelf: 'flex-start',
-              minHeight: 42,
-              paddingHorizontal: 15,
-              borderRadius: 12,
-              borderWidth: 1,
-              borderColor: businessTheme.primary,
-              backgroundColor: withAlpha(businessTheme.primary, 0.08),
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Text
-              style={{
-                color: businessTheme.primary,
-                fontSize: zoomFont(13),
-                fontWeight: '900',
-              }}
-            >
-              🔗 Combinar cobro
-            </Text>
-          </TouchableOpacity>
         ) : (
-          <View
-            style={{
-              borderWidth: 1,
-              borderColor: withAlpha(businessTheme.primary, 0.55),
-              borderRadius: 15,
-              backgroundColor: withAlpha(businessTheme.primary, 0.07),
-              padding: 13,
-              gap: 9,
-            }}
-          >
-            <Text
-              style={{
-                color: '#FFFFFF',
-                fontSize: zoomFont(14),
-                fontWeight: '900',
-              }}
-            >
-              Combinar cobro · {selectedCombinedOrders.length} pedido(s)
-            </Text>
-
-            <Text
-              style={{
-                color: '#D0D0D0',
-                fontSize: zoomFont(12),
-                lineHeight: zoomFont(17),
-              }}
-            >
-              Selecciona pedidos listos. Cada uno conservará su folio e historial, pero el cliente hará un solo pago.
-            </Text>
-
-            {selectedCombinedOrders.length > 0 ? (
-              <Text
-                style={{
-                  color: businessTheme.primary,
-                  fontSize: zoomFont(16),
-                  fontWeight: '900',
-                }}
-              >
-                Total conjunto: {formatCurrency(selectedCombinedTotal)}
+          <View style={{flexDirection: 'row', alignItems: 'center', gap: 8}}>
+            <TouchableOpacity
+              disabled={selectedCombinedOrders.length < 2}
+              onPress={handleOpenCombinedPayment}
+              style={[styles.deliverButton, {opacity: selectedCombinedOrders.length < 2 ? 0.55 : 1}]}>
+              <Text style={{color: businessTheme.onPrimary, fontSize: 13, fontWeight: '900'}}>
+                {selectedCombinedOrders.length < 2 ? 'Elige al menos 2 listos' :
+                  `Cobrar ${selectedCombinedOrders.length} · ${formatCurrency(selectedCombinedTotal)}`}
               </Text>
-            ) : null}
-
-            <View
-              style={{
-                flexDirection: 'row',
-                flexWrap: 'wrap',
-                gap: 8,
-              }}
-            >
-              <TouchableOpacity
-                disabled={selectedCombinedOrders.length < 2}
-                onPress={handleOpenCombinedPayment}
-                style={{
-                  minHeight: 42,
-                  paddingHorizontal: 16,
-                  borderRadius: 9,
-                  backgroundColor: businessTheme.primary,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  opacity: selectedCombinedOrders.length < 2 ? 0.4 : 1,
-                }}
-              >
-                <Text
-                  style={{
-                    color: businessTheme.onPrimary,
-                    fontSize: zoomFont(13),
-                    fontWeight: '900',
-                  }}
-                >
-                  Cobrar seleccionados
-                </Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                onPress={resetCombinedPayment}
-                style={{
-                  minHeight: 42,
-                  paddingHorizontal: 14,
-                  borderRadius: 9,
-                  borderWidth: 1,
-                  borderColor: '#666666',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <Text
-                  style={{
-                    color: '#D0D0D0',
-                    fontSize: zoomFont(13),
-                    fontWeight: '800',
-                  }}
-                >
-                  Cancelar
-                </Text>
-              </TouchableOpacity>
-            </View>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={resetCombinedPayment} style={{padding: 10}}>
+              <Text style={{color: '#DDD', fontSize: 13, fontWeight: '800'}}>Cancelar</Text>
+            </TouchableOpacity>
           </View>
         )}
       </View>
+      <View style={{flex: 1, minHeight: 0}} onLayout={({nativeEvent: {layout}}) => {
+        const width = Math.floor(layout.width);
+        const height = Math.floor(layout.height);
+        setBoard(prev => prev.width === width && prev.height === height ? prev : {width, height});
+      }}>
+        {cardWidth > 0 && board.height > 0 && (
+          <FlatList
+            data={pendingOrders}
+            keyExtractor={item => item.id}
+            horizontal
+            style={{flex: 1}}
+            snapToInterval={cardWidth + 12}
+            decelerationRate="fast"
+            contentContainerStyle={{paddingRight: peek}}
+            ItemSeparatorComponent={CardGap}
+            renderItem={renderOrder}
+          />
+        )}
+      </View>
 
-      <FlatList
-        data={
-          pendingOrders
-        }
-        keyExtractor={(
-          item,
-        ) =>
-          item.id
-        }
-        horizontal
-        contentContainerStyle={{
-          paddingHorizontal:
-            10,
-
-          paddingVertical:
-            14,
-        }}
-        renderItem={
-          renderOrder
-        }
-      />
+      {splitOrder && (
+        <SplitOrderModal order={splitOrder} onClose={() => setSplitOrder(null)}
+          onSplit={newId => {void afterSplit(splitOrder, newId);}} />
+      )}
 
       <Modal
         visible={
@@ -3231,7 +2739,7 @@ export function KitchenScreen({
                 style={{
                   color:
                     '#FFFFFF',
-                  fontSize: zoomFont(22),
+                  fontSize: 22,
                   fontWeight:
                     '900',
                   paddingRight:
@@ -3270,7 +2778,7 @@ export function KitchenScreen({
                   style={{
                     color:
                       '#FFFFFF',
-                    fontSize: zoomFont(22),
+                    fontSize: 22,
                     fontWeight:
                       '700',
                   }}
@@ -3297,7 +2805,7 @@ export function KitchenScreen({
                 style={{
                   color:
                     businessTheme.primary,
-                  fontSize: zoomFont(12),
+                  fontSize: 12,
                   fontWeight:
                     '900',
                   letterSpacing:
@@ -3317,8 +2825,8 @@ export function KitchenScreen({
                       ?.description
                       ? '#F2F2F2'
                       : '#A5A5A5',
-                  fontSize: zoomFont(16),
-                  lineHeight: zoomFont(24),
+                  fontSize: 16,
+                  lineHeight: 24,
                 }}
               >
                 {productInfo
@@ -3360,7 +2868,7 @@ export function KitchenScreen({
                   style={{
                     color:
                       businessTheme.onPrimary,
-                    fontSize: zoomFont(15),
+                    fontSize: 15,
                     fontWeight:
                       '900',
                   }}
@@ -3411,14 +2919,14 @@ export function KitchenScreen({
             }}
           >
             <View style={{ padding: 18, borderBottomWidth: 1, borderBottomColor: '#353535' }}>
-              <Text style={{ color: '#FFF', fontSize: zoomFont(21), fontWeight: '900' }}>
+              <Text style={{ color: '#FFF', fontSize: 21, fontWeight: '900' }}>
                 {verificationAction === 'ready_for_delivery'
                   ? 'Verificar antes de enviar a reparto'
                   : verificationAction === 'combined'
                     ? `Verificar ticket ${(combinedVerificationIndex ?? 0) + 1} de ${combinedVerificationOrderIds.length}`
                     : 'Verificar pedido'}
               </Text>
-              <Text style={{ color: '#FFB74D', fontSize: zoomFont(13), fontWeight: '700', marginTop: 6, lineHeight: zoomFont(19) }}>
+              <Text style={{ color: '#FFB74D', fontSize: 13, fontWeight: '700', marginTop: 6, lineHeight: 19 }}>
                 {verificationAction === 'ready_for_delivery'
                   ? 'Asegúrate de que todos los productos estén listos antes de marcar el pedido listo para reparto.'
                   : verificationAction === 'combined'
@@ -3458,10 +2966,10 @@ export function KitchenScreen({
                       }}
                     >
                       {checked ? (
-                        <Text style={{ color: businessTheme.onPrimary, fontSize: zoomFont(17), fontWeight: '900' }}>✓</Text>
+                        <Text style={{ color: businessTheme.onPrimary, fontSize: 17, fontWeight: '900' }}>✓</Text>
                       ) : null}
                     </View>
-                    <Text style={{ flex: 1, color: '#FFF', fontSize: zoomFont(15), fontWeight: '800' }}>
+                    <Text style={{ flex: 1, color: '#FFF', fontSize: 15, fontWeight: '800' }}>
                       {line.quantity}x {line.products?.name ?? 'Producto'}
                     </Text>
                   </TouchableOpacity>
@@ -3493,7 +3001,7 @@ export function KitchenScreen({
                       : 1,
                 }}
               >
-                <Text style={{ color: businessTheme.onPrimary, fontSize: zoomFont(15), fontWeight: '900' }}>
+                <Text style={{ color: businessTheme.onPrimary, fontSize: 15, fontWeight: '900' }}>
                   {isSavingVerification
                     ? 'Guardando…'
                     : verificationAction === 'combined' &&
@@ -3518,7 +3026,7 @@ export function KitchenScreen({
                 }}
                 style={{ minHeight: 44, alignItems: 'center', justifyContent: 'center' }}
               >
-                <Text style={{ color: '#BDBDBD', fontSize: zoomFont(14), fontWeight: '800' }}>Cancelar</Text>
+                <Text style={{ color: '#BDBDBD', fontSize: 14, fontWeight: '800' }}>Cancelar</Text>
               </TouchableOpacity>
             </View>
           </View>
