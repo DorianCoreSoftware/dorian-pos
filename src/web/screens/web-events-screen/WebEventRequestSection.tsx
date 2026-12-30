@@ -16,6 +16,7 @@ import {
 import styles from './WebEventRequestSection.styles';
 
 interface Props {
+  onLock: (locked: boolean) => void;
   eventTypeId: string | null;
   packageId: string | null;
   eventDate: string;
@@ -44,6 +45,7 @@ function formatMoney(
 }
 
 export default function WebEventRequestSection({
+  onLock,
   eventTypeId,
   packageId,
   eventDate,
@@ -110,6 +112,7 @@ export default function WebEventRequestSection({
     }
 
     try {
+      onLock(true);
       setIsSubmitting(true);
       setError(null);
 
@@ -131,6 +134,7 @@ export default function WebEventRequestSection({
         estimatedTotal: result.estimatedTotal,
       });
     } catch (submitError) {
+      onLock(false);
       setError(
         submitError instanceof Error
           ? submitError.message
@@ -172,13 +176,8 @@ export default function WebEventRequestSection({
         },
       ]}
     >
-      <Text style={[styles.title, { color: theme.text }]}>5. Solicita tu evento</Text>
+      <Text style={[styles.title, { color: theme.text }]}>Datos de contacto</Text>
       <Text style={[styles.subtitle, { color: theme.textMuted }]}>Déjanos tus datos para revisar disponibilidad. Esta solicitud todavía no confirma una reservación.</Text>
-
-      <View style={[styles.preview, { borderColor: theme.border, backgroundColor: theme.background }]}>
-        <Text style={[styles.previewLabel, { color: theme.textMuted }]}>Horario seleccionado</Text>
-        <Text style={[styles.previewValue, { color: theme.primary }]}>{eventTime || 'Selecciona un horario disponible arriba'}</Text>
-      </View>
 
       <Text style={[styles.label, { color: theme.textMuted }]}>Nombre *</Text>
       <TextInput
@@ -230,9 +229,9 @@ export default function WebEventRequestSection({
       />
 
       <View style={[styles.preview, { borderColor: theme.border, backgroundColor: theme.background }]}> 
-        <Text style={[styles.previewLabel, { color: theme.textMuted }]}>Estimado mostrado</Text>
+        <Text style={[styles.previewLabel, { color: theme.textMuted }]}>Total estimado</Text>
         <Text style={[styles.previewValue, { color: theme.primary }]}>{formatMoney(estimatedTotal, currencyCode)}</Text>
-        <Text style={[styles.previewHint, { color: theme.textMuted }]}>Supabase recalculará el total con los precios vigentes al enviar.</Text>
+        <Text style={[styles.previewHint, { color: theme.textMuted }]}>Al enviar, se actualizará el total con los precios vigentes.</Text>
       </View>
 
       {error ? <>

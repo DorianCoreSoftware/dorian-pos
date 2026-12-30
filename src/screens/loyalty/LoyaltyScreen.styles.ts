@@ -1,17 +1,19 @@
-import { DEFAULT_BRAND_PRIMARY } from '../../theme/brandStyles';
+import { useMemo } from 'react';
+import { useBusiness } from '../../context/BusinessContext';
+import { withAlpha } from '../../theme/brandStyles';
 
 import {
     StyleSheet,
 } from 'react-native';
 
 const createStyles = (
-  primaryColor: string,
+  primaryColor: string, onPrimary: string,
 ) =>
   StyleSheet.create({
         container: {
             flex: 1,
             backgroundColor: '#101010',
-            padding: 18,
+            padding: 14,
         },
 
         title: {
@@ -22,7 +24,7 @@ const createStyles = (
         },
 
         subtitle: {
-            color: '#8B8B8B',
+            color: '#BBBBBB',
             fontSize: 11,
             lineHeight: 17,
             marginTop: 4,
@@ -70,7 +72,7 @@ const createStyles = (
         },
 
         primaryButtonText: {
-            color: '#111111',
+            color: onPrimary,
             fontSize: 14,
             fontWeight: '900',
         },
@@ -124,7 +126,7 @@ const createStyles = (
 
         rewardAvailable: {
             borderColor: primaryColor,
-            backgroundColor: '#292200',
+            backgroundColor: withAlpha(primaryColor, 0.13),
         },
 
         rewardRedeemed: {
@@ -159,7 +161,8 @@ const createStyles = (
         },
 
         redeemButton: {
-            minHeight: 40,
+            marginTop: 12,
+            minHeight: 46,
             paddingHorizontal: 12,
             borderRadius: 11,
             alignItems: 'center',
@@ -168,13 +171,13 @@ const createStyles = (
         },
 
         redeemButtonText: {
-            color: '#111111',
+            color: onPrimary,
             fontSize: 13,
             fontWeight: '900',
         },
 
         emptyText: {
-            color: '#777777',
+            color: '#B8B8B8',
             fontSize: 13,
             textAlign: 'center',
         },
@@ -198,7 +201,7 @@ const createStyles = (
             borderRadius: 14,
             borderWidth: 1,
             borderColor: primaryColor,
-            backgroundColor: '#202020',
+            backgroundColor: primaryColor,
             flexDirection: 'row',
             alignItems: 'center',
             justifyContent: 'center',
@@ -206,20 +209,20 @@ const createStyles = (
         },
 
         scanButtonIcon: {
-            color: '#111111',
+            color: onPrimary,
             fontSize: 25,
             fontWeight: '900',
             marginRight: 10,
         },
 
         scanButtonText: {
-            color: '#111111',
+            color: onPrimary,
             fontSize: 15,
             fontWeight: '900',
         },
 
         manualLabel: {
-            color: '#777777',
+            color: '#B8B8B8',
             fontSize: 11,
             fontWeight: '700',
             textAlign: 'center',
@@ -227,16 +230,7 @@ const createStyles = (
         },
     });
 
-export let styles =
-  createStyles(
-    DEFAULT_BRAND_PRIMARY,
-  );
-
-export function setBrandPrimaryColor(
-  primaryColor: string,
-): void {
-  styles =
-    createStyles(
-      primaryColor,
-    );
+export function useScreenStyles() {
+  const { theme } = useBusiness();
+  return useMemo(() => createStyles(theme.primary, theme.onPrimary), [theme.primary, theme.onPrimary]);
 }

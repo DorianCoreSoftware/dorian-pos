@@ -1,3 +1,4 @@
+import {WebMotion} from './components/WebSkeleton';
 import { SupportNotice, WebErrorBoundary } from '../components/SupportNotice';
 import React, {
   useEffect,
@@ -251,7 +252,9 @@ export default function WebApp() {
           <View style={{width: '100%', maxWidth: 460}}><SupportNotice topic="el acceso a la web" /></View>
         </View>
       )}
+      <WebMotion />
       <WebErrorBoundary key={route}>
+      <div className="dc-web dc-enter" style={{display:'flex',flexDirection:'column',flex:1,minHeight:0}}>
       <View
         style={[
           styles.container,
@@ -319,6 +322,7 @@ export default function WebApp() {
         }
       </View>
 
+      </div>
       </WebErrorBoundary>
       <WebErrorBoundary><DorianWebChat /></WebErrorBoundary>
 

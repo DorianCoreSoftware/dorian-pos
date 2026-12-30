@@ -167,7 +167,7 @@ export function LoyaltyQrScannerModal({
 
             <TouchableOpacity
               style={
-                styles.permissionButton
+                [styles.permissionButton, {backgroundColor: businessTheme.primary}]
               }
               onPress={() => {
                 void requestPermission();
@@ -175,7 +175,7 @@ export function LoyaltyQrScannerModal({
             >
               <Text
                 style={
-                  styles.permissionButtonText
+                  [styles.permissionButtonText, {color: businessTheme.onPrimary}]
                 }
               >
                 Permitir cámara
