@@ -36,7 +36,7 @@ const styles =
     },
 
     headerTitle: {
-      fontSize: 24,
+      fontSize: 21,
       fontWeight: '900',
     },
 
@@ -158,9 +158,9 @@ const styles =
     },
 
     avatarWrap: {
-      width: 94,
-      height: 94,
-      borderRadius: 47,
+      width: 72,
+      height: 72,
+      borderRadius: 36,
       borderWidth: 2,
       alignItems: 'center',
       justifyContent: 'center',
@@ -189,15 +189,17 @@ const styles =
     },
 
     profileHeroCopy: {
+      minWidth: 0,
       flex: 1,
     },
 
     profileName: {
-      fontSize: 24,
+      fontSize: 21,
       fontWeight: '900',
     },
 
     profileLine: {
+      ...{ overflowWrap: 'anywhere' },
       fontSize: 14,
       marginTop: 6,
     },
@@ -226,35 +228,6 @@ const styles =
     smallActionText: {
       fontSize: 12,
       fontWeight: '900',
-    },
-
-    statsRow: {
-      flexDirection: 'row',
-      gap: 10,
-      marginTop: 18,
-    },
-
-    statCard: {
-      flex: 1,
-      minHeight: 78,
-      borderWidth: 1,
-      borderRadius: 12,
-      alignItems: 'center',
-      justifyContent: 'center',
-      paddingHorizontal: 8,
-    },
-
-    statValue: {
-      fontSize: 20,
-      fontWeight: '900',
-    },
-
-    statLabel: {
-      fontSize: 10,
-      fontWeight: '800',
-      marginTop: 4,
-      textAlign: 'center',
-      textTransform: 'uppercase',
     },
 
     editProfileBox: {
@@ -299,7 +272,7 @@ const styles =
     },
 
     addressMain: {
-      fontSize: 15,
+      fontSize: 16,
       fontWeight: '900',
       marginTop: 14,
     },
@@ -323,6 +296,7 @@ const styles =
     },
 
     sectionHeaderRow: {
+      flexWrap: 'wrap',
       flexDirection: 'row',
       alignItems: 'flex-start',
       gap: 14,
@@ -355,13 +329,14 @@ const styles =
     },
 
     promoCodeTopRow: {
+      flexWrap: 'wrap',
       flexDirection: 'row',
       alignItems: 'flex-start',
       gap: 12,
     },
 
     promoProgramName: {
-      fontSize: 15,
+      fontSize: 16,
       fontWeight: '900',
     },
 
@@ -405,7 +380,7 @@ const styles =
     },
 
     ordersSectionTitle: {
-      marginTop: 16,
+      marginBottom: 14,
     },
 
     orderCard: {
@@ -416,6 +391,7 @@ const styles =
     },
 
     orderTopRow: {
+      flexWrap: 'wrap', gap: 8,
       flexDirection: 'row',
       alignItems: 'center',
     },
@@ -442,7 +418,7 @@ const styles =
     },
 
     orderTotal: {
-      fontSize: 15,
+      fontSize: 16,
       fontWeight: '900',
       marginTop: 10,
     },

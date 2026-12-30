@@ -96,7 +96,7 @@ import WebOrderSuccessModal from '../../components/web-order-success-modal/WebOr
 import { WebOrderTrackingModal } from '../../components/web-order-tracking-modal/WebOrderTrackingModal';
 import WebProductCard from '../../components/web-product-card/WebProductCard';
 import WebOrderEntryChoiceModal from '../../components/web-order-entry-choice-modal/WebOrderEntryChoiceModal';
-import WebBannerCarousel from '../../components/web-banner-carousel/WebBannerCarousel';
+import MenuDiscovery from '../../components/menu-discovery/MenuDiscovery';
 import WebPostOrderBannerModal from '../../components/web-post-order-banner-modal/WebPostOrderBannerModal';
 import { downloadMenuPdf } from '../../../services/menuPdfService';
 import {
@@ -548,18 +548,10 @@ export default function WebMenuScreen({
     null,
   );
 
-  const carouselBanners =
-    useMemo(
-      () =>
-        webBanners.filter(
-          banner =>
-            banner.placement ===
-              'carousel' ||
-            banner.placement ===
-              'both',
-        ),
-      [webBanners],
-    );
+  const campaigns = useMemo(() => webBanners.filter(banner =>
+    (banner.placement === 'carousel' || banner.placement === 'both') &&
+    (banner.audience === 'all' || banner.audience === (webCustomerProfile ? 'registered' : 'guest'))
+  ), [webBanners, webCustomerProfile]);
 
   const postOrderBanners =
     useMemo(
@@ -1171,6 +1163,10 @@ export default function WebMenuScreen({
   const [pdfFailed, setPdfFailed] = useState(false);
   const query = normalizeText(search);
   const stickyHeight = useRef(0);
+  const discoveryProducts = useMemo(() => {
+    const ids = new Set(visibleCategories.map(category => category.id));
+    return products.filter(product => ids.has(product.category_id) && !isDeliveryProduct(product));
+  }, [products, visibleCategories]);
   const visibleProducts =
     useMemo(
       () =>
@@ -1784,7 +1780,7 @@ export default function WebMenuScreen({
           styles.scrollContentWithCart,
         ]}
         stickyHeaderIndices={[
-          3,
+          2,
         ]}
         refreshControl={
           <RefreshControl
@@ -1800,11 +1796,9 @@ export default function WebMenuScreen({
           />
         }
       >
-        <View
-          style={
-            styles.topArea
-          }
-        >
+        <View style={{flexDirection: wideNavigation ? 'row-reverse' : 'column', gap: wideNavigation ? 14 : 0,
+          alignItems: wideNavigation ? 'center' : 'stretch'}}>
+        <View style={[styles.topArea, wideNavigation && {width: 'auto', maxWidth: '46%'}]}>
           {recentTrackingCodes.length >
             0 && (
               <View
@@ -1934,9 +1928,7 @@ export default function WebMenuScreen({
           </View>
         </View>
         <View
-          style={
-            styles.businessStatusOuter
-          }
+          style={[styles.businessStatusOuter, wideNavigation && {flex: 1}]}
         >
           <View
             style={[
@@ -2012,11 +2004,14 @@ export default function WebMenuScreen({
           </>}
           {(businessStatusError || fulfillmentAvailabilityError) && <SupportNotice topic="los horarios de entrega" />}
         </View>
-        <WebBannerCarousel
-          banners={
-            carouselBanners
-          }
-        />
+        </View>
+        <View>
+          {!loading && !error && <MenuDiscovery
+            products={discoveryProducts} banners={campaigns} onSelect={handleProductPress}
+            firstName={webCustomerProfile?.name?.trim().split(/\s+/)[0]}
+            onEventsPress={onEventsPress}
+          />}
+        </View>
         <View style={[styles.categorySticky, { backgroundColor: businessTheme.background },
           wideNavigation && { flexDirection: 'row', alignItems: 'center' }]}
           onLayout={event => { stickyHeight.current = event.nativeEvent.layout.height; }}>

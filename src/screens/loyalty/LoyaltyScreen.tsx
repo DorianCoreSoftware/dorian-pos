@@ -25,15 +25,14 @@ import {
 } from '../../types/loyalty';
 
 import {
-  styles,
-  setBrandPrimaryColor,
+  useScreenStyles,
 } from './LoyaltyScreen.styles';
 import { LoyaltyQrScannerModal } from '../../components/loyalty/LoyaltyQrScannerModal';
 import { RewardOrderLinkModal } from '../../components/rewards/RewardOrderLinkModal';
 
 export function LoyaltyScreen() {
   const { theme: businessTheme } = useBusiness();
-    setBrandPrimaryColor(businessTheme.primary);
+  const styles = useScreenStyles();
 
   const [
     qrToken,
@@ -280,7 +279,7 @@ export function LoyaltyScreen() {
         styles.container
       }
       contentContainerStyle={{
-        paddingBottom: 40,
+        paddingBottom: 40, width: '100%', maxWidth: 780, alignSelf: 'center',
       }}
     >
       <Text

@@ -1,5 +1,7 @@
+import { useMemo } from 'react';
+import { useBusiness } from '../../context/BusinessContext';
 import {
-  DEFAULT_BRAND_PRIMARY,
+
   withAlpha,
 } from '../../theme/brandStyles';
 
@@ -8,7 +10,7 @@ import {
 } from 'react-native';
 
 const createStyles = (
-  primaryColor: string,
+  primaryColor: string, onPrimary: string,
 ) =>
   StyleSheet.create({
     container: {
@@ -42,7 +44,7 @@ const createStyles = (
     },
 
     subtitle: {
-      color: '#8B8B8B',
+      color: '#BBBBBB',
       fontSize: 11,
       lineHeight: 17,
       marginTop: 4,
@@ -74,7 +76,7 @@ const createStyles = (
     },
 
     retryButtonText: {
-      color: '#171717',
+      color: onPrimary,
       fontWeight: '900',
     },
 
@@ -120,7 +122,7 @@ const createStyles = (
     },
 
     primaryButtonText: {
-      color: '#171717',
+      color: onPrimary,
       fontSize: 14,
       fontWeight: '900',
     },
@@ -283,6 +285,7 @@ const createStyles = (
     },
 
     closeButton: {
+      backgroundColor: primaryColor,
       minHeight: 50,
       borderRadius: 14,
       alignItems: 'center',
@@ -291,48 +294,22 @@ const createStyles = (
     },
 
     closeButtonText: {
-      color: '#FFFFFF',
+      color: onPrimary,
       fontSize: 14,
       fontWeight: '900',
     },
 
     cashTabs: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      gap: 8,
-      marginBottom: 16,
-      padding: 8,
-      borderRadius: 15,
-      borderWidth: 1,
-      borderColor: '#2D2D2D',
-      backgroundColor: '#181818',
+      flexDirection: 'row', gap: 5, padding: 5, marginBottom: 12, borderRadius: 17,
+      backgroundColor: '#202020', borderWidth: 1, borderColor: '#363636',
     },
-
     cashTab: {
-      minHeight: 38,
-      paddingHorizontal: 13,
-      borderRadius: 999,
-      borderWidth: 1,
-      borderColor: '#3B3B3B',
-      backgroundColor: '#222222',
-      alignItems: 'center',
-      justifyContent: 'center',
+      flex: 1, minWidth: 0, minHeight: 46, paddingHorizontal: 4, paddingVertical: 9,
+      borderRadius: 12, alignItems: 'center', justifyContent: 'center',
     },
-
-    cashTabActive: {
-      backgroundColor: primaryColor,
-    },
-
-    cashTabText: {
-      color: '#888888',
-      fontSize: 12,
-      fontWeight: '800',
-    },
-
-    cashTabTextActive: {
-      color: '#171717',
-    },
-
+    cashTabActive: { backgroundColor: primaryColor },
+    cashTabText: { color: '#DADADA', textAlign: 'center', fontSize: 14, fontWeight: '700' },
+    cashTabTextActive: { color: onPrimary, fontWeight: '900' },
     historyScroll: {
       flex: 1,
     },
@@ -393,7 +370,7 @@ const createStyles = (
     },
 
     historyOpenedAt: {
-      color: '#777777',
+      color: '#B8B8B8',
       fontSize: 11,
       marginTop: 4,
     },
@@ -462,7 +439,7 @@ const createStyles = (
     },
 
     historyCashLabel: {
-      color: '#777777',
+      color: '#B8B8B8',
       fontSize: 10,
       marginBottom: 4,
     },
@@ -491,7 +468,7 @@ const createStyles = (
     },
 
     historyFilterButton: {
-      minHeight: 38,
+      minHeight: 44,
       paddingHorizontal: 12,
       borderRadius: 999,
       borderWidth: 1,
@@ -503,7 +480,7 @@ const createStyles = (
 
     historyFilterButtonActive: {
       borderColor: primaryColor,
-      backgroundColor: withAlpha(primaryColor, 0.14),
+      backgroundColor: primaryColor,
     },
 
     historyFilterText: {
@@ -513,7 +490,7 @@ const createStyles = (
     },
 
     historyFilterTextActive: {
-      color: primaryColor,
+      color: onPrimary,
     },
 
     historyDateRange: {
@@ -568,7 +545,7 @@ const createStyles = (
     },
 
     historyListCount: {
-      color: '#777777',
+      color: '#B8B8B8',
       fontSize: 11,
     },
 
@@ -746,7 +723,7 @@ const createStyles = (
     },
 
     historyModalDoneButtonText: {
-      color: '#171717',
+      color: onPrimary,
       fontSize: 13,
       fontWeight: '900',
     },
@@ -756,32 +733,9 @@ const createStyles = (
     12,
 },
 
-cashTabsPhone: {
-  alignSelf:
-    'stretch',
-
-  flexWrap:
-    'wrap',
-},
-
-cashTabPhone: {
-  minWidth:
-    0,
-
-  width:
-    '50%',
-
-  paddingHorizontal:
-    6,
-
-  paddingVertical:
-    10,
-},
-
-cashTabTextSmall: {
-  fontSize:
-    10,
-},
+cashTabsPhone: { alignSelf: 'stretch', gap: 2, padding: 3 },
+cashTabPhone: { paddingHorizontal: 1 },
+cashTabTextSmall: { fontSize: 12 },
 
 summaryContainerPhone: {
   flexWrap:
@@ -1080,8 +1034,7 @@ promoPrimaryButton: {
 },
 
 promoPrimaryButtonText: {
-  color:
-    '#171717',
+  color: onPrimary,
 
   fontSize:
     14,
@@ -1092,16 +1045,7 @@ promoPrimaryButtonText: {
 
   });
 
-export let styles =
-  createStyles(
-    DEFAULT_BRAND_PRIMARY,
-  );
-
-export function setBrandPrimaryColor(
-  primaryColor: string,
-): void {
-  styles =
-    createStyles(
-      primaryColor,
-    );
+export function useScreenStyles() {
+  const { theme } = useBusiness();
+  return useMemo(() => createStyles(theme.primary, theme.onPrimary), [theme.primary, theme.onPrimary]);
 }

@@ -1,3 +1,4 @@
+import { verificationDetails } from './verificationDetails';
 import {SplitOrderButton} from './SplitOrderButton';
 import {SplitOrderModal} from './SplitOrderModal';
 import {useAuth} from '../../context/AuthContext';
@@ -2941,6 +2942,7 @@ export function KitchenScreen({
                 return (
                   <TouchableOpacity
                     key={line.id}
+                    accessibilityRole="checkbox" accessibilityState={{checked}}
                     onPress={() => handleToggleVerificationItem(line.id)}
                     style={{
                       flexDirection: 'row',
@@ -2969,9 +2971,15 @@ export function KitchenScreen({
                         <Text style={{ color: businessTheme.onPrimary, fontSize: 17, fontWeight: '900' }}>✓</Text>
                       ) : null}
                     </View>
-                    <Text style={{ flex: 1, color: '#FFF', fontSize: 15, fontWeight: '800' }}>
-                      {line.quantity}x {line.products?.name ?? 'Producto'}
-                    </Text>
+                    <View style={{ flex: 1, gap: 4 }}>
+                      <Text style={{ color: businessTheme.text, fontSize: 16, fontWeight: '800' }}>
+                        {line.quantity}× {line.products?.name ?? 'Producto'}{line.reward_source ? ' · Premio' : ''}
+                      </Text>
+                      {verificationDetails(line).map((detail, index) => (
+                        <Text key={index} style={{ color: detail.startsWith('Sin ') ? '#FFABAB' : businessTheme.text,
+                          fontWeight: '600', fontSize: 14, lineHeight: 20 }}>{detail}</Text>
+                      ))}
+                    </View>
                   </TouchableOpacity>
                 );
               })}
