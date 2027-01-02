@@ -19,6 +19,7 @@ import { openWhatsAppSupport } from '../../utils/whatsappSupport';
 
 interface WebOrderSuccessModalProps {
   visible: boolean;
+  alertFailed?: boolean;
   addressSaveFailed?: boolean;
 
   orderId:
@@ -34,6 +35,7 @@ interface WebOrderSuccessModalProps {
 
 export default function WebOrderSuccessModal({
   visible,
+  alertFailed,
   addressSaveFailed,
   orderId,
   paymentMethod,
@@ -174,9 +176,10 @@ export default function WebOrderSuccessModal({
             Guarda este número para consultar el estado de tu pedido.
           </Text>
 
+          {alertFailed && <Text style={styles.hint}>No se pudo activar WhatsApp. Sigue tu pedido con este número.</Text>}
           {addressSaveFailed && <Text style={styles.hint}>Tu pedido está confirmado. No se guardó la dirección para futuras compras.</Text>}
           {transferFailed && <Text style={styles.hint}>No pudimos consultar los datos de transferencia. No repitas el pedido.</Text>}
-          {(transferFailed || addressSaveFailed) && <SupportNotice topic={`mi pedido ${shortId}`} />}
+          {(transferFailed || alertFailed || addressSaveFailed) && <SupportNotice topic={`mi pedido ${shortId}`} />}
           {paymentMethod === 'transfer' && transferSettings?.enabled ? (
             <View style={styles.transferBox}>
               <Text style={styles.transferTitle}>DATOS PARA TRANSFERENCIA</Text>

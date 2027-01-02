@@ -494,3 +494,8 @@ entrypoint = "./functions/complete-account-recovery/index.ts"
 enabled = true
 verify_jwt = false
 entrypoint = "./functions/google-places/index.ts"
+
+[functions.order-whatsapp]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/order-whatsapp/index.ts"

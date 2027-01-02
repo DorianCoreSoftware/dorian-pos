@@ -14,8 +14,10 @@ export interface CartProps {
 
   onClearCart: () => void;
 
+  editing?: boolean;
   onCheckout: (
     totalAmount: number,
+    alertPhone?: string,
   ) => void;
 
   onToggleDelivery: () => void;

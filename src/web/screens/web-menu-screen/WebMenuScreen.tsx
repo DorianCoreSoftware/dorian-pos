@@ -1,3 +1,4 @@
+import { registerWhatsApp } from '../../../services/orderWhatsApp';
 import {WebSkeleton} from '../../components/WebSkeleton';
 import { buildWhatsAppSupportUrl } from '../../utils/whatsappSupport';
 import { SupportNotice } from '../../../components/SupportNotice';
@@ -1158,6 +1159,7 @@ export default function WebMenuScreen({
   }, []);
   const [search, setSearch] = useState('');
   const wideNavigation = windowWidth >= 960;
+  const [alertFailed,setAlertFailed] = useState(false);
   const [addressSaveFailed, setAddressSaveFailed] = useState(false);
   const [extrasFailed, setExtrasFailed] = useState(false);
   const [pdfFailed, setPdfFailed] = useState(false);
@@ -1410,6 +1412,7 @@ export default function WebMenuScreen({
       WebFulfillmentType;
       customerName: string;
       customerPhone: string;
+      whatsappAlert: boolean;
       marketingCode: string;
       deliveryDetails:
       DeliveryDetails | null;
@@ -1541,6 +1544,7 @@ export default function WebMenuScreen({
           marketingToken:
             marketingTrackingToken,
         });
+      setAlertFailed(data.whatsappAlert && !await registerWhatsApp(result.orderId,requestId,data.customerPhone));
       if (
         data.saveDeliveryAddress &&
         data.deliveryDetails
@@ -2453,6 +2457,7 @@ export default function WebMenuScreen({
         }}
       />
       <WebOrderSuccessModal
+        alertFailed={alertFailed}
         addressSaveFailed={addressSaveFailed}
         visible={
           !!successfulOrderId

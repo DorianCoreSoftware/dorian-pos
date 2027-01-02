@@ -1,3 +1,4 @@
+import { ArrivalNotification } from '../../components/OrderWhatsApp';
 import React, {
   useCallback,
   useEffect,
@@ -1544,6 +1545,7 @@ function DriverOrderCard({
         </Text>
       </View>
 
+      {isOnTheWay && <ArrivalNotification key={order.id} id={order.id} />}
       <TouchableOpacity
         disabled={
           processing

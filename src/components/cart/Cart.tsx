@@ -1,3 +1,4 @@
+import { WhatsAppConsent } from '../OrderWhatsApp';
 import { withAlpha } from '../../theme/brandStyles';
 
 import { useBusiness } from '../../context/BusinessContext';
@@ -58,6 +59,7 @@ export const Cart: React.FC<
   onRemoveItem,
   onClearCart,
   onCheckout,
+  editing,
   onToggleDelivery,
   onEditDelivery,
   isMobile = false,
@@ -181,8 +183,14 @@ export const Cart: React.FC<
         pricingPromotionDiscount,
       );
 
-    const cannotCheckout =
-      regularItems.length === 0;
+    const [wantsAlert,setWantsAlert] = useState(false);
+    const [phone,setPhone] = useState('');
+    const deliveryPhone=deliveryItem?.deliveryDetails?.phone;
+    useEffect(()=>{
+      setWantsAlert(false);
+      setPhone((deliveryPhone??'').replace(/\D/g,'').replace(/^52(?=\d{10}$)/,''));
+    },[deliveryPhone,editing,regularItems.length===0]);
+    const cannotCheckout = regularItems.length === 0 || (wantsAlert && !/^\d{10}$/.test(phone));
 
     const deliveryDetails =
       deliveryItem
@@ -987,6 +995,8 @@ export const Cart: React.FC<
               </View>
             ),
           )}
+          {!editing && <WhatsAppConsent delivery={!!deliveryDetails} checked={wantsAlert}
+            toggle={setWantsAlert} phone={phone} onPhone={setPhone}/>}
         </ScrollView>
 
         {/* TOTAL */}
@@ -1213,6 +1223,7 @@ export const Cart: React.FC<
             onPress={() =>
               onCheckout(
                 totalAmount,
+                wantsAlert && !editing ? phone : undefined,
               )
             }
           >

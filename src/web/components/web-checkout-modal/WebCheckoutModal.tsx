@@ -1,3 +1,4 @@
+import { WhatsAppConsent } from '../../../components/OrderWhatsApp';
 import { SupportNotice } from '../../../components/SupportNotice';
 import { ManualNeighborhood } from '../../../components/common/ManualNeighborhood';
 import { DeliveryAddressMode } from '../../../components/common/DeliveryAddressMode';
@@ -51,6 +52,7 @@ import {
 
 
 interface CheckoutData {
+  whatsappAlert: boolean;
   paymentMethod: 'cash' | 'transfer';
 
   fulfillmentType:
@@ -193,6 +195,7 @@ export default function WebCheckoutModal({
   onClose,
   onSubmit,
 }: WebCheckoutModalProps) {
+  const [whatsappAlert,setWhatsappAlert] = useState(false);
   const { theme: businessTheme } = useBusiness();
   setBrandPrimaryColor(businessTheme.primary);
 
@@ -252,6 +255,7 @@ export default function WebCheckoutModal({
       null,
     );
 
+  useEffect(() => setWhatsappAlert(false), [visible, fulfillmentType, customerPhone]);
   const address = useDeliveryAddress(visible && fulfillmentType === 'delivery', delivery);
   const located = delivery.latitude !== null && delivery.longitude !== null;
   const manual = address.editing && !located;
@@ -968,6 +972,7 @@ export default function WebCheckoutModal({
         );
 
     onSubmit({
+      whatsappAlert,
       paymentMethod,
 
       fulfillmentType,
@@ -1311,6 +1316,8 @@ export default function WebCheckoutModal({
               }
             />
 
+            {visible && <WhatsAppConsent checked={whatsappAlert} toggle={setWhatsappAlert}
+              delivery={fulfillmentType==='delivery'} />}
             <FormInput
               label="Código de campaña (opcional)"
               value={

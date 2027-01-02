@@ -1,3 +1,4 @@
+import { registerWhatsApp } from '../../services/orderWhatsApp';
 import React, {
   useEffect,
   useMemo,
@@ -738,6 +739,7 @@ export function POSScreen({
     };
   const handleCheckout = async (
     totalAmount: number,
+    alertPhone?: string,
   ): Promise<void> => {
     const hasRegularProducts =
       cart.some(
@@ -813,11 +815,14 @@ export function POSScreen({
          * Supabase recibió la solicitud.
          * La clave deja de ser necesaria.
          */
+        const registered = !alertPhone || await registerWhatsApp(
+          result.orderId, pendingOrderRequest.current.id, alertPhone,
+        );
         pendingOrderRequest.current =
           null;
         Alert.alert(
           '🍳 ¡Pedido enviado!',
-          'La orden fue enviada a cocina.',
+          registered ? 'La orden fue enviada a cocina.' : 'Orden enviada a cocina. No se pudo activar el aviso de WhatsApp.',
         );
       }
       setCart([]);
@@ -928,6 +933,7 @@ export function POSScreen({
       </View>
       {!isPhone ? (
         <CartComponent
+          editing={!!editingOrderId}
           cart={cart}
           onUpdateQuantity={
             handleUpdateQuantity
@@ -1088,6 +1094,7 @@ export function POSScreen({
           <View style={styles.mobileCartContent}>
             {isMobileCartReady ? (
               <CartComponent
+                editing={!!editingOrderId}
                 cart={cart}
                 isMobile
                 onUpdateQuantity={
@@ -1106,10 +1113,10 @@ export function POSScreen({
                   );
                 }}
                 onCheckout={async (
-                  totalAmount,
+                  totalAmount, alertPhone,
                 ) => {
                   await handleCheckout(
-                    totalAmount,
+                    totalAmount, alertPhone,
                   );
                   setIsMobileCartReady(
                     false,
